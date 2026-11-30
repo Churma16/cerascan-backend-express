@@ -22,7 +22,7 @@ export class UserPlanLifecycleService {
     /**
      * Menetapkan atau memperbarui paket pengguna (Free, Pro, Enterprise).
      * Mengelola sinkronisasi atomik pada:
-     * 1. Tabel users (plan_id, sub_tier)
+     * 1. Tabel users (plan_id)
      * 2. Tabel subscriptions (membatalkan subscription lama, membuat subscription aktif baru)
      * 3. Delegasi kuota ke QuotaService (DB + Redis + Socket live broadcast)
      */
@@ -47,7 +47,6 @@ export class UserPlanLifecycleService {
             }
 
             const isFreePlan = selectedPlan.id === 1;
-            const subscriptionTier: 'free' | 'paid' = isFreePlan ? 'free' : 'paid';
 
             const user = await this.userRepo.findByPk(userId, transactionInstance);
 
@@ -56,7 +55,6 @@ export class UserPlanLifecycleService {
             }
 
             user.plan_id = selectedPlan.id;
-            user.sub_tier = subscriptionTier;
             await this.userRepo.save(user, transactionInstance);
 
             const durationDays = options.customDurationDays || selectedPlan.duration_days || 30;

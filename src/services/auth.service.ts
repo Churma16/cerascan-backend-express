@@ -21,7 +21,6 @@ export interface AuthSuccessPayload {
         email: string;
         role: string;
         plan_id?: number;
-        sub_tier?: string;
     };
     token: string;
 }
@@ -51,8 +50,7 @@ export class AuthService {
                 full_name: user.full_name,
                 email: user.email,
                 role: user.role,
-                plan_id: user.plan_id,
-                sub_tier: user.sub_tier
+                plan_id: user.plan_id
             },
             token
         };
@@ -71,7 +69,6 @@ export class AuthService {
             email: data.email!,
             password: hashedPassword,
             role: "user",
-            sub_tier: "free",
             plan_id: 1
         });
 
@@ -98,7 +95,6 @@ export class AuthService {
             email: data.email!,
             password: hashedPassword,
             role: "user",
-            sub_tier: "free",
             plan_id: 1
         });
 
@@ -168,7 +164,6 @@ export class AuthService {
                 googleId: profile.id,
                 avatar: profile.photos && profile.photos.length > 0 ? profile.photos[0].value : undefined,
                 role: "user",
-                sub_tier: "free",
                 plan_id: 1,
                 verified_at: new Date()
             }, dbTransaction);

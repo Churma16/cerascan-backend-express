@@ -29,7 +29,7 @@ export const initPassport = (): void => {
                     if (error.name === "SequelizeDatabaseError") {
                         log.error(
                             "Passport",
-                            "DIAGNOSA: Terjadi masalah pada struktur tabel. Kemungkinan besar kolom seperti googleId, sub_tier, atau plan_id belum ditambahkan lewat migrasi."
+                            "DIAGNOSA: Terjadi masalah pada struktur tabel. Kemungkinan besar kolom seperti googleId atau plan_id belum ditambahkan lewat migrasi."
                         );
                     }
 
