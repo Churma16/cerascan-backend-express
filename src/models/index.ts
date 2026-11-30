@@ -7,6 +7,7 @@ import UserQuotaModel from './userQuota.model';
 import Payment from './payment.model';
 import LeaderboardArchive from './leaderboardArchive.model';
 import DeadLetterMessage from './deadLetterMessage.model';
+import QuotaLedger from './quotaLedger.model';
 import { setupAssociations } from './associations';
 
 // Inisialisasi seluruh asosiasi Sequelize secara terpusat
@@ -22,5 +23,6 @@ export {
     Payment,
     LeaderboardArchive,
     DeadLetterMessage,
+    QuotaLedger,
     setupAssociations
 };

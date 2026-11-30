@@ -66,17 +66,25 @@ export class QuotaService {
             }
         );
 
-        try {
-            const redis = getRedisClient();
-            const quotaKey = `user:${userId}:remaining_quota`;
-            await redis.set(quotaKey, totalQuota.toString(), "EX", 86400 * 30);
-        } catch (redisError) {
-            log.error("QuotaService", `Gagal mengupdate Redis cache kuota untuk user ${userId}:`, redisError);
-        }
+        const syncSideEffects = async () => {
+            try {
+                const redis = getRedisClient();
+                const quotaKey = `user:${userId}:remaining_quota`;
+                await redis.set(quotaKey, totalQuota.toString(), "EX", 86400 * 30);
+            } catch (redisError) {
+                log.error("QuotaService", `Gagal mengupdate Redis cache kuota untuk user ${userId}:`, redisError);
+            }
 
-        this.broadcastLiveQuota(userId).catch(error => {
-            log.error("QuotaService", `Gagal memancarkan live quota untuk user ${userId}:`, error);
-        });
+            this.broadcastLiveQuota(userId).catch(error => {
+                log.error("QuotaService", `Gagal memancarkan live quota untuk user ${userId}:`, error);
+            });
+        };
+
+        if (transaction?.afterCommit) {
+            transaction.afterCommit(syncSideEffects);
+        } else {
+            await syncSideEffects();
+        }
 
         return userQuota;
     }
@@ -89,16 +97,24 @@ export class QuotaService {
         userQuota.used_quota = 0;
         await userQuota.save({ transaction });
 
-        try {
-            const redis = getRedisClient();
-            const quotaKey = `user:${userId}:remaining_quota`;
-            await redis.set(quotaKey, userQuota.total_quota.toString(), "EX", 86400);
-        } catch (redisError) {
-            log.error("QuotaService", `Gagal sinkronisasi reset kuota ke Redis untuk user ${userId}:`, redisError);
-        }
+        const syncSideEffects = async () => {
+            try {
+                const redis = getRedisClient();
+                const quotaKey = `user:${userId}:remaining_quota`;
+                await redis.set(quotaKey, userQuota.total_quota.toString(), "EX", 86400);
+            } catch (redisError) {
+                log.error("QuotaService", `Gagal sinkronisasi reset kuota ke Redis untuk user ${userId}:`, redisError);
+            }
 
-        this.broadcastLiveQuota(userId).catch(() => {});
-        log.info("QuotaService", `Kuota user ID ${userId} berhasil direset (Used: 0 / Total: ${userQuota.total_quota}).`);
+            this.broadcastLiveQuota(userId).catch(() => {});
+            log.info("QuotaService", `Kuota user ID ${userId} berhasil direset (Used: 0 / Total: ${userQuota.total_quota}).`);
+        };
+
+        if (transaction?.afterCommit) {
+            transaction.afterCommit(syncSideEffects);
+        } else {
+            await syncSideEffects();
+        }
 
         return userQuota;
     }

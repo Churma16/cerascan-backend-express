@@ -5,6 +5,7 @@ import Payment from "./payment.model";
 import Subscription from "./subscription.model";
 import UserQuotaModel from "./userQuota.model";
 import UserOtpModel from "./userOtp.model";
+import QuotaLedger from "./quotaLedger.model";
 
 /**
  * Mendaftarkan seluruh relasi (associations) antar model Sequelize secara terpusat.
@@ -87,6 +88,16 @@ export const setupAssociations = (): void => {
         as: "otps"
     });
     UserOtpModel.belongsTo(User, {
+        foreignKey: "user_id",
+        as: "user"
+    });
+
+    // --- User & QuotaLedger (1-to-Many) ---
+    User.hasMany(QuotaLedger, {
+        foreignKey: "user_id",
+        as: "quota_ledgers"
+    });
+    QuotaLedger.belongsTo(User, {
         foreignKey: "user_id",
         as: "user"
     });

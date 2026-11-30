@@ -193,6 +193,36 @@ describe("QuotaService", () => {
 
             expect(initializedQuota).toEqual(mockUpsertRecord);
         });
+
+        it("should defer Redis and WebSocket updates to afterCommit when transaction is provided and not run if rolled back", async () => {
+            const targetUserId = 104;
+            const mockUpsertRecord = createMockUserQuota({ user_id: targetUserId, total_quota: 50 });
+            mockQuotaRepository.upsert.mockResolvedValue([mockUpsertRecord, true]);
+
+            const afterCommitCallbacks: Function[] = [];
+            const mockTx = {
+                afterCommit: jest.fn().mockImplementation((cb: Function) => {
+                    afterCommitCallbacks.push(cb);
+                })
+            } as any;
+
+            await quotaService.initializeUserQuota({
+                userId: targetUserId,
+                totalQuota: 50,
+                transaction: mockTx
+            });
+
+            expect(mockTx.afterCommit).toHaveBeenCalled();
+            // Before commit, Redis has not been touched
+            expect(mockRedisClient.set).not.toHaveBeenCalled();
+
+            // When transaction commits, callbacks run
+            for (const cb of afterCommitCallbacks) {
+                await cb();
+            }
+
+            expect(mockRedisClient.set).toHaveBeenCalledWith(`user:${targetUserId}:remaining_quota`, "50", "EX", 86400 * 30);
+        });
     });
 
     describe("resetQuota", () => {

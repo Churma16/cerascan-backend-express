@@ -16,6 +16,25 @@ export class PaymentRepository {
         return await Payment.findByPk(id, { transaction });
     }
 
+    async findByOrderId(
+        orderId: string,
+        options?: { transaction?: Transaction; lock?: boolean | string }
+    ): Promise<Payment | null> {
+        return await Payment.findOne({
+            where: { order_id: orderId },
+            transaction: options?.transaction,
+            lock: options?.lock as any
+        });
+    }
+
+    async findByUserId(userId: number, transaction?: Transaction): Promise<Payment[]> {
+        return await Payment.findAll({
+            where: { user_id: userId },
+            order: [["created_at", "DESC"]],
+            transaction
+        });
+    }
+
     async findOne(options: FindOptions): Promise<Payment | null> {
         return await Payment.findOne(options);
     }
