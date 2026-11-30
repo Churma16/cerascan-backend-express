@@ -153,8 +153,7 @@ export class PaymentService {
 
         try {
             const lockOption = (dbTransaction as any).LOCK?.UPDATE ?? true;
-            let paymentRecord = await this.paymentRepo.findOne({
-                where: { order_id: eventData.orderId },
+            let paymentRecord = await this.paymentRepo.findByOrderId(eventData.orderId, {
                 transaction: dbTransaction,
                 lock: lockOption
             });
@@ -213,10 +212,7 @@ export class PaymentService {
     }
 
     async getPaymentsByUserId(userId: number): Promise<Payment[]> {
-        return await this.paymentRepo.findAll({
-            where: { user_id: userId },
-            order: [["created_at", "DESC"]]
-        });
+        return await this.paymentRepo.findByUserId(userId);
     }
 
     async getPaymentById(id: number): Promise<Payment | null> {
@@ -224,9 +220,7 @@ export class PaymentService {
     }
 
     async getPaymentByOrderId(orderId: string): Promise<Payment | null> {
-        return await this.paymentRepo.findOne({
-            where: { order_id: orderId }
-        });
+        return await this.paymentRepo.findByOrderId(orderId);
     }
 
     async createPayment(payload: CreationAttributes<Payment>): Promise<Payment> {

@@ -73,6 +73,8 @@ describe("PaymentService", () => {
 
         mockPaymentRepo = {
             findOne: jest.fn(),
+            findByOrderId: jest.fn(),
+            findByUserId: jest.fn(),
             findAll: jest.fn(),
             findById: jest.fn(),
             create: jest.fn(),
@@ -235,7 +237,7 @@ describe("PaymentService", () => {
             await paymentService.processPaymentWebhookEvent(null);
             await paymentService.processPaymentWebhookEvent({ amount: 50000 });
 
-            expect(mockPaymentRepo.findOne).not.toHaveBeenCalled();
+            expect(mockPaymentRepo.findByOrderId).not.toHaveBeenCalled();
             expect(sequelize.transaction).not.toHaveBeenCalled();
         });
 
@@ -250,7 +252,7 @@ describe("PaymentService", () => {
         });
 
         it("should prevent double processing inside transaction when payment is already settled (Idempotency)", async () => {
-            mockPaymentRepo.findOne.mockResolvedValue({
+            mockPaymentRepo.findByOrderId.mockResolvedValue({
                 id: 1,
                 order_id: validEventData.orderId,
                 status: "settlement"
@@ -259,8 +261,7 @@ describe("PaymentService", () => {
             await paymentService.processPaymentWebhookEvent(validEventData);
 
             expect(sequelize.transaction).toHaveBeenCalled();
-            expect(mockPaymentRepo.findOne).toHaveBeenCalledWith({
-                where: { order_id: validEventData.orderId },
+            expect(mockPaymentRepo.findByOrderId).toHaveBeenCalledWith(validEventData.orderId, {
                 transaction: mockDbTransaction,
                 lock: "UPDATE"
             });
@@ -269,7 +270,7 @@ describe("PaymentService", () => {
         });
 
         it("should prevent double processing when payment is already captured (Idempotency for capture)", async () => {
-            mockPaymentRepo.findOne.mockResolvedValue({
+            mockPaymentRepo.findByOrderId.mockResolvedValue({
                 id: 1,
                 order_id: validEventData.orderId,
                 status: "capture"
@@ -281,8 +282,7 @@ describe("PaymentService", () => {
             });
 
             expect(sequelize.transaction).toHaveBeenCalled();
-            expect(mockPaymentRepo.findOne).toHaveBeenCalledWith({
-                where: { order_id: validEventData.orderId },
+            expect(mockPaymentRepo.findByOrderId).toHaveBeenCalledWith(validEventData.orderId, {
                 transaction: mockDbTransaction,
                 lock: "UPDATE"
             });
@@ -300,7 +300,7 @@ describe("PaymentService", () => {
                 amount: 50000,
                 save: jest.fn().mockResolvedValue(true)
             };
-            mockPaymentRepo.findOne.mockResolvedValue(mockExistingPendingPayment as any);
+            mockPaymentRepo.findByOrderId.mockResolvedValue(mockExistingPendingPayment as any);
             (UserPlanLifecycleService.assignPlan as jest.Mock).mockResolvedValue(true);
 
             await paymentService.processPaymentWebhookEvent(validEventData);
@@ -322,7 +322,7 @@ describe("PaymentService", () => {
         });
 
         it("should create payment if not pre-persisted, assign plan, and commit transaction", async () => {
-            mockPaymentRepo.findOne.mockResolvedValue(null);
+            mockPaymentRepo.findByOrderId.mockResolvedValue(null);
             mockPaymentRepo.create.mockResolvedValue({
                 id: 11,
                 order_id: validEventData.orderId,
@@ -346,7 +346,7 @@ describe("PaymentService", () => {
         });
 
         it("should rollback transaction and propagate error when plan assignment fails", async () => {
-            mockPaymentRepo.findOne.mockResolvedValue({
+            mockPaymentRepo.findByOrderId.mockResolvedValue({
                 id: 10,
                 order_id: validEventData.orderId,
                 status: "pending",
@@ -378,15 +378,12 @@ describe("PaymentService", () => {
         });
 
         it("should fetch payments by specific user id", async () => {
-            mockPaymentRepo.findAll.mockResolvedValue([{ id: 1, user_id: 101 }] as any);
+            mockPaymentRepo.findByUserId.mockResolvedValue([{ id: 1, user_id: 101 }] as any);
 
             const userPaymentRecords = await paymentService.getPaymentsByUserId(101);
 
             expect(userPaymentRecords).toHaveLength(1);
-            expect(mockPaymentRepo.findAll).toHaveBeenCalledWith({
-                where: { user_id: 101 },
-                order: [["created_at", "DESC"]]
-            });
+            expect(mockPaymentRepo.findByUserId).toHaveBeenCalledWith(101);
         });
 
         it("should retrieve payment by primary key id", async () => {
@@ -399,14 +396,12 @@ describe("PaymentService", () => {
         });
 
         it("should retrieve payment by order id string", async () => {
-            mockPaymentRepo.findOne.mockResolvedValue({ id: 5, order_id: "ORDER-1" } as any);
+            mockPaymentRepo.findByOrderId.mockResolvedValue({ id: 5, order_id: "ORDER-1" } as any);
 
             const paymentRecord = await paymentService.getPaymentByOrderId("ORDER-1");
 
             expect(paymentRecord).toEqual({ id: 5, order_id: "ORDER-1" });
-            expect(mockPaymentRepo.findOne).toHaveBeenCalledWith({
-                where: { order_id: "ORDER-1" }
-            });
+            expect(mockPaymentRepo.findByOrderId).toHaveBeenCalledWith("ORDER-1");
         });
 
         it("should create payment through repository", async () => {
