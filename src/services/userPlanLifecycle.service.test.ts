@@ -32,10 +32,7 @@ jest.mock("../repositories/subscription.repository", () => ({
 
 jest.mock("../repositories/quotaLedger.repository", () => ({
     quotaLedgerRepository: {
-        create: jest.fn(),
-        findByTransactionId: jest.fn(),
-        findByUserId: jest.fn(),
-        findAll: jest.fn()
+        create: jest.fn()
     }
 }));
 
@@ -122,6 +119,29 @@ describe("UserPlanLifecycleService", () => {
 
             expect(mockTx.commit).toHaveBeenCalled();
             expect(result.remainingQuota).toBe(100);
+        });
+
+        it("should generate a fallback ledger transaction_id when orderId is not provided", async () => {
+            (planRepository.findByPk as jest.Mock).mockResolvedValue(samplePlan);
+            (userRepository.findByPk as jest.Mock).mockResolvedValue(sampleUser);
+            (userRepository.save as jest.Mock).mockResolvedValue(sampleUser);
+            (subscriptionRepository.cancelActiveSubscriptionsByUserId as jest.Mock).mockResolvedValue(true);
+            (subscriptionRepository.create as jest.Mock).mockResolvedValue({ id: 101 });
+            (quotaLedgerRepository.create as jest.Mock).mockResolvedValue({ id: 2 });
+            (quotaService.initializeUserQuota as jest.Mock).mockResolvedValue({ id: 6, total_quota: 100 });
+
+            await UserPlanLifecycleService.assignPlan(10, 2);
+
+            expect(quotaLedgerRepository.create).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    transaction_id: expect.stringMatching(/^SUB-10-2-\d+$/),
+                    user_id: 10,
+                    type: "GRANT",
+                    amount: 100,
+                    reference_id: null
+                }),
+                mockTx
+            );
         });
 
         it("should rollback transaction if quota_ledger creation fails", async () => {

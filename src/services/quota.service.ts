@@ -80,9 +80,9 @@ export class QuotaService {
             });
         };
 
-        if (transaction && typeof transaction.afterCommit === "function") {
+        if (transaction?.afterCommit) {
             transaction.afterCommit(syncSideEffects);
-        } else if (!transaction) {
+        } else {
             await syncSideEffects();
         }
 
@@ -110,9 +110,9 @@ export class QuotaService {
             log.info("QuotaService", `Kuota user ID ${userId} berhasil direset (Used: 0 / Total: ${userQuota.total_quota}).`);
         };
 
-        if (transaction && typeof transaction.afterCommit === "function") {
+        if (transaction?.afterCommit) {
             transaction.afterCommit(syncSideEffects);
-        } else if (!transaction) {
+        } else {
             await syncSideEffects();
         }
 
