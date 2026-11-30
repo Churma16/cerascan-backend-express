@@ -11,7 +11,7 @@ export interface PaymentAttributes {
     transaction_id?: string;
     amount: number;
     payment_type?: string;
-    status: 'pending' | 'settlement' | 'expire' | 'deny';
+    status: 'pending' | 'settlement' | 'capture' | 'expire' | 'deny' | 'cancel';
 
     createdAt?: Date;
     updatedAt?: Date;
@@ -27,7 +27,7 @@ class Payment extends Model<PaymentAttributes> implements PaymentAttributes {
     declare transaction_id: string;
     declare amount: number;
     declare payment_type: string;
-    declare status: 'pending' | 'settlement' | 'expire' | 'deny';
+    declare status: 'pending' | 'settlement' | 'capture' | 'expire' | 'deny' | 'cancel';
 
     declare readonly createdAt: Date;
     declare readonly updatedAt: Date;
@@ -67,7 +67,7 @@ Payment.init(
             allowNull: true,
         },
         status: {
-            type: DataTypes.ENUM('pending', 'settlement', 'expire', 'deny'),
+            type: DataTypes.ENUM('pending', 'settlement', 'capture', 'expire', 'deny', 'cancel'),
             allowNull: false,
             defaultValue: 'pending',
         },

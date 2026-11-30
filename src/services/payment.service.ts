@@ -69,6 +69,14 @@ export class PaymentService {
         const secureAmount = selectedPlan.price;
         const orderId = `ORDER-${userId}-${planId}-${Date.now()}`;
 
+        await this.paymentRepo.create({
+            user_id: userId,
+            plan_id: planId,
+            order_id: orderId,
+            amount: secureAmount,
+            status: "pending"
+        });
+
         const transactionParameter = {
             transaction_details: {
                 order_id: orderId,
@@ -141,37 +149,41 @@ export class PaymentService {
             throw new Error(`Format order ID tidak valid: ${eventData.orderId}`);
         }
 
-        const existingSettledPayment = await this.paymentRepo.findOne({
-            where: {
-                order_id: eventData.orderId,
-                status: "settlement"
-            }
-        });
-
-        if (existingSettledPayment) {
-            log.info("PaymentWebhook", `Order ID ${eventData.orderId} sudah pernah diproses (Idempotent).`);
-            return;
-        }
-
         const dbTransaction = await sequelize.transaction();
 
         try {
-            const [paymentRecord, created] = await this.paymentRepo.findOrCreate(
-                eventData.orderId,
-                {
-                    user_id: userId,
-                    plan_id: planId,
-                    order_id: eventData.orderId,
-                    transaction_id: eventData.transactionId,
-                    amount: eventData.amount,
-                    payment_type: eventData.payment_type,
-                    status: eventData.status || "settlement"
-                },
-                dbTransaction
-            );
+            const lockOption = (dbTransaction as any).LOCK?.UPDATE ?? true;
+            let paymentRecord = await this.paymentRepo.findOne({
+                where: { order_id: eventData.orderId },
+                transaction: dbTransaction,
+                lock: lockOption
+            });
 
-            if (!created) {
-                paymentRecord.status = eventData.status || "settlement";
+            if (paymentRecord && (paymentRecord.status === "settlement" || paymentRecord.status === "capture")) {
+                await dbTransaction.commit();
+                log.info("PaymentWebhook", `Order ID ${eventData.orderId} sudah pernah diproses (Idempotent).`);
+                return;
+            }
+
+            const targetStatus = (eventData.status === "capture" || eventData.status === "settlement")
+                ? eventData.status
+                : "settlement";
+
+            if (!paymentRecord) {
+                paymentRecord = await this.paymentRepo.create(
+                    {
+                        user_id: userId,
+                        plan_id: planId,
+                        order_id: eventData.orderId,
+                        transaction_id: eventData.transactionId,
+                        amount: eventData.amount,
+                        payment_type: eventData.payment_type,
+                        status: targetStatus
+                    },
+                    dbTransaction
+                );
+            } else {
+                paymentRecord.status = targetStatus;
                 paymentRecord.transaction_id = eventData.transactionId || paymentRecord.transaction_id;
                 paymentRecord.payment_type = eventData.payment_type || paymentRecord.payment_type;
                 paymentRecord.amount = eventData.amount || paymentRecord.amount;
@@ -181,7 +193,8 @@ export class PaymentService {
             await UserPlanLifecycleService.assignPlan(userId, planId, {
                 acquisitionMethod: eventData.payment_type || "midtrans_payment",
                 note: `Pembayaran terverifikasi Midtrans. Order ID: ${eventData.orderId}`,
-                transaction: dbTransaction
+                transaction: dbTransaction,
+                orderId: eventData.orderId
             });
 
             await dbTransaction.commit();

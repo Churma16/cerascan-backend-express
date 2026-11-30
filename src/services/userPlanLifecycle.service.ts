@@ -4,6 +4,7 @@ import type { User, Subscription, UserQuotaModel } from "../models";
 import { planRepository, PlanRepository } from "../repositories/plan.repository";
 import { userRepository, UserRepository } from "../repositories/user.repository";
 import { subscriptionRepository, SubscriptionRepository } from "../repositories/subscription.repository";
+import { quotaLedgerRepository, QuotaLedgerRepository } from "../repositories/quotaLedger.repository";
 import { quotaService } from "./quota.service";
 import { log } from "../utils/logger.util";
 
@@ -12,12 +13,14 @@ export interface AssignPlanOptions {
     note?: string;
     customDurationDays?: number;
     transaction?: Transaction;
+    orderId?: string;
 }
 
 export class UserPlanLifecycleService {
     private static planRepo: PlanRepository = planRepository;
     private static userRepo: UserRepository = userRepository;
     private static subRepo: SubscriptionRepository = subscriptionRepository;
+    private static quotaLedgerRepo: QuotaLedgerRepository = quotaLedgerRepository;
 
     /**
      * Menetapkan atau memperbarui paket pengguna (Free, Pro, Enterprise).
@@ -75,6 +78,18 @@ export class UserPlanLifecycleService {
                     end_date: endDate,
                     acquisition_method: options.acquisitionMethod || (isFreePlan ? 'free_registration' : 'midtrans_payment'),
                     note: options.note || (isFreePlan ? 'Default free plan' : 'Paid subscription plan'),
+                },
+                transactionInstance
+            );
+
+            const ledgerTransactionId = options.orderId || `SUB-${userId}-${selectedPlan.id}-${Date.now()}`;
+            await this.quotaLedgerRepo.create(
+                {
+                    transaction_id: ledgerTransactionId,
+                    user_id: userId,
+                    type: "GRANT",
+                    amount: selectedPlan.scan_quota,
+                    reference_id: options.orderId || null
                 },
                 transactionInstance
             );
