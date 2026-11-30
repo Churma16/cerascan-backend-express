@@ -16,7 +16,6 @@ describe("UserService", () => {
         email: "john@example.com",
         password: "hashed_password",
         role: "user" as const,
-        sub_tier: "free" as const,
         plan_id: 1,
         toJSON: jest.fn().mockReturnValue({
             id: 1,
@@ -24,7 +23,6 @@ describe("UserService", () => {
             email: "john@example.com",
             password: "hashed_password",
             role: "user",
-            sub_tier: "free",
             plan_id: 1
         })
     };

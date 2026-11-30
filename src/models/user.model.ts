@@ -11,7 +11,6 @@ export interface UserAttributes {
     googleId?: string | null;
     avatar?: string | null;
     role: 'admin' | 'operator' | 'user';
-    sub_tier: 'free' | 'paid';
     plan_id: number;
     plan?: Plan;
     user_quota?: UserQuotaModel;
@@ -26,7 +25,6 @@ class User extends Model<UserAttributes> implements UserAttributes {
     declare googleId?: string;
     declare avatar?: string;
     declare role: 'admin' | 'operator' | 'user';
-    declare sub_tier: 'free' | 'paid';
     declare plan_id: number;
     declare plan: Plan;
     declare user_quota: UserQuotaModel;
@@ -68,11 +66,6 @@ User.init(
         role: {
             type: DataTypes.ENUM('admin', 'operator', 'user'),
             defaultValue: 'user',
-            allowNull: false,
-        },
-        sub_tier: {
-            type: DataTypes.ENUM('free', 'paid'),
-            defaultValue: 'free',
             allowNull: false,
         },
         plan_id: {
