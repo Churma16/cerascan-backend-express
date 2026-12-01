@@ -17,7 +17,7 @@ export class UserOtpRepository {
                 otp,
                 is_used: false
             },
-            order: [["created_at", "DESC"]],
+            order: [["createdAt", "DESC"]],
             transaction
         });
     }
