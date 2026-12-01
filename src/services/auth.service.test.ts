@@ -3,6 +3,7 @@ import { UserRepository } from "../repositories/user.repository";
 import { UserOtpRepository } from "../repositories/userOtp.repository";
 import { UserPlanLifecycleService } from "./userPlanLifecycle.service";
 import { EmailService } from "./email.service";
+import sequelize from "../config/databaseClient";
 import * as authUtil from "../utils/auth.util";
 
 jest.mock("./userPlanLifecycle.service");
@@ -13,6 +14,7 @@ describe("AuthService.register", () => {
     let authService: AuthService;
     let mockUserRepo: jest.Mocked<UserRepository>;
     let mockOtpRepo: jest.Mocked<UserOtpRepository>;
+    let mockTransaction: { commit: jest.Mock; rollback: jest.Mock };
 
     const payload = {
         full_name: "Budi Santoso",
@@ -22,6 +24,8 @@ describe("AuthService.register", () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
+        mockTransaction = { commit: jest.fn(), rollback: jest.fn() };
+        jest.spyOn(sequelize, "transaction").mockResolvedValue(mockTransaction as any);
         mockUserRepo = {
             findByEmail: jest.fn(),
             create: jest.fn()
@@ -57,11 +61,14 @@ describe("AuthService.register", () => {
             password: "hashed_pw",
             role: "user",
             plan_id: 1
-        });
+        }, mockTransaction);
         expect(UserPlanLifecycleService.assignPlan).toHaveBeenCalledWith(42, 1, {
             acquisitionMethod: "registration",
-            note: "Free plan otomatis saat registrasi"
+            note: "Free plan otomatis saat registrasi",
+            transaction: mockTransaction
         });
+        expect(mockTransaction.commit).toHaveBeenCalledTimes(1);
+        expect(mockTransaction.rollback).not.toHaveBeenCalled();
         expect(EmailService.sendVerificationEmail).toHaveBeenCalledWith(
             payload.email,
             payload.full_name,
@@ -78,5 +85,28 @@ describe("AuthService.register", () => {
         expect(mockUserRepo.create).not.toHaveBeenCalled();
         expect(UserPlanLifecycleService.assignPlan).not.toHaveBeenCalled();
         expect(EmailService.sendVerificationEmail).not.toHaveBeenCalled();
+    });
+
+    it("should rollback transaction when assignPlan fails", async () => {
+        mockUserRepo.findByEmail.mockResolvedValue(null);
+        (authUtil.hashPassword as jest.Mock).mockResolvedValue("hashed_pw");
+        mockUserRepo.create.mockResolvedValue({ id: 42 } as any);
+        (UserPlanLifecycleService.assignPlan as jest.Mock).mockRejectedValue(new Error("Plan missing"));
+
+        await expect(authService.register(payload)).rejects.toThrow("Plan missing");
+        expect(mockTransaction.rollback).toHaveBeenCalledTimes(1);
+        expect(mockTransaction.commit).not.toHaveBeenCalled();
+        expect(EmailService.sendVerificationEmail).not.toHaveBeenCalled();
+    });
+
+    it("should rollback and map SequelizeUniqueConstraintError to duplicate email error", async () => {
+        mockUserRepo.findByEmail.mockResolvedValue(null);
+        (authUtil.hashPassword as jest.Mock).mockResolvedValue("hashed_pw");
+        const uniqueError = Object.assign(new Error("Validation error"), { name: "SequelizeUniqueConstraintError" });
+        mockUserRepo.create.mockRejectedValue(uniqueError);
+
+        await expect(authService.register(payload)).rejects.toThrow("Email sudah terdaftar");
+        expect(mockTransaction.rollback).toHaveBeenCalledTimes(1);
+        expect(mockTransaction.commit).not.toHaveBeenCalled();
     });
 });

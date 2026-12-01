@@ -63,19 +63,32 @@ export class AuthService {
         }
 
         const hashedPassword = await hashPassword(data.password as string);
+        const dbTransaction = await sequelize.transaction();
+        let newUser: User;
 
-        const newUser = await this.userRepo.create({
-            full_name: data.full_name!,
-            email: data.email!,
-            password: hashedPassword,
-            role: "user",
-            plan_id: 1
-        });
+        try {
+            newUser = await this.userRepo.create({
+                full_name: data.full_name!,
+                email: data.email!,
+                password: hashedPassword,
+                role: "user",
+                plan_id: 1
+            }, dbTransaction);
 
-        await UserPlanLifecycleService.assignPlan(newUser.id, 1, {
-            acquisitionMethod: "registration",
-            note: "Free plan otomatis saat registrasi"
-        });
+            await UserPlanLifecycleService.assignPlan(newUser.id, 1, {
+                acquisitionMethod: "registration",
+                note: "Free plan otomatis saat registrasi",
+                transaction: dbTransaction
+            });
+
+            await dbTransaction.commit();
+        } catch (error: any) {
+            await dbTransaction.rollback();
+            if (error?.name === "SequelizeUniqueConstraintError") {
+                throw new Error("Email sudah terdaftar");
+            }
+            throw error;
+        }
 
         const verificationToken = jwt.sign(
             { id: newUser.id, email: newUser.email },
