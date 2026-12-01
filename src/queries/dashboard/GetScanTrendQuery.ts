@@ -13,6 +13,14 @@ export class GetScanTrendQueryHandler {
         private readonly analyticsRepo: AnalyticsRepository = analyticsRepository
     ) {}
 
+    /**
+     * Mengambil tren scan harian selama beberapa hari terakhir dan menyimpannya ke cache Redis.
+     *
+     * @param limitDays - Jumlah hari ke belakang yang diambil (default 7)
+     * @param userId - ID pengguna opsional untuk filter non-admin
+     * @param userRole - Peran pengguna untuk menentukan cakupan data
+     * @returns Daftar tren scan harian berurutan dari hari terlama ke hari ini
+     */
     async execute(
         limitDays: number = 7,
         userId?: number,

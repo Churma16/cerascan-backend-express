@@ -11,6 +11,12 @@ import {
 import { UserIdParamDto } from "../schemas/quota.schema";
 
 export class SubscriptionController {
+    /**
+     * Membuat data langganan baru untuk pengguna.
+     *
+     * @param req - Request Express berisi user_id, plan_id, status, acquisition_method, dan note pada body.
+     * @param res - Response Express.
+     */
     static async create(req: Request, res: Response) {
         try {
             const { user_id, plan_id, status, acquisition_method, note } = req.body as CreateSubscriptionDto;
@@ -27,6 +33,12 @@ export class SubscriptionController {
         }
     }
 
+    /**
+     * Mengambil seluruh daftar langganan yang aktif.
+     *
+     * @param req - Request Express.
+     * @param res - Response Express.
+     */
     static async getAll(req: Request, res: Response) {
         try {
             const subscriptions = await subscriptionService.getAllSubscriptions();
@@ -36,6 +48,12 @@ export class SubscriptionController {
         }
     }
 
+    /**
+     * Mengambil detail langganan berdasarkan id.
+     *
+     * @param req - Request Express berisi id langganan di params.
+     * @param res - Response Express.
+     */
     static async getById(req: Request, res: Response) {
         try {
             const { id } = req.params as unknown as SubscriptionIdParamDto;
@@ -46,6 +64,12 @@ export class SubscriptionController {
         }
     }
 
+    /**
+     * Mengambil daftar langganan milik pengguna tertentu berdasarkan user_id.
+     *
+     * @param req - Request Express berisi user_id di params.
+     * @param res - Response Express.
+     */
     static async getByUserId(req: Request, res: Response) {
         try {
             const { user_id } = req.params as unknown as UserIdParamDto;
@@ -56,6 +80,12 @@ export class SubscriptionController {
         }
     }
 
+    /**
+     * Memperbarui data langganan berdasarkan id.
+     *
+     * @param req - Request Express berisi id di params dan data pembaruan pada body.
+     * @param res - Response Express.
+     */
     static async update(req: Request, res: Response) {
         try {
             const { id } = req.params as unknown as SubscriptionIdParamDto;
@@ -67,6 +97,12 @@ export class SubscriptionController {
         }
     }
 
+    /**
+     * Menghapus data langganan berdasarkan id.
+     *
+     * @param req - Request Express berisi id langganan di params.
+     * @param res - Response Express.
+     */
     static async delete(req: Request, res: Response) {
         try {
             const { id } = req.params as unknown as SubscriptionIdParamDto;
@@ -77,6 +113,12 @@ export class SubscriptionController {
         }
     }
 
+    /**
+     * Mengambil paket langganan yang sedang aktif milik pengguna yang login.
+     *
+     * @param req - Request terautentikasi berisi data user.
+     * @param res - Response Express.
+     */
     static async getCurrentUserActivePlan(req: AuthRequest, res: Response) {
         try {
             const authenticatedUserId = req.user?.id;
@@ -91,6 +133,12 @@ export class SubscriptionController {
         }
     }
 
+    /**
+     * Mengambil riwayat langganan milik pengguna yang sedang login.
+     *
+     * @param req - Request terautentikasi berisi data user.
+     * @param res - Response Express.
+     */
     static async getCurrentUserSubscriptionHistory(req: AuthRequest, res: Response) {
         try {
             const authenticatedUserId = req.user?.id;
@@ -105,6 +153,12 @@ export class SubscriptionController {
         }
     }
 
+    /**
+     * Memberikan paket langganan secara langsung kepada pengguna (misalnya oleh admin).
+     *
+     * @param req - Request Express berisi user_id, plan_id, acquisition_method, dan note pada body.
+     * @param res - Response Express.
+     */
     static async giveSubscription(req: Request, res: Response) {
         try {
             const { user_id, plan_id, acquisition_method, note } = req.body as GiveSubscriptionDto;

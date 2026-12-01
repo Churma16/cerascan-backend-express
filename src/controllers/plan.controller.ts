@@ -10,6 +10,12 @@ import {
 } from "../schemas/plan.schema";
 
 export class PlanController {
+    /**
+     * Membuat paket langganan (plan) baru.
+     *
+     * @param req - Request Express berisi data plan pada body.
+     * @param res - Response Express.
+     */
     static async create(req: Request, res: Response) {
         try {
             const payload = req.body as CreatePlanDto;
@@ -20,6 +26,12 @@ export class PlanController {
         }
     }
 
+    /**
+     * Mengambil seluruh daftar paket langganan.
+     *
+     * @param req - Request Express.
+     * @param res - Response Express.
+     */
     static async getAll(req: Request, res: Response) {
         try {
             const plans = await planService.getAllPlans();
@@ -29,6 +41,12 @@ export class PlanController {
         }
     }
 
+    /**
+     * Mengambil detail paket langganan berdasarkan id.
+     *
+     * @param req - Request Express berisi id plan di params.
+     * @param res - Response Express.
+     */
     static async getById(req: Request, res: Response) {
         try {
             const { id } = req.params as unknown as PlanIdParamDto;
@@ -39,6 +57,12 @@ export class PlanController {
         }
     }
 
+    /**
+     * Memperbarui data paket langganan berdasarkan id.
+     *
+     * @param req - Request Express berisi id di params dan data pembaruan pada body.
+     * @param res - Response Express.
+     */
     static async update(req: Request, res: Response) {
         try {
             const { id } = req.params as unknown as PlanIdParamDto;
@@ -50,6 +74,12 @@ export class PlanController {
         }
     }
 
+    /**
+     * Menghapus paket langganan berdasarkan id.
+     *
+     * @param req - Request Express berisi id plan di params.
+     * @param res - Response Express.
+     */
     static async delete(req: Request, res: Response) {
         try {
             const { id } = req.params as unknown as PlanIdParamDto;
@@ -60,6 +90,12 @@ export class PlanController {
         }
     }
 
+    /**
+     * Menghitung harga upgrade plan yang disesuaikan untuk pengguna yang sedang login.
+     *
+     * @param req - Request terautentikasi berisi planId di params.
+     * @param res - Response Express.
+     */
     static async getSelectedAdjustedPlanPrice(req: AuthRequest, res: Response) {
         try {
             const authenticatedUserId = req.user?.id;

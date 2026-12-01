@@ -17,10 +17,24 @@ export class AiScanSubscriber extends BaseRabbitSubscriber {
         super();
     }
 
+    /**
+     * Mengambil ID unik pesan berdasarkan `db_id` dari payload scan.
+     *
+     * @param eventData - Data payload tugas scan.
+     * @param routingKey - Routing key pesan.
+     * @returns String `db_id` atau `"unknown"` jika tidak tersedia.
+     */
     protected getMessageId(eventData: any, routingKey: string): string {
         return `${eventData?.db_id || "unknown"}`;
     }
 
+    /**
+     * Mengunduh gambar dari storage, menjalankan inferensi ML via gRPC, lalu menerbitkan hasil scan ke stream.
+     *
+     * @param eventData - Data payload tugas scan berisi `r2_object_key`, `original_name`, `scan_id`, `user_id`, dan `db_id`.
+     * @param routingKey - Routing key pesan.
+     * @returns Promise yang selesai setelah hasil scan diterbitkan.
+     */
     protected async processMessage(eventData: any, routingKey: string): Promise<void> {
         const startTime = Date.now();
 
@@ -40,6 +54,14 @@ export class AiScanSubscriber extends BaseRabbitSubscriber {
         log.success("AI Worker", `Selesai Scan ${eventData.scan_id}. Hasil: ${predictionResult.prediction} (${predictionResult.confidence_score}%)`);
     }
 
+    /**
+     * Menandai scan sebagai gagal di database, mengirim notifikasi gagal, dan mengembalikan kuota user jika sudah terpotong.
+     *
+     * @param eventData - Data payload tugas scan yang gagal.
+     * @param routingKey - Routing key pesan.
+     * @param error - Error terakhir dari proses inferensi.
+     * @returns Promise yang selesai setelah semua langkah pemulihan dijalankan.
+     */
     protected async onMaxRetriesExhausted(eventData: any, routingKey: string, error: unknown): Promise<void> {
         if (!eventData) return;
 

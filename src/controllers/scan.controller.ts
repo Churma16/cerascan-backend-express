@@ -5,6 +5,12 @@ import { AuthRequest } from "../middleware/auth.middleware";
 import { PaginationQueryDto, ScanIdParamDto } from "../schemas/scan.schema";
 
 export class ScanController {
+    /**
+     * Memulai proses scan satu gambar secara asinkron.
+     *
+     * @param req - Request terautentikasi berisi file gambar unggahan.
+     * @param res - Response Express.
+     */
     static async scanImage(req: AuthRequest, res: Response) {
         try {
             const userId = req.user?.id;
@@ -25,6 +31,12 @@ export class ScanController {
         }
     }
 
+    /**
+     * Memulai proses scan banyak gambar sekaligus secara asinkron dengan pengecekan kuota.
+     *
+     * @param req - Request terautentikasi berisi daftar file gambar unggahan.
+     * @param res - Response Express.
+     */
     static async batchScanImages(req: AuthRequest, res: Response) {
         try {
             const files = req.files as Express.Multer.File[];
@@ -55,6 +67,12 @@ export class ScanController {
         }
     }
 
+    /**
+     * Mengambil riwayat scan milik pengguna (atau semua jika admin) dengan dukungan pagination.
+     *
+     * @param req - Request terautentikasi berisi query page dan limit opsional.
+     * @param res - Response Express.
+     */
     static async getScanHistory(req: AuthRequest, res: Response) {
         try {
             let userId = req.user?.id;
@@ -75,6 +93,12 @@ export class ScanController {
         }
     }
 
+    /**
+     * Mengambil riwayat scan publik dengan dukungan pagination.
+     *
+     * @param req - Request Express berisi query page dan limit opsional.
+     * @param res - Response Express.
+     */
     static async getPublicScanHistory(req: Request, res: Response) {
         try {
             const { page, limit } = (req.query as unknown as PaginationQueryDto) || { limit: 50 };
@@ -90,6 +114,12 @@ export class ScanController {
         }
     }
 
+    /**
+     * Menghapus data scan berdasarkan id.
+     *
+     * @param req - Request Express berisi id scan di params.
+     * @param res - Response Express.
+     */
     static async deleteScan(req: Request, res: Response) {
         try {
             const { id } = req.params as unknown as ScanIdParamDto;

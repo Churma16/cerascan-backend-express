@@ -17,11 +17,23 @@ export class GetModelInsightKpiQueryHandler {
         private readonly analyticsRepo: AnalyticsRepository = analyticsRepository
     ) {}
 
+    /**
+     * Mengambil metrik performa model dalam beberapa hari terakhir.
+     *
+     * @param days - Rentang hari ke belakang (default 30)
+     * @returns Rata-rata inferensi, akurasi, total scan, dan jumlah scan kurang yakin
+     */
     async getModelInsightMetrics(days: number = 30): Promise<ModelInsightMetrics> {
         const sinceDate = dayjs(getNowIndonesiaTime()).subtract(days, "day").toDate();
         return await this.analyticsRepo.getModelInsightMetrics(sinceDate);
     }
 
+    /**
+     * Mengambil distribusi jumlah scan per kategori prediksi dalam beberapa hari terakhir.
+     *
+     * @param days - Rentang hari ke belakang (default 30)
+     * @returns Daftar distribusi prediksi dengan Normal di urutan pertama diikuti cacat terbanyak
+     */
     async getPredictionDistribution(days: number = 30): Promise<PredictionDistributionItemDto[]> {
         const sinceDate = dayjs(getNowIndonesiaTime()).subtract(days, "day").toDate();
         const counts = await this.analyticsRepo.getPredictionCounts(sinceDate);
@@ -40,6 +52,12 @@ export class GetModelInsightKpiQueryHandler {
         return normalItem ? [normalItem, ...defectItems] : defectItems;
     }
 
+    /**
+     * Mengambil distribusi jumlah scan berdasarkan rentang nilai confidence.
+     *
+     * @param days - Rentang hari ke belakang (default 30)
+     * @returns Daftar jumlah scan untuk setiap rentang confidence standar
+     */
     async getConfidenceDistribution(days: number = 30): Promise<ConfidenceDistributionItemDto[]> {
         const sinceDate = dayjs(getNowIndonesiaTime()).subtract(days, "day").toDate();
         const bucketCounts = await this.analyticsRepo.getConfidenceBuckets(sinceDate);

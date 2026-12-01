@@ -4,6 +4,12 @@ import { sendResponse, sendResponseMulti } from "../utils/response.util";
 import { userService } from "../services/user.service";
 
 export class UserController {
+    /**
+     * Mengambil seluruh daftar pengguna.
+     *
+     * @param req - Request Express.
+     * @param res - Response Express.
+     */
     static async getAll(req: Request, res: Response) {
         try {
             const users = await userService.getAllUsers();
@@ -13,6 +19,12 @@ export class UserController {
         }
     }
 
+    /**
+     * Mengambil detail pengguna berdasarkan id.
+     *
+     * @param req - Request Express berisi id pengguna di params.
+     * @param res - Response Express.
+     */
     static async getById(req: Request, res: Response) {
         try {
             const { id } = req.params;
@@ -28,6 +40,12 @@ export class UserController {
         }
     }
 
+    /**
+     * Mengambil profil pengguna yang sedang login.
+     *
+     * @param req - Request terautentikasi berisi data user.
+     * @param res - Response Express.
+     */
     static async getMe(req: AuthRequest, res: Response) {
         try {
             const userId = req.user?.id;
@@ -42,6 +60,12 @@ export class UserController {
         }
     }
 
+    /**
+     * Memperbarui data pengguna berdasarkan id.
+     *
+     * @param req - Request Express berisi id di params dan data pembaruan pada body.
+     * @param res - Response Express.
+     */
     static async update(req: Request, res: Response) {
         try {
             const { id } = req.params;
@@ -57,6 +81,12 @@ export class UserController {
         }
     }
 
+    /**
+     * Menghapus data pengguna berdasarkan id.
+     *
+     * @param req - Request Express berisi id pengguna di params.
+     * @param res - Response Express.
+     */
     static async delete(req: Request, res: Response) {
         try {
             const { id } = req.params;

@@ -28,6 +28,12 @@ export class UserPlanLifecycleService {
      * 1. Tabel users (plan_id)
      * 2. Tabel subscriptions (membatalkan subscription lama, membuat subscription aktif baru)
      * 3. Delegasi kuota ke QuotaService (DB + Redis + Socket live broadcast)
+     *
+     * @param userId - ID pengguna.
+     * @param planId - ID paket langganan tujuan.
+     * @param options - Opsi tambahan (metode akuisisi, catatan, durasi kustom, transaksi, orderId).
+     * @returns Objek berisi entitas user, subscription baru, userQuota, dan sisa kuota awal.
+     * @throws Error jika paket atau pengguna tidak ditemukan.
      */
     static async assignPlan(
         userId: number,
@@ -126,6 +132,10 @@ export class UserPlanLifecycleService {
 
     /**
      * Mereset penggunaan kuota user kembali ke 0 via QuotaService.
+     *
+     * @param userId - ID pengguna.
+     * @param transaction - Transaksi database opsional.
+     * @returns Entitas kuota pengguna yang telah direset.
      */
     static async resetQuota(userId: number, transaction?: Transaction): Promise<UserQuotaModel> {
         return await quotaService.resetQuota(userId, transaction);
@@ -133,6 +143,12 @@ export class UserPlanLifecycleService {
 
     /**
      * Menyesuaikan total kuota user secara kustom via QuotaService.
+     *
+     * @param userId - ID pengguna.
+     * @param newTotalQuota - Nilai total kuota baru.
+     * @param newNextResetDate - Tanggal reset kuota berikutnya (opsional).
+     * @param transaction - Transaksi database opsional.
+     * @returns Entitas kuota pengguna yang telah diperbarui.
      */
     static async updateCustomQuota(
         userId: number,
@@ -145,7 +161,11 @@ export class UserPlanLifecycleService {
 
     /**
      * Menjalankan evaluasi berkala untuk langganan yang telah habis masa berlakunya.
-     * Mengembalikan user berbayar yang kedaluwarsa ke Free Plan secara otomatis.
+     * Mengembalikan user berbayar yang kedaluwarsa ke Free Plan secara otomatis,
+     * serta mereset kuota bulanan untuk pengguna Free Plan.
+     *
+     * @param referenceDate - Tanggal acuan pengecekan kedaluwarsa (default: waktu saat ini).
+     * @returns Jumlah pengguna berbayar yang diturunkan ke Free Plan.
      */
     static async downgradeExpiredUsers(referenceDate: Date = new Date()): Promise<number> {
         const expiredSubscriptions = await this.subRepo.findExpiredActive(referenceDate);

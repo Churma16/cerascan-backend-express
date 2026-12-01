@@ -12,7 +12,10 @@ export interface ScanBroadcastPayload {
 }
 
 /**
- * Menangani pemrosesan pesan untuk mengirimkan notifikasi real-time via WebSocket dan SSE.
+ * Mengirim notifikasi hasil scan selesai secara real-time melalui WebSocket dan SSE.
+ *
+ * @param payload - Data hasil scan yang akan disiarkan ke klien.
+ * @returns Promise yang selesai setelah notifikasi dikirim atau dilewati jika `db_id` tidak valid.
  */
 export const handleScanBroadcastMessage = async (payload: ScanBroadcastPayload): Promise<void> => {
     if (!payload.db_id) {

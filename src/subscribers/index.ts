@@ -7,11 +7,9 @@ import { log } from "../utils/logger.util";
 
 /**
  * Memulai seluruh AMQP Task Queue Subscribers dan Stream Workers
- * sesuai dengan konfigurasi environment (Kafka di dev, RabbitMQ Streams di prod).
+ * sesuai konfigurasi environment (Kafka di dev, RabbitMQ Streams di prod).
  *
- * @async
- * @function startAllSubscribers
- * @returns {Promise<void>}
+ * @returns Promise yang selesai setelah semua subscriber dan worker aktif.
  */
 export const startAllSubscribers = async (): Promise<void> => {
     try {

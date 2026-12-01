@@ -8,6 +8,14 @@ export class DashboardService {
     private static userKpiHandler = new GetUserDashboardKpiQueryHandler();
     private static scanTrendHandler = new GetScanTrendQueryHandler();
 
+    /**
+     * Mengambil data KPI dashboard sesuai peran pengguna (admin atau user biasa).
+     * Jika `userId` tidak tersedia untuk non-admin, fallback ke KPI admin.
+     *
+     * @param userId - ID pengguna (opsional).
+     * @param userRole - Peran pengguna, misalnya `"admin"` (opsional).
+     * @returns Data ringkasan KPI dashboard.
+     */
     static async getDashboardKPI(userId?: number, userRole?: string): Promise<DashboardKpiResponseDto> {
         if (userRole === "admin") {
             return await this.adminKpiHandler.execute();
@@ -21,6 +29,14 @@ export class DashboardService {
         return await this.adminKpiHandler.execute();
     }
 
+    /**
+     * Mengambil tren jumlah pemindaian harian dalam rentang hari tertentu.
+     *
+     * @param limitDays - Jumlah hari ke belakang yang ditampilkan (default: 7).
+     * @param userId - ID pengguna untuk filter data milik user (opsional).
+     * @param userRole - Peran pengguna untuk menentukan cakupan data (opsional).
+     * @returns Daftar item tren pemindaian harian.
+     */
     static async getScanTrend(
         limitDays: number = 7,
         userId?: number,

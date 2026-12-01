@@ -13,9 +13,10 @@ export interface ScanAnalyticsPayload {
 }
 
 /**
- * Menangani pemrosesan pesan analitik scan.
- * Mencatat riwayat scan ke MongoDB, memperbarui akumulasi KPI harian pengguna,
- * dan membersihkan cache Redis terkait dashboard.
+ * Mencatat riwayat scan ke MongoDB, memperbarui KPI harian pengguna, dan menghapus cache dashboard Redis.
+ *
+ * @param payload - Data hasil scan untuk analitik.
+ * @returns Promise yang selesai setelah analitik dicatat dan cache dibersihkan.
  */
 export const handleScanAnalyticsMessage = async (payload: ScanAnalyticsPayload): Promise<void> => {
     const inferenceTimeNum = typeof payload.inference_time === 'number' 

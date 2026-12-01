@@ -15,9 +15,9 @@ export interface IStreamConsumerDriver {
     /**
      * Memulai mendengarkan stream target dan mendaftarkan seluruh consumer.
      *
-     * @param {string} streamTarget - Nama topik Kafka atau nama queue RabbitMQ Stream.
-     * @param {StreamConsumerItem[]} consumers - Daftar consumer dan handler yang akan didaftarkan.
-     * @returns {Promise<void>}
+     * @param streamTarget - Nama topik Kafka atau nama queue RabbitMQ Stream.
+     * @param consumers - Daftar consumer dan handler yang akan didaftarkan.
+     * @returns Promise yang selesai setelah seluruh consumer terdaftar.
      */
     start(streamTarget: string, consumers: StreamConsumerItem[]): Promise<void>;
 }

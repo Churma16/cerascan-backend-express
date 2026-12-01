@@ -9,8 +9,10 @@ export interface RequestValidationTargets {
 }
 
 /**
- * Middleware to validate request payload (body, query, params) against Zod schemas.
- * Automatically sanitizes and strips unlisted fields to prevent mass-assignment.
+ * Middleware untuk memvalidasi payload request (body, query, params) menggunakan skema Zod
+ * sekaligus membersihkan field yang tidak terdaftar.
+ * @param target Skema Zod tunggal untuk `req.body` atau objek berisi skema `body`, `query`, dan `params`.
+ * @returns Middleware Express yang meneruskan request valid atau mengembalikan respons 400.
  */
 export const validate = (target: ZodSchema | RequestValidationTargets) => {
     return (req: Request, res: Response, next: NextFunction): void => {

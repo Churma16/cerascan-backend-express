@@ -5,8 +5,9 @@ import { sendResponse, sendResponseMulti } from '../utils/response.util';
 export class CacheMiddleware {
     /**
      * Middleware dinamis untuk mengecek cache Redis.
-     * @param keyPrefix Prefix untuk nama key di Redis
-     * @param isMulti Gunakan true jika data berupa array (sendResponseMulti)
+     * @param keyPrefix Prefix untuk nama key di Redis.
+     * @param isMulti Gunakan true jika data berupa array (`sendResponseMulti`).
+     * @returns Middleware Express yang mengembalikan data cache jika ada atau memanggil `next()`.
      */
     static checkCache(keyPrefix: string, isMulti: boolean = false) {
         return async (req: Request, res: Response, next: NextFunction) => {

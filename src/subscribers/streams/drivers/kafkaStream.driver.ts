@@ -6,6 +6,13 @@ import { IStreamConsumerDriver, StreamConsumerItem } from "./streamDriver.interf
  * Driver stream consumer berbasis Apache Kafka (digunakan untuk lingkungan lokal/development).
  */
 export class KafkaStreamDriver implements IStreamConsumerDriver {
+    /**
+     * Menghubungkan producer Kafka dan mendaftarkan seluruh consumer pada topik target.
+     *
+     * @param streamTarget - Nama topik Kafka yang akan didengarkan.
+     * @param consumers - Daftar consumer beserta handler masing-masing.
+     * @returns Promise yang selesai setelah semua consumer terdaftar atau dilewati jika Kafka tidak terhubung.
+     */
     async start(streamTarget: string, consumers: StreamConsumerItem[]): Promise<void> {
         const isKafkaConnected = await connectKafkaProducer();
         if (!isKafkaConnected) {
@@ -21,6 +28,13 @@ export class KafkaStreamDriver implements IStreamConsumerDriver {
         }
     }
 
+    /**
+     * Mendaftarkan satu consumer Kafka, melakukan subscribe ke topik, dan mulai membaca pesan.
+     *
+     * @param streamTarget - Nama topik Kafka.
+     * @param consumerDef - Definisi consumer yang berisi `name`, `groupId`, dan `handler`.
+     * @returns Promise yang selesai setelah consumer aktif.
+     */
     private async registerConsumer(streamTarget: string, consumerDef: StreamConsumerItem): Promise<void> {
         try {
             const consumer = kafka.consumer({ groupId: consumerDef.groupId });
@@ -39,6 +53,13 @@ export class KafkaStreamDriver implements IStreamConsumerDriver {
         }
     }
 
+    /**
+     * Mem-parsing pesan Kafka menjadi JSON lalu meneruskannya ke handler consumer.
+     *
+     * @param message - Objek pesan mentah dari Kafka.
+     * @param consumerDef - Definisi consumer yang menangani pesan.
+     * @returns Promise yang selesai setelah pesan selesai diproses.
+     */
     private async processMessage(message: any, consumerDef: StreamConsumerItem): Promise<void> {
         const messageString = message.value?.toString();
         if (!messageString) {

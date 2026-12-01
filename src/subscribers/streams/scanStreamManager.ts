@@ -29,11 +29,9 @@ const SCAN_STREAM_CONSUMERS: StreamConsumerItem[] = [
 
 /**
  * Menginisialisasi dan menjalankan seluruh stream worker analitik scan.
- * Memilih driver KafkaStreamDriver di development atau RabbitMQStreamDriver di production.
+ * Memilih `KafkaStreamDriver` di development atau `RabbitMQStreamDriver` di production.
  *
- * @async
- * @function startScanStreamWorkers
- * @returns {Promise<void>}
+ * @returns Promise yang selesai setelah stream worker aktif.
  */
 export const startScanStreamWorkers = async (): Promise<void> => {
     const isProduction = process.env.NODE_ENV === "production";

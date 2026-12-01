@@ -20,12 +20,10 @@ export class StreamPublisher {
 
     /**
      * Menerbitkan event penyelesaian scan AI ke stream broker.
-     * Menggunakan RabbitMQ Streams pada mode production,
-     * dan menggunakan Kafka pada mode development/lokal.
+     * Menggunakan RabbitMQ Streams pada mode production, dan Kafka pada mode development/lokal.
      *
-     * @static
-     * @param {ScanCompletedPayload} payload - Data hasil inferensi scan AI.
-     * @returns {Promise<void>}
+     * @param payload - Data hasil inferensi scan AI.
+     * @returns Promise yang selesai setelah event diterbitkan atau fallback dijalankan.
      */
     static async publishScanCompleted(payload: ScanCompletedPayload): Promise<void> {
         const isProduction = process.env.NODE_ENV === "production";
@@ -37,6 +35,12 @@ export class StreamPublisher {
         }
     }
 
+    /**
+     * Mengirim event penyelesaian scan ke RabbitMQ Stream exchange, atau menjalankan fallback lokal jika gagal.
+     *
+     * @param payload - Data hasil inferensi scan AI.
+     * @returns Promise yang selesai setelah pengiriman atau fallback selesai.
+     */
     private static async publishToRabbitStream(payload: ScanCompletedPayload): Promise<void> {
         try {
             const channel = getRabbitChannel();
@@ -72,6 +76,12 @@ export class StreamPublisher {
         }
     }
 
+    /**
+     * Mengirim event penyelesaian scan ke topik Kafka, atau menjalankan fallback lokal jika producer tidak aktif.
+     *
+     * @param payload - Data hasil inferensi scan AI.
+     * @returns Promise yang selesai setelah pengiriman atau fallback selesai.
+     */
     private static async publishToKafka(payload: ScanCompletedPayload): Promise<void> {
         try {
             const producer = getKafkaProducer();
@@ -106,7 +116,10 @@ export class StreamPublisher {
     }
 
     /**
-     * Fallback aman jika message broker stream sedang tidak terjangkau di environment pengembang.
+     * Menjalankan handler persistence, analytics, dan broadcast secara langsung jika broker stream tidak terjangkau.
+     *
+     * @param payload - Data hasil inferensi scan AI.
+     * @returns Promise yang selesai setelah semua handler fallback selesai dijalankan.
      */
     private static async executeFallback(payload: ScanCompletedPayload): Promise<void> {
         try {

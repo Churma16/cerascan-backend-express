@@ -6,6 +6,11 @@ export class RabbitmqPublisher {
     private static readonly DLX_EXCHANGE_NAME = 'cerascan_events_dlx';
     private static readonly DLX_QUEUE_NAME = 'payment_dead_letter_queue';
 
+    /**
+     * Menyiapkan exchange utama, Dead Letter Exchange (DLX), dan antrean DLQ di RabbitMQ.
+     *
+     * @returns Promise yang selesai setelah semua exchange dan queue terpasang.
+     */
     static async setupExchange(): Promise<void> {
         try {
             const channel = getRabbitChannel();
@@ -31,10 +36,22 @@ export class RabbitmqPublisher {
         }
     }
 
+    /**
+     * Mengembalikan nama Dead Letter Exchange yang digunakan.
+     *
+     * @returns Nama Dead Letter Exchange.
+     */
     static getDLXExchangeName(): string {
         return this.DLX_EXCHANGE_NAME;
     }
 
+    /**
+     * Mengirim pesan event ke exchange utama RabbitMQ dengan routing key tertentu.
+     *
+     * @param routingKey - Routing key tujuan pesan.
+     * @param data - Data payload yang akan diserialisasi ke JSON.
+     * @returns `true` jika pesan berhasil dikirim ke buffer channel, `false` jika gagal.
+     */
     static async publishEvent(routingKey: string, data: unknown): Promise<boolean> {
         try {
             const channel = getRabbitChannel();

@@ -24,10 +24,24 @@ export interface ScanAnalyticsPayload {
 }
 
 export class ScanRepository {
+    /**
+     * Mencari satu data scan berdasarkan ID.
+     *
+     * @param id - ID scan yang dicari
+     * @param transaction - Transaksi database opsional
+     * @returns Instance Scan jika ditemukan, atau null
+     */
     async findById(id: number, transaction?: Transaction): Promise<Scan | null> {
         return await Scan.findByPk(id, { transaction });
     }
 
+    /**
+     * Mencari satu data scan berdasarkan scan_id unik.
+     *
+     * @param scanId - String scan_id yang dicari
+     * @param transaction - Transaksi database opsional
+     * @returns Instance Scan jika ditemukan, atau null
+     */
     async findByScanId(scanId: string, transaction?: Transaction): Promise<Scan | null> {
         return await Scan.findOne({
             where: { scan_id: scanId },
@@ -35,6 +49,12 @@ export class ScanRepository {
         });
     }
 
+    /**
+     * Mengambil daftar scan beserta total jumlahnya untuk paginasi.
+     *
+     * @param options - Opsi filter where, urutan, limit, offset, dan transaksi opsional
+     * @returns Objek berisi total count dan array rows Scan
+     */
     async findAndCountAll(options: {
         where?: any;
         order?: Order;
@@ -45,22 +65,57 @@ export class ScanRepository {
         return await Scan.findAndCountAll(options);
     }
 
+    /**
+     * Mengambil daftar data scan sesuai opsi query Sequelize.
+     *
+     * @param options - Opsi pencarian Sequelize opsional
+     * @returns Daftar instance Scan
+     */
     async findAll(options?: FindOptions): Promise<Scan[]> {
         return await Scan.findAll(options);
     }
 
+    /**
+     * Menghitung jumlah record scan sesuai opsi query.
+     *
+     * @param options - Opsi filter count Sequelize opsional
+     * @returns Jumlah scan yang cocok
+     */
     async count(options?: any): Promise<number> {
         return (await (Scan as any).count(options)) as number;
     }
 
+    /**
+     * Menjalankan fungsi agregasi Sequelize pada tabel scan.
+     *
+     * @param field - Nama kolom yang diagregasi
+     * @param aggregateFunction - Nama fungsi agregasi (misalnya "avg", "sum", "max")
+     * @param options - Opsi query tambahan opsional
+     * @returns Hasil agregasi dari Sequelize
+     */
     async aggregate(field: string, aggregateFunction: string, options?: any): Promise<any> {
         return await (Scan as any).aggregate(field, aggregateFunction, options);
     }
 
+    /**
+     * Membuat data scan baru.
+     *
+     * @param payload - Data atribut scan yang akan dibuat
+     * @param transaction - Transaksi database opsional
+     * @returns Instance Scan yang baru dibuat
+     */
     async create(payload: CreationAttributes<Scan>, transaction?: Transaction): Promise<Scan> {
         return await Scan.create(payload as any, { transaction });
     }
 
+    /**
+     * Memperbarui data scan berdasarkan ID.
+     *
+     * @param id - ID scan yang akan diperbarui
+     * @param payload - Atribut scan yang diubah
+     * @param transaction - Transaksi database opsional
+     * @returns Jumlah baris yang terpengaruh
+     */
     async update(id: number, payload: Partial<CreationAttributes<Scan>>, transaction?: Transaction): Promise<number> {
         const [affectedCount] = await Scan.update(payload, {
             where: { id },
@@ -69,6 +124,13 @@ export class ScanRepository {
         return affectedCount;
     }
 
+    /**
+     * Menghapus data scan berdasarkan ID jika ditemukan.
+     *
+     * @param id - ID scan yang akan dihapus
+     * @param transaction - Transaksi database opsional
+     * @returns True jika scan ditemukan dan dihapus, false jika tidak ditemukan
+     */
     async destroy(id: number, transaction?: Transaction): Promise<boolean> {
         const targetScan = await Scan.findByPk(id, { transaction });
         if (targetScan) {
@@ -78,6 +140,14 @@ export class ScanRepository {
         return false;
     }
 
+    /**
+     * Mengambil daftar scan milik pengguna (user_id tidak null) dalam rentang tanggal tertentu.
+     *
+     * @param startDate - Batas waktu awal (inklusif)
+     * @param endDate - Batas waktu akhir (eksklusif)
+     * @param transaction - Transaksi database opsional
+     * @returns Daftar objek berisi user_id dan prediction
+     */
     async findUserScansBetween(startDate: Date, endDate: Date, transaction?: Transaction): Promise<Array<{ user_id: number; prediction: string }>> {
         const scans: any = await Scan.findAll({
             where: {
@@ -96,6 +166,13 @@ export class ScanRepository {
         return scans;
     }
 
+    /**
+     * Menghitung jumlah scan sejak tanggal tertentu, opsional difilter per pengguna.
+     *
+     * @param userId - ID pengguna opsional (undefined untuk semua pengguna)
+     * @param sinceDate - Batas waktu awal perhitungan
+     * @returns Jumlah scan yang tercatat sejak sinceDate
+     */
     async countSince(userId: number | undefined, sinceDate: Date): Promise<number> {
         const whereClause: any = {
             createdAt: {
@@ -110,6 +187,11 @@ export class ScanRepository {
 
     // --- MongoDB Operations ---
 
+    /**
+     * Menyimpan log analitik hasil scan ke koleksi MongoDB ScanAnalytics.
+     *
+     * @param payload - Data analitik scan yang akan disimpan
+     */
     async recordAnalytics(payload: ScanAnalyticsPayload): Promise<void> {
         const analyticsEntry = new ScanAnalyticsModel({
             scan_id: payload.scan_id,
@@ -121,6 +203,13 @@ export class ScanRepository {
         await analyticsEntry.save();
     }
 
+    /**
+     * Menambahkan statistik scan harian pengguna ke koleksi MongoDB UserDailyKpi.
+     *
+     * @param userId - ID pengguna pemilik scan
+     * @param confidenceScore - Skor confidence hasil prediksi
+     * @param isDefect - Penanda apakah hasil prediksi terdeteksi cacat
+     */
     async incrementScanKpi(
         userId: number,
         confidenceScore: number,
@@ -148,6 +237,15 @@ export class ScanRepository {
         );
     }
 
+    /**
+     * Mengagregasi statistik KPI scan dari MongoDB untuk bulan berjalan dan bulan sebelumnya.
+     *
+     * @param userId - ID pengguna opsional (undefined untuk agregasi seluruh pengguna)
+     * @param startOfCurrentMonth - Tanggal awal bulan berjalan
+     * @param startOfLastMonth - Tanggal awal bulan sebelumnya
+     * @param endOfLastMonth - Tanggal akhir bulan sebelumnya
+     * @returns Statistik KPI scan lengkap
+     */
     async getScanKpiStatistics(
         userId: number | undefined,
         startOfCurrentMonth: Date,

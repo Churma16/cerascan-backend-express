@@ -19,10 +19,24 @@ export class LeaderboardService {
         this.archiveRepo = customArchiveRepo;
     }
 
+    /**
+     * Menghitung rasio cacat (defect) terhadap total pemindaian.
+     *
+     * @param totalScans - Jumlah total pemindaian.
+     * @param defectScans - Jumlah pemindaian yang terdeteksi cacat.
+     * @returns Nilai rasio antara 0 dan 1.
+     */
     calculateDefectRatio(totalScans: number, defectScans: number): number {
         return totalScans > 0 ? defectScans / totalScans : 0;
     }
 
+    /**
+     * Membangun ulang cache leaderboard di Redis untuk periode tertentu
+     * berdasarkan data riwayat pemindaian di database.
+     *
+     * @param redis - Instance klien Redis.
+     * @param period - Periode bulan dalam format `YYYY-MM`.
+     */
     async rebuildLeaderboardCache(redis: any, period: string): Promise<void> {
         console.log(`[Leaderboard] Rebuilding cache for period: ${period}`);
         const [yearStr, monthStr] = period.split("-");
@@ -82,6 +96,13 @@ export class LeaderboardService {
         console.log(`[Leaderboard] Successfully rebuilt cache for ${Object.keys(userStatsMap).length} users in ${period}`);
     }
 
+    /**
+     * Mengambil daftar peringkat pengguna teratas pada bulan berjalan dari Redis.
+     * Jika cache belum tersedia, cache dibangun ulang dari database terlebih dahulu.
+     *
+     * @param limit - Jumlah maksimum pengguna yang ditampilkan (default: 10).
+     * @returns Daftar entri leaderboard beserta peringkat, profil singkat, dan rasio cacat.
+     */
     async getMonthlyLeaderboard(limit: number = 10): Promise<any[]> {
         const redis = getRedisClient();
         const currentPeriod = getCurrentMonthIdIndonesia();
@@ -144,6 +165,11 @@ export class LeaderboardService {
         }
     }
 
+    /**
+     * Menyinkronkan data leaderboard bulan berjalan dari Redis ke tabel arsip MySQL.
+     *
+     * @param customRedis - Instance klien Redis opsional.
+     */
     async syncLeaderboardToDb(customRedis?: any): Promise<void> {
         const redis = customRedis || getRedisClient();
         const currentPeriod = getCurrentMonthIdIndonesia();
@@ -195,6 +221,13 @@ export class LeaderboardService {
         console.log(`✅ [Cron] Tugas 3 Selesai. ${recordsToUpsert.length} rekor leaderboard diamankan ke MySQL.`);
     }
 
+    /**
+     * Mencatat penambahan statistik pemindaian yang selesai ke cache leaderboard Redis
+     * untuk periode bulan berjalan.
+     *
+     * @param userId - ID pengguna yang melakukan pemindaian.
+     * @param prediction - Hasil prediksi pemindaian (selain `"normal"` dihitung sebagai cacat).
+     */
     async recordCompletedScan(userId: number, prediction: string): Promise<void> {
         try {
             const redis = getRedisClient();

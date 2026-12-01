@@ -14,6 +14,11 @@ export class GetAdminDashboardKpiQueryHandler {
         private readonly scanRepo: ScanRepository = scanRepository
     ) {}
 
+    /**
+     * Mengambil statistik KPI dashboard untuk admin dan menyimpannya ke cache Redis.
+     *
+     * @returns Data KPI dashboard admin lengkap
+     */
     async execute(): Promise<DashboardKpiResponseDto> {
         const startOfCurrentMonth = dayjs(getNowIndonesiaTime()).startOf("month").toDate();
         const startOfLastMonth = dayjs(getNowIndonesiaTime()).subtract(1, "month").startOf("month").toDate();

@@ -33,10 +33,22 @@ export class ScanService {
         this.repository = customRepository;
     }
 
+    /**
+     * Membuat pengenal unik untuk setiap pemindaian baru.
+     *
+     * @returns String ID scan dengan format `#SCN-<id>`.
+     */
     private generateScanIdentifier(): string {
         return `#SCN-${generateId()}`;
     }
 
+    /**
+     * Mengambil buffer file dari objek upload Multer.
+     *
+     * @param file - File hasil upload Multer.
+     * @returns Buffer isi file.
+     * @throws Error jika buffer file tidak tersedia.
+     */
     private extractFileBuffer(file: Express.Multer.File): Buffer {
         if (file.buffer) {
             return file.buffer;
@@ -44,6 +56,15 @@ export class ScanService {
         throw new Error("File buffer or path not accessible.");
     }
 
+    /**
+     * Memulai proses pemindaian tunggal: memeriksa dan mengurangi kuota,
+     * mengunggah gambar ke storage R2, menyimpan record scan berstatus `processing`,
+     * dan mengirim event ke RabbitMQ.
+     *
+     * @param input - Data input pemindaian tunggal (`userId`, `file`, `folderName`).
+     * @returns Entitas scan yang baru dibuat.
+     * @throws Error jika kuota scan pengguna telah habis atau buffer file tidak tersedia.
+     */
     async initiateSingleScan(input: InitiateSingleScanInput): Promise<Scan> {
         if (input.userId) {
             const hasQuota = await quotaService.checkAndDecrementQuota(input.userId, 1);
@@ -83,6 +104,14 @@ export class ScanService {
         return createdScan;
     }
 
+    /**
+     * Memulai proses pemindaian massal (batch) untuk beberapa file sekaligus.
+     * Jika kuota tidak mencukupi untuk seluruh file, file sementara dibersihkan dan mengembalikan `quotaExceeded: true`.
+     *
+     * @param userId - ID pengguna (opsional).
+     * @param files - Daftar file gambar yang akan dipindai.
+     * @returns Daftar scan yang dibuat beserta status apakah kuota terlampaui.
+     */
     async initiateBatchScans(
         userId: number | undefined,
         files: Express.Multer.File[]
@@ -134,6 +163,13 @@ export class ScanService {
         return { pendingScans, quotaExceeded: false };
     }
 
+    /**
+     * Mengambil riwayat pemindaian dengan dukungan filter pengguna dan paginasi opsional,
+     * serta melampirkan URL file yang dapat diakses.
+     *
+     * @param options - Opsi filter dan paginasi (`limit`, `userId`, `page`).
+     * @returns Daftar riwayat scan atau objek hasil paginasi.
+     */
     async getScanHistory(options: GetScanHistoryOptions = {}): Promise<any[] | PaginatedResult<any>> {
         const { limit = 50, userId, page } = options;
         const whereClause: any = {};
@@ -171,6 +207,12 @@ export class ScanService {
         return await Promise.all(scans.map(scan => this.attachFileUrl(scan)));
     }
 
+    /**
+     * Melampirkan URL akses file (presigned URL R2 atau URL lokal) ke objek JSON scan.
+     *
+     * @param scan - Entitas scan dari database.
+     * @returns Objek JSON scan yang sudah dilengkapi properti `file_url`.
+     */
     private async attachFileUrl(scan: Scan): Promise<any> {
         const scanJson: any = typeof scan.toJSON === "function" ? scan.toJSON() : { ...scan };
         if (scanJson.saved_file_name && scanJson.saved_file_name.includes("scans-")) {
@@ -181,6 +223,14 @@ export class ScanService {
         return scanJson;
     }
 
+    /**
+     * Mengambil tren jumlah pemindaian harian melalui AnalyticsService.
+     *
+     * @param limitDays - Jumlah hari ke belakang yang ditampilkan (default: 7).
+     * @param userId - ID pengguna untuk filter data (opsional).
+     * @param userRole - Peran pengguna (opsional).
+     * @returns Daftar tren pemindaian harian.
+     */
     async getScanTrend(
         limitDays: number = 7,
         userId?: number,
@@ -189,6 +239,12 @@ export class ScanService {
         return await analyticsService.getScanTrend(limitDays, userId, userRole);
     }
 
+    /**
+     * Menghapus data scan berdasarkan ID beserta file gambarnya di storage jika ada.
+     *
+     * @param scanId - ID scan di database.
+     * @returns `true` jika berhasil dihapus, atau `false` jika scan tidak ditemukan.
+     */
     async deleteScanById(scanId: number): Promise<boolean> {
         const scan = await this.repository.findById(scanId);
         if (!scan) {
@@ -206,6 +262,15 @@ export class ScanService {
         return await this.repository.destroy(scanId);
     }
 
+    /**
+     * Memperbarui status scan menjadi berhasil beserta hasil prediksi dan metrik inferensi.
+     *
+     * @param dbId - ID record scan di database.
+     * @param prediction - Label hasil prediksi model.
+     * @param confidenceScore - Skor kepercayaan prediksi.
+     * @param inferenceTime - Durasi waktu inferensi (misalnya `"120ms"`).
+     * @returns Jumlah baris yang diperbarui di database.
+     */
     async markScanAsSuccess(
         dbId: number,
         prediction: string,
@@ -219,12 +284,23 @@ export class ScanService {
         });
     }
 
+    /**
+     * Menandai status scan sebagai `failed` di database.
+     *
+     * @param dbId - ID record scan di database.
+     * @returns Jumlah baris yang diperbarui di database.
+     */
     async markScanAsFailed(dbId: number): Promise<number> {
         return await this.repository.update(dbId, {
             prediction: "failed"
         });
     }
 
+    /**
+     * Mencatat data analitik hasil scan dan memperbarui agregasi KPI pengguna.
+     *
+     * @param payload - Data metrik hasil pemindaian.
+     */
     async recordScanAnalytics(payload: {
         scan_id: string;
         user_id: number;

@@ -21,10 +21,24 @@ export class QuotaService {
         this.repository = customRepository;
     }
 
+    /**
+     * Membuat record kuota pengguna baru di database.
+     *
+     * @param payload - Data atribut kuota pengguna.
+     * @returns Entitas kuota yang baru dibuat.
+     */
     async createQuota(payload: CreationAttributes<UserQuotaModel>): Promise<UserQuotaModel> {
         return await this.repository.create(payload);
     }
 
+    /**
+     * Mengambil data kuota milik pengguna berdasarkan `userId`.
+     *
+     * @param userId - ID pengguna.
+     * @param transaction - Transaksi database opsional.
+     * @returns Entitas kuota pengguna.
+     * @throws Error jika data kuota pengguna tidak ditemukan.
+     */
     async getQuotaByUserId(userId: number, transaction?: Transaction): Promise<UserQuotaModel> {
         const quota = await this.repository.findByUserId(userId, transaction);
         if (!quota) {
@@ -33,12 +47,28 @@ export class QuotaService {
         return quota;
     }
 
+    /**
+     * Memperbarui atribut kuota pengguna di database.
+     *
+     * @param userId - ID pengguna.
+     * @param payload - Data atribut kuota yang ingin diubah.
+     * @param transaction - Transaksi database opsional.
+     * @returns Entitas kuota pengguna setelah diperbarui.
+     */
     async updateQuota(userId: number, payload: Partial<UserQuotaAttributes>, transaction?: Transaction): Promise<UserQuotaModel> {
         await this.getQuotaByUserId(userId, transaction);
         await this.repository.update(userId, payload, transaction);
         return await this.getQuotaByUserId(userId, transaction);
     }
 
+    /**
+     * Menambah jumlah kuota yang sudah digunakan (`used_quota`) sebesar `amount`.
+     *
+     * @param userId - ID pengguna.
+     * @param amount - Jumlah penambahan pemakaian kuota.
+     * @param transaction - Transaksi database opsional.
+     * @returns Entitas kuota pengguna setelah diperbarui.
+     */
     async incrementUsedQuota(userId: number, amount: number, transaction?: Transaction): Promise<UserQuotaModel> {
         const quota = await this.getQuotaByUserId(userId, transaction);
         const newUsedQuota = quota.used_quota + amount;
@@ -49,6 +79,9 @@ export class QuotaService {
     /**
      * Menginisialisasi atau memperbarui kuota pengguna (biasanya saat registrasi atau upgrade paket).
      * Mengelola tabel user_quotas dan sinkronisasi ke Redis & live WebSocket.
+     *
+     * @param options - Opsi inisialisasi (`userId`, `totalQuota`, `nextResetDate`, `transaction`).
+     * @returns Entitas kuota pengguna yang disimpan.
      */
     async initializeUserQuota(options: InitializeUserQuotaOptions): Promise<UserQuotaModel> {
         const { userId, totalQuota, nextResetDate, transaction } = options;
@@ -91,6 +124,10 @@ export class QuotaService {
 
     /**
      * Mereset pemakaian kuota user menjadi 0 di database, menyinkronkan ke Redis, dan memancarkan live socket.
+     *
+     * @param userId - ID pengguna.
+     * @param transaction - Transaksi database opsional.
+     * @returns Entitas kuota pengguna yang telah direset.
      */
     async resetQuota(userId: number, transaction?: Transaction): Promise<UserQuotaModel> {
         const userQuota = await this.getQuotaByUserId(userId, transaction);
@@ -121,6 +158,12 @@ export class QuotaService {
 
     /**
      * Menyesuaikan total kuota user secara kustom dan menyinkronkan sisa kuota ke Redis.
+     *
+     * @param userId - ID pengguna.
+     * @param newTotalQuota - Nilai total kuota baru.
+     * @param newNextResetDate - Tanggal reset kuota berikutnya (opsional).
+     * @param transaction - Transaksi database opsional.
+     * @returns Entitas kuota pengguna yang telah diperbarui.
      */
     async updateCustomQuota(
         userId: number,
@@ -151,6 +194,14 @@ export class QuotaService {
         return userQuota;
     }
 
+    /**
+     * Memeriksa ketersediaan kuota di Redis (fallback ke DB jika belum ada di cache),
+     * mengurangi sisa kuota secara atomik, dan memancarkan pembaruan kuota live.
+     *
+     * @param userId - ID pengguna (jika kosong, dianggap memiliki kuota).
+     * @param totalImages - Jumlah kuota yang dibutuhkan (default: 1).
+     * @returns `true` jika kuota mencukupi dan berhasil dikurangi, `false` jika tidak cukup.
+     */
     async checkAndDecrementQuota(userId: number | undefined, totalImages: number = 1): Promise<boolean> {
         if (!userId) {
             return true;
@@ -190,6 +241,12 @@ export class QuotaService {
         return true;
     }
 
+    /**
+     * Mengembalikan kuota pengguna di Redis sebesar `amount` dan memancarkan pembaruan live.
+     *
+     * @param userId - ID pengguna (opsional).
+     * @param amount - Jumlah kuota yang dikembalikan (default: 1).
+     */
     async refundUserQuota(userId: number | undefined, amount: number = 1): Promise<void> {
         if (!userId) {
             return;
@@ -210,6 +267,13 @@ export class QuotaService {
         }
     }
 
+    /**
+     * Mengambil sisa kuota pengguna dari Redis (atau database jika cache kosong)
+     * lalu mengirimkannya secara real-time melalui WebSocket dan SSE.
+     *
+     * @param userId - ID pengguna (opsional).
+     * @returns String nilai sisa kuota, atau `null` jika `userId` tidak diberikan.
+     */
     async broadcastLiveQuota(userId: number | undefined): Promise<string | null> {
         if (!userId) {
             return null;
@@ -237,12 +301,23 @@ export class QuotaService {
         return currentQuota;
     }
 
+    /**
+     * Menyimpan atau memperbarui nilai sisa kuota pengguna di Redis dengan TTL 24 jam.
+     *
+     * @param userId - ID pengguna.
+     * @param quota - Nilai sisa kuota.
+     */
     async upsertQuotaToRedis(userId: number, quota: number): Promise<void> {
         const redis = getRedisClient();
         const quotaKey = `user:${userId}:remaining_quota`;
         await redis.set(quotaKey, quota.toString(), "EX", 86400);
     }
 
+    /**
+     * Menyinkronkan seluruh data sisa kuota dari Redis ke kolom `used_quota` di database.
+     *
+     * @param redisClient - Instance klien Redis yang digunakan untuk memindai key kuota.
+     */
     async syncQuotasToDatabase(redisClient: any): Promise<void> {
         const keys: string[] = [];
 
@@ -315,6 +390,12 @@ export class QuotaService {
         }
     }
 
+    /**
+     * Mengambil rincian kuota pengguna (total, terpakai, sisa, status kuota rendah, dan tanggal reset).
+     *
+     * @param userId - ID pengguna.
+     * @returns Objek rincian kuota pengguna, atau `null` jika record kuota tidak ditemukan.
+     */
     async getUserQuotaDetails(userId: number) {
         const userQuota = await this.repository.findByUserId(userId);
         if (!userQuota) return null;

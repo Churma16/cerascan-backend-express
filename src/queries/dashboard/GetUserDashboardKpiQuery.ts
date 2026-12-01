@@ -16,6 +16,12 @@ export class GetUserDashboardKpiQueryHandler {
         private readonly subSvc: SubscriptionService = subscriptionService
     ) {}
 
+    /**
+     * Mengambil statistik KPI dashboard untuk satu pengguna beserta kuota dan langganan aktifnya.
+     *
+     * @param userId - ID pengguna yang diambil statistiknya
+     * @returns Data KPI dashboard pengguna lengkap
+     */
     async execute(userId: number): Promise<DashboardKpiResponseDto> {
         const startOfCurrentMonth = dayjs(getNowIndonesiaTime()).startOf("month").toDate();
         const startOfLastMonth = dayjs(getNowIndonesiaTime()).subtract(1, "month").startOf("month").toDate();

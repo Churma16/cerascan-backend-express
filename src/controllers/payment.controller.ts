@@ -10,6 +10,12 @@ import {
 import { UserIdParamDto } from "../schemas/quota.schema";
 
 export class PaymentController {
+    /**
+     * Membuat transaksi checkout Midtrans untuk plan yang dipilih pengguna.
+     *
+     * @param req - Request terautentikasi berisi plan_id pada body.
+     * @param res - Response Express.
+     */
     static async createTransaction(req: AuthRequest, res: Response) {
         try {
             const userId = req.user?.id;
@@ -26,6 +32,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Memproses notifikasi webhook dari Midtrans.
+     *
+     * @param req - Request Express berisi payload webhook Midtrans.
+     * @param res - Response Express.
+     */
     static async handleWebhook(req: Request, res: Response) {
         try {
             await paymentService.handleMidtransWebhook(req.body);
@@ -35,6 +47,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Mengambil seluruh data pembayaran.
+     *
+     * @param req - Request Express.
+     * @param res - Response Express.
+     */
     static async getAll(req: Request, res: Response) {
         try {
             const payments = await paymentService.getAllPayments();
@@ -44,6 +62,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Mengambil detail pembayaran berdasarkan id dengan validasi kepemilikan atau admin.
+     *
+     * @param req - Request terautentikasi berisi id pembayaran di params.
+     * @param res - Response Express.
+     */
     static async getById(req: AuthRequest, res: Response) {
         try {
             const { id } = req.params as unknown as PaymentIdParamDto;
@@ -63,6 +87,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Mengambil detail pembayaran berdasarkan order_id dengan validasi kepemilikan atau admin.
+     *
+     * @param req - Request terautentikasi berisi order_id di params.
+     * @param res - Response Express.
+     */
     static async getByOrderId(req: AuthRequest, res: Response) {
         try {
             const { order_id } = req.params as unknown as OrderIdParamDto;
@@ -82,6 +112,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Mengambil daftar pembayaran milik pengguna tertentu berdasarkan user_id.
+     *
+     * @param req - Request Express berisi user_id di params.
+     * @param res - Response Express.
+     */
     static async getByUserId(req: Request, res: Response) {
         try {
             const { user_id } = req.params as unknown as UserIdParamDto;
@@ -92,6 +128,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Mengambil riwayat pembayaran milik pengguna yang sedang login.
+     *
+     * @param req - Request terautentikasi berisi data user.
+     * @param res - Response Express.
+     */
     static async getCurrentUserPaymentHistories(req: AuthRequest, res: Response) {
         try {
             const userId = req.user?.id;
@@ -106,6 +148,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Mencatat data pembayaran baru secara langsung.
+     *
+     * @param req - Request Express berisi data pembayaran pada body.
+     * @param res - Response Express.
+     */
     static async create(req: Request, res: Response) {
         try {
             const newPayment = await paymentService.createPayment(req.body);
@@ -115,6 +163,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Memperbarui status pembayaran berdasarkan id.
+     *
+     * @param req - Request Express berisi id di params dan status baru pada body.
+     * @param res - Response Express.
+     */
     static async updateStatus(req: Request, res: Response) {
         try {
             const { id } = req.params as unknown as PaymentIdParamDto;
@@ -135,6 +189,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Menghapus data pembayaran berdasarkan id.
+     *
+     * @param req - Request Express berisi id pembayaran di params.
+     * @param res - Response Express.
+     */
     static async delete(req: Request, res: Response) {
         try {
             const { id } = req.params as unknown as PaymentIdParamDto;
@@ -149,6 +209,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Mengambil ringkasan KPI pembayaran.
+     *
+     * @param req - Request Express.
+     * @param res - Response Express.
+     */
     static async getPaymentKpi(req: Request, res: Response) {
         try {
             const kpi = await paymentService.getPaymentKpi();

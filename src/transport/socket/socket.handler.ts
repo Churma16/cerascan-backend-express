@@ -2,6 +2,11 @@ import { Server, Socket } from "socket.io";
 import { quotaService } from "../../services/quota.service";
 import { log } from "../../utils/logger.util";
 
+/**
+ * Mendaftarkan event listener Socket.IO untuk koneksi klien baru dan pemutusan koneksi.
+ *
+ * @param io - Instance server Socket.IO.
+ */
 export const setupSocketHandlers = (io: Server) => {
     io.on("connection", (socket: Socket) => {
         log.info("Socket", `Klien terhubung: ${socket.id}`);
@@ -15,7 +20,9 @@ export const setupSocketHandlers = (io: Server) => {
 };
 
 /**
- * Logika khusus untuk menangani masuknya user ke Room dan inisialisasi awal
+ * Memasukkan klien ke room kuota berdasarkan `userId` dan mengirim status kuota awal.
+ *
+ * @param socket - Instance socket klien yang terhubung.
  */
 const handleUserAuthentication = (socket: Socket) => {
     const userId = socket.handshake.auth?.userId || socket.handshake.query?.userId;

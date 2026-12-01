@@ -3,6 +3,12 @@ import { sendResponse } from "../utils/response.util";
 import { ModelInsightService } from "../services/modelInsight.service";
 
 export class ModelInsightController {
+    /**
+     * Mengambil data KPI performa model ML.
+     *
+     * @param req - Request Express.
+     * @param res - Response Express.
+     */
     static async getModelInsightKPI(req: Request, res: Response) {
         try {
             const kpiData = await ModelInsightService.getModelInsightKPI();
@@ -12,6 +18,12 @@ export class ModelInsightController {
         }
     }
 
+    /**
+     * Mengambil distribusi hasil prediksi model.
+     *
+     * @param req - Request Express.
+     * @param res - Response Express.
+     */
     static async getPredictionDistribution(req: Request, res: Response) {
         try {
             const finalDistribution = await ModelInsightService.getPredictionDistribution();
@@ -21,6 +33,12 @@ export class ModelInsightController {
         }
     }
 
+    /**
+     * Mengambil distribusi tingkat kepercayaan (confidence) prediksi model.
+     *
+     * @param req - Request Express.
+     * @param res - Response Express.
+     */
     static async getConfidenceDistribution(req: Request, res: Response) {
         try {
             const confidenceDistribution = await ModelInsightService.getConfidenceDistribution();

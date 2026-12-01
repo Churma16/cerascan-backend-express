@@ -15,6 +15,12 @@ import {
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 
 export class AuthController {
+    /**
+     * Mendaftarkan akun pengguna baru.
+     *
+     * @param req - Request Express berisi data registrasi pada body.
+     * @param res - Response Express.
+     */
     static async register(req: Request, res: Response) {
         try {
             const payload = req.body as RegisterDto;
@@ -26,6 +32,12 @@ export class AuthController {
         }
     }
 
+    /**
+     * Memverifikasi email pengguna menggunakan token dari query string.
+     *
+     * @param req - Request Express berisi token verifikasi di query.
+     * @param res - Response Express.
+     */
     static async verifyEmail(req: Request, res: Response) {
         try {
             const { token } = req.query as unknown as VerifyEmailQueryDto;
@@ -36,6 +48,12 @@ export class AuthController {
         }
     }
 
+    /**
+     * Mengautentikasi pengguna dengan email dan password.
+     *
+     * @param req - Request Express berisi email dan password pada body.
+     * @param res - Response Express.
+     */
     static async login(req: Request, res: Response) {
         try {
             const { email, password } = req.body as LoginDto;
@@ -46,6 +64,12 @@ export class AuthController {
         }
     }
 
+    /**
+     * Menangani callback OAuth Google lalu mengarahkan ke frontend dengan token auth.
+     *
+     * @param req - Request Express berisi data user hasil autentikasi Google.
+     * @param res - Response Express untuk redirect ke frontend.
+     */
     static async googleCallback(req: Request, res: Response) {
         const authenticatedUser = req.user as { id?: number; role?: string; plan_id?: number } | undefined;
         if (!authenticatedUser) {
@@ -56,6 +80,12 @@ export class AuthController {
         return res.redirect(`${FRONTEND_URL}/auth/callback?token=${authToken}`);
     }
 
+    /**
+     * Mengganti password pengguna yang sedang login.
+     *
+     * @param req - Request terautentikasi berisi password lama dan baru pada body.
+     * @param res - Response Express.
+     */
     static async changePassword(req: AuthRequest, res: Response) {
         try {
             const { old_password, new_password } = req.body as ChangePasswordDto;
@@ -72,6 +102,12 @@ export class AuthController {
         }
     }
 
+    /**
+     * Mengirimkan kode OTP reset password ke email pengguna.
+     *
+     * @param req - Request Express berisi email pengguna pada body.
+     * @param res - Response Express.
+     */
     static async forgotPassword(req: Request, res: Response) {
         try {
             const { email } = req.body as ForgotPasswordDto;
@@ -82,6 +118,12 @@ export class AuthController {
         }
     }
 
+    /**
+     * Memverifikasi kode OTP untuk proses reset password.
+     *
+     * @param req - Request Express berisi email dan kode OTP pada body.
+     * @param res - Response Express.
+     */
     static async verifyOtp(req: Request, res: Response) {
         try {
             const { email, otp } = req.body as VerifyOtpDto;
@@ -92,6 +134,12 @@ export class AuthController {
         }
     }
 
+    /**
+     * Memperbarui password pengguna menggunakan reset token yang valid.
+     *
+     * @param req - Request Express berisi reset_token dan new_password pada body.
+     * @param res - Response Express.
+     */
     static async resetPassword(req: Request, res: Response) {
         try {
             const { reset_token, new_password } = req.body as ResetPasswordDto;

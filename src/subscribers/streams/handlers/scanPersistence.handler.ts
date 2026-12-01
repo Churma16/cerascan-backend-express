@@ -13,7 +13,10 @@ export interface ScanPersistencePayload {
 }
 
 /**
- * Menangani pemrosesan pesan untuk penyimpanan ke database SQL dan pembaruan leaderboard.
+ * Memperbarui status scan menjadi sukses di database SQL berdasarkan `db_id`.
+ *
+ * @param payload - Data hasil scan yang akan disimpan.
+ * @returns Promise yang selesai setelah pembaruan database selesai atau dilewati jika `db_id` tidak valid.
  */
 const persistScanSuccess = async (payload: ScanPersistencePayload): Promise<void> => {
     if (!payload.db_id) {
@@ -36,6 +39,12 @@ const persistScanSuccess = async (payload: ScanPersistencePayload): Promise<void
     );
 };
 
+/**
+ * Menyimpan hasil scan ke database SQL dan memperbarui leaderboard pengguna jika `user_id` dan `prediction` tersedia.
+ *
+ * @param payload - Data hasil scan yang akan diproses.
+ * @returns Promise yang selesai setelah penyimpanan dan pembaruan leaderboard selesai.
+ */
 export const handleScanPersistenceMessage = async (payload: ScanPersistencePayload): Promise<void> => {
     await persistScanSuccess(payload);
 

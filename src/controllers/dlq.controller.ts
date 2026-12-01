@@ -4,6 +4,12 @@ import { AuthRequest } from "../middleware/auth.middleware";
 import { dlqService } from "../services/dlq.service";
 
 export class DLQController {
+    /**
+     * Mengambil daftar pesan di antrean gagal (DLQ) milik pengguna atau semua jika admin.
+     *
+     * @param req - Request terautentikasi berisi data user.
+     * @param res - Response Express.
+     */
     static async getDLQMessages(req: AuthRequest, res: Response) {
         try {
             const requestUserId = req.user?.id;
@@ -23,6 +29,12 @@ export class DLQController {
         }
     }
 
+    /**
+     * Mengirim ulang satu pesan dari antrean gagal (DLQ) ke RabbitMQ.
+     *
+     * @param req - Request terautentikasi berisi id pesan pada body.
+     * @param res - Response Express.
+     */
     static async retryDLQMessage(req: AuthRequest, res: Response) {
         try {
             const { id } = req.body;
@@ -51,6 +63,12 @@ export class DLQController {
         }
     }
 
+    /**
+     * Mengirim ulang seluruh pesan di antrean gagal (DLQ) yang dapat diakses pengguna.
+     *
+     * @param req - Request terautentikasi berisi data user.
+     * @param res - Response Express.
+     */
     static async retryAllDLQMessages(req: AuthRequest, res: Response) {
         try {
             const requestUserId = req.user?.id;
@@ -70,6 +88,12 @@ export class DLQController {
         }
     }
 
+    /**
+     * Menghapus seluruh pesan yang ada di antrean gagal (DLQ).
+     *
+     * @param req - Request Express.
+     * @param res - Response Express.
+     */
     static async purgeDLQ(req: Request, res: Response) {
         try {
             await dlqService.purgeDlq();

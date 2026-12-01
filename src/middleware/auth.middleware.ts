@@ -17,7 +17,13 @@ declare global {
 export interface AuthRequest extends Request {
 }
 
-// Check Login
+/**
+ * Memverifikasi token JWT pada header Authorization dan menempelkan data pengguna ke `req.user`.
+ * @param req Objek request Express.
+ * @param res Objek response Express.
+ * @param next Fungsi next middleware.
+ * @returns Response 401 jika token tidak ada atau tidak valid, atau lanjut ke middleware berikutnya.
+ */
 export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction) => {
     const authHeader = req.headers.authorization;
 
@@ -36,7 +42,11 @@ export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction)
     }
 };
 
-// Check Role
+/**
+ * Membuat middleware untuk membatasi akses berdasarkan daftar role yang diizinkan.
+ * @param roles Daftar role yang diizinkan mengakses endpoint.
+ * @returns Middleware Express yang memeriksa `req.user.role`.
+ */
 export const requireRole = (roles: string[]) => {
     return (req: AuthRequest, res: Response, next: NextFunction) => {
         if (!req.user || !roles.includes(req.user.role)) {

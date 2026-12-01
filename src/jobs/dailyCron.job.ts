@@ -14,7 +14,6 @@ export class DailyCronJob {
      * Memulai jadwal cron job yang mengeksekusi sinkronisasi otomatis setiap malam pukul 23:59.
      *
      * @static
-     * @returns {void}
      */
     static start(): void {
         cron.schedule("59 23 * * *", async () => {

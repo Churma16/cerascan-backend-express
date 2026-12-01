@@ -1,12 +1,14 @@
 /**
- * Get current time in Indonesia timezone (UTC+7)
+ * Mengambil waktu saat ini dalam zona waktu Indonesia (Asia/Jakarta, UTC+7).
+ * @returns Objek `Date` pada zona waktu WIB.
  */
 export function getNowIndonesiaTime(): Date {
     return new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
 }
 
 /**
- * Get start of day (00:00:00) in Indonesia timezone (UTC+7)
+ * Mengambil awal hari (00:00:00.000) pada zona waktu Indonesia (UTC+7).
+ * @returns Objek `Date` awal hari WIB.
  */
 export function getStartOfDayIndonesiaTime(): Date {
     const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
@@ -15,7 +17,8 @@ export function getStartOfDayIndonesiaTime(): Date {
 }
 
 /**
- * Get end of day (23:59:59) in Indonesia timezone (UTC+7)
+ * Mengambil akhir hari (23:59:59.999) pada zona waktu Indonesia (UTC+7).
+ * @returns Objek `Date` akhir hari WIB.
  */
 export function getEndOfDayIndonesiaTime(): Date {
     const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
@@ -24,14 +27,18 @@ export function getEndOfDayIndonesiaTime(): Date {
 }
 
 /**
- * Convert any date to Indonesia timezone
+ * Mengonversi objek `Date` ke zona waktu Indonesia (UTC+7).
+ * @param date Objek `Date` yang akan dikonversi.
+ * @returns Objek `Date` dalam zona waktu WIB.
  */
 export function convertToIndonesiaTime(date: Date): Date {
     return new Date(date.toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
 }
 
 /**
- * Get formatted time string in Indonesia timezone
+ * Memformat waktu menjadi string tanggal-jam lokal Indonesia (`id-ID`).
+ * @param date Objek `Date` opsional (default waktu Indonesia saat ini).
+ * @returns String tanggal dan waktu terformat.
  */
 export function getFormattedIndonesiaTime(date?: Date): string {
     const targetDate = date ? convertToIndonesiaTime(date) : getNowIndonesiaTime();
@@ -46,6 +53,10 @@ export function getFormattedIndonesiaTime(date?: Date): string {
     });
 }
 
+/**
+ * Mengambil identifier bulan berjalan dalam format `YYYY-MM` berdasarkan waktu Indonesia.
+ * @returns String bulan dengan format `YYYY-MM`.
+ */
 export function getCurrentMonthIdIndonesia(): string {
     const now = getNowIndonesiaTime();
     const year = now.getFullYear();

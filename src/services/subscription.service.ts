@@ -34,6 +34,13 @@ export class SubscriptionService {
         this.planRepo = planRepo;
     }
 
+    /**
+     * Membuat data langganan baru untuk pengguna berdasarkan durasi paket yang dipilih.
+     *
+     * @param options - Opsi pembuatan langganan (userId, planId, status, metode akuisisi, catatan, transaksi).
+     * @returns Entitas langganan yang baru dibuat.
+     * @throws Error jika paket dengan `planId` tidak ditemukan.
+     */
     async createSubscription(options: CreateSubscriptionOptions): Promise<Subscription> {
         const {
             userId,
@@ -64,12 +71,24 @@ export class SubscriptionService {
         }, transaction);
     }
 
+    /**
+     * Mengambil seluruh data langganan beserta relasi paket dan pengguna.
+     *
+     * @returns Daftar seluruh entitas langganan.
+     */
     async getAllSubscriptions(): Promise<Subscription[]> {
         return await this.subRepo.findAll({
             include: ["plan", "user"]
         });
     }
 
+    /**
+     * Mengambil detail satu langganan berdasarkan ID.
+     *
+     * @param id - ID langganan.
+     * @returns Entitas langganan yang ditemukan.
+     * @throws Error jika langganan tidak ditemukan.
+     */
     async getSubscriptionById(id: number): Promise<Subscription> {
         const subscription = await this.subRepo.findById(id);
         if (!subscription) {
@@ -78,14 +97,34 @@ export class SubscriptionService {
         return subscription;
     }
 
+    /**
+     * Mengambil seluruh riwayat langganan milik seorang pengguna.
+     *
+     * @param userId - ID pengguna.
+     * @returns Daftar langganan milik pengguna tersebut.
+     */
     async getSubscriptionsByUserId(userId: number): Promise<Subscription[]> {
         return await this.subRepo.findByUserId(userId);
     }
 
+    /**
+     * Mengambil langganan yang sedang aktif milik seorang pengguna.
+     *
+     * @param userId - ID pengguna.
+     * @returns Entitas langganan aktif, atau `null` jika tidak ada.
+     */
     async getActiveSubscriptionByUserId(userId: number): Promise<Subscription | null> {
         return await this.subRepo.findActiveByUserId(userId);
     }
 
+    /**
+     * Memperbarui data langganan berdasarkan ID.
+     *
+     * @param id - ID langganan.
+     * @param payload - Data atribut langganan yang ingin diubah.
+     * @returns Entitas langganan setelah diperbarui.
+     * @throws Error jika langganan tidak ditemukan.
+     */
     async updateSubscription(id: number, payload: Partial<SubscriptionAttributes>): Promise<Subscription> {
         const subscription = await this.subRepo.findById(id);
         if (!subscription) {
@@ -97,6 +136,13 @@ export class SubscriptionService {
         return updated!;
     }
 
+    /**
+     * Menghapus data langganan berdasarkan ID.
+     *
+     * @param id - ID langganan.
+     * @returns Pesan konfirmasi penghapusan.
+     * @throws Error jika langganan tidak ditemukan.
+     */
     async deleteSubscription(id: number): Promise<{ message: string }> {
         const isDeleted = await this.subRepo.destroy(id);
         if (!isDeleted) {
@@ -105,6 +151,12 @@ export class SubscriptionService {
         return { message: `Subscription dengan ID ${id} berhasil dihapus` };
     }
 
+    /**
+     * Memberikan paket langganan secara langsung kepada pengguna (misalnya oleh admin).
+     *
+     * @param options - Opsi pemberian langganan (userId, planId, metode akuisisi, catatan, transaksi).
+     * @returns Hasil penetapan paket langganan.
+     */
     async giveSubscription(options: GiveSubscriptionOptions) {
         const {
             userId,

@@ -9,6 +9,12 @@ import {
 } from "../schemas/quota.schema";
 
 export class QuotaController {
+    /**
+     * Membuat data kuota baru untuk pengguna.
+     *
+     * @param req - Request Express berisi user_id, total_quota, dan next_reset_date pada body.
+     * @param res - Response Express.
+     */
     static async create(req: Request, res: Response) {
         try {
             const { user_id, total_quota, next_reset_date } = req.body as CreateQuotaDto;
@@ -20,6 +26,12 @@ export class QuotaController {
         }
     }
 
+    /**
+     * Mengambil data kuota milik pengguna berdasarkan user_id.
+     *
+     * @param req - Request Express berisi user_id di params.
+     * @param res - Response Express.
+     */
     static async getByUserId(req: Request, res: Response) {
         try {
             const { user_id } = req.params as unknown as UserIdParamDto;
@@ -30,6 +42,12 @@ export class QuotaController {
         }
     }
 
+    /**
+     * Memperbarui data kuota pengguna berdasarkan user_id.
+     *
+     * @param req - Request Express berisi user_id di params dan data pembaruan pada body.
+     * @param res - Response Express.
+     */
     static async updateQuota(req: Request, res: Response) {
         try {
             const { user_id } = req.params as unknown as UserIdParamDto;
@@ -42,6 +60,12 @@ export class QuotaController {
         }
     }
 
+    /**
+     * Menambah jumlah kuota yang telah digunakan oleh pengguna.
+     *
+     * @param req - Request Express berisi user_id di params dan amount pada body.
+     * @param res - Response Express.
+     */
     static async incrementUsedQuota(req: Request, res: Response) {
         try {
             const { user_id } = req.params as unknown as UserIdParamDto;
@@ -54,6 +78,12 @@ export class QuotaController {
         }
     }
 
+    /**
+     * Mereset kuota terpakai pengguna ke kondisi awal.
+     *
+     * @param req - Request Express berisi user_id di params.
+     * @param res - Response Express.
+     */
     static async resetQuota(req: Request, res: Response) {
         try {
             const { user_id } = req.params as unknown as UserIdParamDto;

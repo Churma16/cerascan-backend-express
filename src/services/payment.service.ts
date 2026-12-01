@@ -43,6 +43,12 @@ export class PaymentService {
         this.planRepo = planRepo;
     }
 
+    /**
+     * Mengekstrak `userId` dan `planId` dari string `orderId` berformat `ORDER-<userId>-<planId>-<timestamp>`.
+     *
+     * @param orderId - ID pesanan Midtrans.
+     * @returns Objek berisi `userId` dan `planId`, atau `null` jika format tidak sesuai.
+     */
     private parseOrderId(orderId: string): { userId: number | null; planId: number | null } {
         const parts = orderId.split("-");
         if (parts.length >= 3) {
@@ -56,6 +62,15 @@ export class PaymentService {
         return { userId: null, planId: null };
     }
 
+    /**
+     * Membuat transaksi checkout Midtrans untuk pembelian paket langganan,
+     * mencatat transaksi berstatus `pending` di database, dan mengembalikan token serta URL redirect.
+     *
+     * @param userId - ID pengguna yang melakukan pembayaran.
+     * @param planId - ID paket langganan yang dibeli.
+     * @returns Token Snap dan URL redirect pembayaran Midtrans.
+     * @throws Error jika pengguna atau paket tidak ditemukan.
+     */
     async createCheckoutTransaction(userId: number, planId: number): Promise<CreateCheckoutResult> {
         const user = await this.userRepo.findById(userId);
         if (!user) {
@@ -103,6 +118,12 @@ export class PaymentService {
         };
     }
 
+    /**
+     * Memverifikasi notifikasi webhook dari Midtrans dan meneruskan event
+     * `payment.success` atau `payment.failed` ke RabbitMQ.
+     *
+     * @param notificationPayload - Payload mentah notifikasi webhook dari Midtrans.
+     */
     async handleMidtransWebhook(notificationPayload: any): Promise<void> {
         const statusResponse = await MidtransClient.verifyNotification(notificationPayload);
 
@@ -138,6 +159,13 @@ export class PaymentService {
         }
     }
 
+    /**
+     * Memproses event pembayaran sukses dari antrean secara idempoten,
+     * memperbarui status pembayaran di database, dan mengaktifkan paket pengguna.
+     *
+     * @param eventData - Data event pembayaran dari RabbitMQ.
+     * @throws Error jika format `orderId` tidak valid atau transaksi database gagal.
+     */
     async processPaymentWebhookEvent(eventData: any): Promise<void> {
         if (!eventData || !eventData.orderId) {
             log.error("PaymentWebhook", "Payload webhook tidak memiliki orderId");
@@ -206,37 +234,85 @@ export class PaymentService {
         }
     }
 
+    /**
+     * Mengambil seluruh riwayat transaksi pembayaran diurutkan dari yang terbaru.
+     *
+     * @returns Daftar seluruh entitas pembayaran.
+     */
     async getAllPayments(): Promise<Payment[]> {
         return await this.paymentRepo.findAll({
             order: [["created_at", "DESC"]]
         });
     }
 
+    /**
+     * Mengambil daftar transaksi pembayaran milik seorang pengguna.
+     *
+     * @param userId - ID pengguna.
+     * @returns Daftar entitas pembayaran milik pengguna tersebut.
+     */
     async getPaymentsByUserId(userId: number): Promise<Payment[]> {
         return await this.paymentRepo.findByUserId(userId);
     }
 
+    /**
+     * Mengambil detail satu pembayaran berdasarkan ID record.
+     *
+     * @param id - ID record pembayaran.
+     * @returns Entitas pembayaran, atau `null` jika tidak ditemukan.
+     */
     async getPaymentById(id: number): Promise<Payment | null> {
         return await this.paymentRepo.findById(id);
     }
 
+    /**
+     * Mengambil detail satu pembayaran berdasarkan `orderId`.
+     *
+     * @param orderId - ID pesanan Midtrans.
+     * @returns Entitas pembayaran, atau `null` jika tidak ditemukan.
+     */
     async getPaymentByOrderId(orderId: string): Promise<Payment | null> {
         return await this.paymentRepo.findByOrderId(orderId);
     }
 
+    /**
+     * Membuat record pembayaran baru secara langsung di database.
+     *
+     * @param payload - Data atribut pembayaran yang akan dibuat.
+     * @returns Entitas pembayaran yang baru dibuat.
+     */
     async createPayment(payload: CreationAttributes<Payment>): Promise<Payment> {
         return await this.paymentRepo.create(payload);
     }
 
+    /**
+     * Memperbarui status pembayaran berdasarkan ID record.
+     *
+     * @param id - ID record pembayaran.
+     * @param status - Status pembayaran baru.
+     * @returns `true` jika ada baris yang diperbarui.
+     */
     async updatePaymentStatus(id: number, status: string): Promise<boolean> {
         const affectedRows = await this.paymentRepo.update(id, { status: status as any });
         return affectedRows > 0;
     }
 
+    /**
+     * Menghapus record pembayaran berdasarkan ID.
+     *
+     * @param id - ID record pembayaran.
+     * @returns `true` jika berhasil dihapus.
+     */
     async deletePayment(id: number): Promise<boolean> {
         return await this.paymentRepo.destroy(id);
     }
 
+    /**
+     * Menghitung ringkasan KPI pendapatan dan jumlah transaksi bulan ini
+     * dibandingkan dengan bulan sebelumnya.
+     *
+     * @returns Data KPI pendapatan, persentase pertumbuhan, dan jumlah transaksi.
+     */
     async getPaymentKpi(): Promise<PaymentKpiResult> {
         const now = new Date();
         const startOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -269,6 +345,11 @@ export class PaymentService {
             }
         };
     }
+    /**
+     * Mengirim email konfirmasi pembayaran kepada pengguna berdasarkan `orderId`.
+     *
+     * @param orderId - ID pesanan Midtrans.
+     */
     async sendPaymentConfirmationEmail(orderId: string): Promise<void> {
         try {
             const { userId, planId } = this.parseOrderId(orderId);

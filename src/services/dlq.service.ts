@@ -19,6 +19,15 @@ export class DlqService {
         this.scanRepo = scanRepo;
     }
 
+    /**
+     * Mengambil daftar pesan Dead Letter Queue (DLQ) yang belum diproses ulang.
+     * Admin dapat melihat seluruh pesan, sedangkan user biasa hanya melihat miliknya sendiri.
+     *
+     * @param requestUserId - ID pengguna yang meminta data.
+     * @param isAdmin - Apakah pengguna memiliki peran admin.
+     * @param limit - Batas jumlah pesan yang diambil (default: 100).
+     * @returns Daftar pesan DLQ dalam format ringkas.
+     */
     async getDlqMessages(requestUserId: number, isAdmin: boolean, limit: number = 100): Promise<any[]> {
         const deadLetterRecords = await this.dlqRepo.findDeadMessages({
             userId: !isAdmin ? requestUserId : undefined,
@@ -42,6 +51,16 @@ export class DlqService {
         });
     }
 
+    /**
+     * Memproses ulang satu pesan DLQ ke RabbitMQ, memotong kuota jika berupa event `scan.process`,
+     * mengubah status scan di database menjadi `processing`, dan mengirim notifikasi pembaruan DLQ.
+     *
+     * @param targetId - ID record atau `message_id` pesan DLQ.
+     * @param requestUserId - ID pengguna yang memicu retry.
+     * @param isAdmin - Apakah pengguna memiliki peran admin.
+     * @returns `true` jika berhasil di-retry, atau `false` jika pesan tidak ditemukan.
+     * @throws Error jika pengguna tidak berhak mengakses pesan atau kuota scan habis.
+     */
     async retryDlqMessage(targetId: string, requestUserId: number, isAdmin: boolean): Promise<boolean> {
         const deadLetterRecord = await this.dlqRepo.findDeadMessageByIdOrMessageId(targetId);
 
@@ -93,6 +112,14 @@ export class DlqService {
         return true;
     }
 
+    /**
+     * Memproses ulang seluruh pesan DLQ yang tersedia sesuai hak akses pengguna.
+     * Pesan yang gagal dipublikasikan atau terhalang kuota akan dilewati.
+     *
+     * @param requestUserId - ID pengguna yang memicu bulk retry.
+     * @param isAdmin - Apakah pengguna memiliki peran admin.
+     * @returns Jumlah pesan yang berhasil di-retry dan yang dilewati.
+     */
     async retryAllDlqMessages(requestUserId: number, isAdmin: boolean): Promise<{ successCount: number; skippedCount: number }> {
         const deadLetterRecords = await this.dlqRepo.findDeadMessages({
             userId: !isAdmin ? requestUserId : undefined,
@@ -147,6 +174,10 @@ export class DlqService {
         return { successCount, skippedCount };
     }
 
+    /**
+     * Membersihkan seluruh pesan DLQ di database (status diubah menjadi `purged`),
+     * mengosongkan antrean fisik di RabbitMQ, dan mengirim notifikasi purge.
+     */
     async purgeDlq(): Promise<void> {
         try {
             await this.dlqRepo.purgeAllDead();

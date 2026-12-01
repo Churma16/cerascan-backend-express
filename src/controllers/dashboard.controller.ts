@@ -5,6 +5,12 @@ import { AuthRequest } from "../middleware/auth.middleware";
 import { DashboardService } from "../services/dashboard.service";
 
 export class DashboardController {
+    /**
+     * Mengambil data KPI dashboard sesuai id dan role pengguna.
+     *
+     * @param req - Request terautentikasi berisi data user.
+     * @param res - Response Express.
+     */
     static async getDashboardKpi(req: AuthRequest, res: Response) {
         try {
             const userId = req.user?.id;
@@ -16,6 +22,12 @@ export class DashboardController {
         }
     }
 
+    /**
+     * Mengambil 5 data riwayat scan terbaru.
+     *
+     * @param req - Request Express.
+     * @param res - Response Express.
+     */
     static async getLatestScanData(req: Request, res: Response) {
         try {
             const scanData = await scanService.getScanHistory({ limit: 5 });
@@ -25,6 +37,12 @@ export class DashboardController {
         }
     }
 
+    /**
+     * Mengambil tren data scan dalam 7 hari terakhir.
+     *
+     * @param req - Request terautentikasi berisi data user.
+     * @param res - Response Express.
+     */
     static async getLatestScanDataTrend(req: AuthRequest, res: Response) {
         try {
             const userId = req.user?.id;

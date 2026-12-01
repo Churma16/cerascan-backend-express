@@ -8,6 +8,14 @@ import { log } from "../utils/logger.util";
 const BUCKET_NAME = process.env.R2_BUCKET_NAME || "vgg-storage";
 
 export class StorageService {
+    /**
+     * Mengunggah file ke R2 storage dengan nama unik.
+     * @param fileBuffer Buffer isi file.
+     * @param mimeType Tipe MIME file.
+     * @param folder Prefix folder tujuan di bucket (opsional).
+     * @returns Key objek file yang tersimpan di storage.
+     * @throws Error jika proses unggah ke storage gagal.
+     */
     async uploadFile(
         fileBuffer: Buffer,
         mimeType: string,
@@ -35,6 +43,12 @@ export class StorageService {
         }
     }
 
+    /**
+     * Mengunduh file dari R2 storage berdasarkan object key.
+     * @param objectKey Key objek file di bucket.
+     * @returns Buffer isi file.
+     * @throws Error jika file tidak ditemukan atau proses unduh gagal.
+     */
     async downloadFile(objectKey: string): Promise<Buffer> {
         try {
             const getCommand = new GetObjectCommand({
@@ -56,6 +70,13 @@ export class StorageService {
         }
     }
 
+    /**
+     * Membuat presigned URL untuk mengakses file di R2 storage, dengan caching di Redis.
+     * @param objectKey Key objek file di bucket.
+     * @param expiresIn Masa berlaku URL dalam detik (default 3600).
+     * @returns Presigned URL untuk mengakses file.
+     * @throws Error jika pembuatan presigned URL gagal.
+     */
     async getPresignedUrl(objectKey: string, expiresIn: number = 3600): Promise<string> {
         try {
             const redis = getRedisClient();
@@ -83,6 +104,12 @@ export class StorageService {
         }
     }
 
+    /**
+     * Menghapus file dari R2 storage dan membersihkan cache presigned URL-nya di Redis.
+     * @param objectKey Key objek file di bucket.
+     * @returns Promise yang selesai setelah file dihapus.
+     * @throws Error jika penghapusan file dari storage gagal.
+     */
     async deleteFile(objectKey: string): Promise<void> {
         try {
             const deleteCommand = new DeleteObjectCommand({
@@ -107,15 +134,37 @@ export class StorageService {
 
 export const storageService = new StorageService();
 
-// Standalone functions for functional import style
+/**
+ * Mengunggah file ke R2 storage menggunakan instance default `storageService`.
+ * @param fileBuffer Buffer isi file.
+ * @param mimeType Tipe MIME file.
+ * @param folder Prefix folder tujuan di bucket (opsional).
+ * @returns Key objek file yang tersimpan di storage.
+ */
 export const uploadFileToR2 = (fileBuffer: Buffer, mimeType: string, folder: string = "") =>
     storageService.uploadFile(fileBuffer, mimeType, folder);
 
+/**
+ * Mengunduh file dari R2 storage menggunakan instance default `storageService`.
+ * @param objectKey Key objek file di bucket.
+ * @returns Buffer isi file.
+ */
 export const downloadFileFromR2 = (objectKey: string) =>
     storageService.downloadFile(objectKey);
 
+/**
+ * Menghapus file dari R2 storage menggunakan instance default `storageService`.
+ * @param objectKey Key objek file di bucket.
+ * @returns Promise yang selesai setelah file dihapus.
+ */
 export const deleteFileFromR2 = (objectKey: string) =>
     storageService.deleteFile(objectKey);
 
+/**
+ * Membuat presigned URL dari R2 storage menggunakan instance default `storageService`.
+ * @param objectKey Key objek file di bucket.
+ * @param expiresIn Masa berlaku URL dalam detik (default 3600).
+ * @returns Presigned URL untuk mengakses file.
+ */
 export const getPresignedUrl = (objectKey: string, expiresIn: number = 3600) =>
     storageService.getPresignedUrl(objectKey, expiresIn);
