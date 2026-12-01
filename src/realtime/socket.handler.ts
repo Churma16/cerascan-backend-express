@@ -1,6 +1,6 @@
 import { Server, Socket } from "socket.io";
-import { quotaService } from "../../services/quota.service";
-import { log } from "../../utils/logger.util";
+import { quotaService } from "../services/quota.service";
+import { log } from "../utils/logger.util";
 
 export const setupSocketHandlers = (io: Server) => {
     io.on("connection", (socket: Socket) => {

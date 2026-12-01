@@ -1,5 +1,5 @@
-import { getSocket } from "../config/websocket";
-import { sseClient } from "../config/sse";
+import { getSocket } from "../realtime/socket.server";
+import { sseClient } from "../realtime/sse.manager";
 import { parseOrderId } from "../utils/order.util";
 
 export interface ScanCompletedData {

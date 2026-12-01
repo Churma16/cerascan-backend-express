@@ -1,5 +1,5 @@
-import { connectRabbitMQ, getRabbitChannel } from "../../../config/rabbitmq";
-import { log } from "../../../utils/logger.util";
+import { connectRabbitMQ, getRabbitChannel } from "../../../../config/rabbitmq";
+import { log } from "../../../../utils/logger.util";
 import { IStreamConsumerDriver, StreamConsumerItem } from "./streamDriver.interface";
 
 /**

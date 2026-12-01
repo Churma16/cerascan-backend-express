@@ -1,5 +1,5 @@
 import { BaseRabbitSubscriber } from "../base.subscriber";
-import { paymentService } from "../../services/payment.service";
+import { paymentService } from "../../../services/payment.service";
 
 export class PaymentFulfillmentSubscriber extends BaseRabbitSubscriber {
     protected readonly exchangeName = 'cerascan_events';

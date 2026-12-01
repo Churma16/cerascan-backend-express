@@ -1,6 +1,6 @@
 import { dlqRepository, DlqRepository } from "../repositories/dlq.repository";
 import { scanRepository, ScanRepository } from "../repositories/scan.repository";
-import { RabbitmqPublisher } from "../transport/rabbitmq/infrastructure/rabbitmq.publisher";
+import { RabbitmqPublisher } from "../messaging/publishers/rabbitmq.publisher";
 import { quotaService } from "./quota.service";
 import { NotificationService } from "../clients/notification.client";
 import { getRabbitChannel } from "../config/rabbitmq";

@@ -1,7 +1,7 @@
 import { ScanService } from "./scan.service";
 import { scanRepository } from "../repositories/scan.repository";
 import { storageService } from "../clients/storage.client";
-import { RabbitmqPublisher } from "../transport/rabbitmq/infrastructure/rabbitmq.publisher";
+import { RabbitmqPublisher } from "../messaging/publishers/rabbitmq.publisher";
 import { quotaService } from "./quota.service";
 
 jest.mock("../repositories/scan.repository", () => ({
@@ -25,7 +25,7 @@ jest.mock("../clients/storage.client", () => ({
         deleteFile: jest.fn(),
     },
 }));
-jest.mock("../transport/rabbitmq/infrastructure/rabbitmq.publisher", () => ({
+jest.mock("../messaging/publishers/rabbitmq.publisher", () => ({
     RabbitmqPublisher: {
         publishEvent: jest.fn(),
     },

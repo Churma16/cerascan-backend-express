@@ -1,8 +1,8 @@
 import { Transaction, CreationAttributes } from "sequelize";
 import { quotaRepository, QuotaRepository } from "../repositories/quota.repository";
 import { getRedisClient } from "../config/redis";
-import { getSocket } from "../config/websocket";
-import { sseClient } from "../config/sse";
+import { getSocket } from "../realtime/socket.server";
+import { sseClient } from "../realtime/sse.manager";
 import type { UserQuotaModel } from "../models";
 import type { UserQuotaAttributes } from "../models/userQuota.model";
 import { log } from "../utils/logger.util";

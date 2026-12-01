@@ -3,7 +3,7 @@ import { PaymentRepository } from "../repositories/payment.repository";
 import { UserRepository } from "../repositories/user.repository";
 import { PlanRepository } from "../repositories/plan.repository";
 import { snap } from "../config/midtrans";
-import { RabbitmqPublisher } from "../transport/rabbitmq/infrastructure/rabbitmq.publisher";
+import { RabbitmqPublisher } from "../messaging/publishers/rabbitmq.publisher";
 import { UserPlanLifecycleService } from "./userPlanLifecycle.service";
 import { EmailService } from "../clients/email.client";
 import { Payment } from "../models";
@@ -22,7 +22,7 @@ jest.mock("../config/midtrans", () => ({
     }
 }));
 
-jest.mock("../transport/rabbitmq/infrastructure/rabbitmq.publisher", () => ({
+jest.mock("../messaging/publishers/rabbitmq.publisher", () => ({
     RabbitmqPublisher: {
         publishEvent: jest.fn()
     }

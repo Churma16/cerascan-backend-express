@@ -4,7 +4,7 @@ import { RabbitMQStreamDriver } from "./drivers/rabbitmqStream.driver";
 import { handleScanPersistenceMessage } from "./handlers/scanPersistence.handler";
 import { handleScanAnalyticsMessage } from "./handlers/scanAnalytics.handler";
 import { handleScanBroadcastMessage } from "./handlers/scanBroadcast.handler";
-import { log } from "../../utils/logger.util";
+import { log } from "../../../utils/logger.util";
 
 const KAFKA_TOPIC_NAME = "ceramic-scan-completed";
 const RABBIT_STREAM_NAME = "ceramic-scan-completed-stream";

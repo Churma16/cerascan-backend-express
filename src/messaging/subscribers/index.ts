@@ -3,7 +3,7 @@ import { PaymentFulfillmentSubscriber } from "./queue/paymentFulfillment.subscri
 import { PaymentEmailSubscriber } from "./queue/paymentEmail.subscriber";
 import { PaymentNotificationSubscriber } from "./queue/paymentNotification.subscriber";
 import { startScanStreamWorkers } from "./streams/scanStreamManager";
-import { log } from "../utils/logger.util";
+import { log } from "../../utils/logger.util";
 
 /**
  * Memulai seluruh AMQP Task Queue Subscribers dan Stream Workers

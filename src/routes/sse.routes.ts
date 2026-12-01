@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { handleSSEConnection } from './sse.controller';
+import { handleSSEConnection } from '../controllers/sse.controller';
 
 const router = Router();
 

@@ -2,7 +2,7 @@ import * as fs from "fs";
 import { scanRepository, ScanRepository } from "../repositories/scan.repository";
 import { generateId } from "../utils/idGenerator.util";
 import { storageService } from "../clients/storage.client";
-import { RabbitmqPublisher } from "../transport/rabbitmq/infrastructure/rabbitmq.publisher";
+import { RabbitmqPublisher } from "../messaging/publishers/rabbitmq.publisher";
 import { quotaService } from "./quota.service";
 import { analyticsService } from "./analytics.service";
 import type { Scan } from "../models";
