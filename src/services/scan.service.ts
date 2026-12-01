@@ -83,10 +83,10 @@ export class ScanService {
         }
 
         const folderName = input.folderName || (process.env.NODE_ENV === "production" ? "scans-prod/" : "scans-dev/");
-        const fileBuffer = this.extractFileBuffer(input.file);
         const scanIdentifier = this.generateScanIdentifier();
 
         try {
+            const fileBuffer = this.extractFileBuffer(input.file);
             const r2ObjectKey = await storageService.uploadFile(fileBuffer, input.file.mimetype, folderName);
 
             const createdScan = await this.repository.create({
