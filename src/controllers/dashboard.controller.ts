@@ -28,9 +28,13 @@ export class DashboardController {
      * @param req - Express request.
      * @param res - Express response.
      */
-    static async getLatestScanData(req: Request, res: Response) {
+    static async getLatestScanData(req: AuthRequest, res: Response) {
         try {
-            const scanData = await scanService.getScanHistory({ limit: 5 });
+            if (!req.user?.id) {
+                return sendResponse(res, 401, "Pengguna tidak terautentikasi");
+            }
+            const userId = req.user.role === "admin" ? undefined : req.user.id;
+            const scanData = await scanService.getScanHistory({ limit: 5, userId });
             return sendResponseMulti(res, 200, "Data scan terbaru berhasil diambil", scanData as any[]);
         } catch (error: any) {
             return sendResponse(res, 500, error.message);

@@ -98,10 +98,10 @@ export class ScanController {
      */
     static async getScanHistory(req: AuthRequest, res: Response) {
         try {
-            let userId = req.user?.id;
-            if (req.user?.role === "admin") {
-                userId = undefined;
+            if (!req.user?.id) {
+                return sendResponse(res, 401, "Pengguna tidak terautentikasi");
             }
+            const userId = req.user.role === "admin" ? undefined : req.user.id;
 
             const { page, limit } = (req.query as unknown as PaginationQueryDto) || { limit: 50 };
             const result = await scanService.getScanHistory({ limit, userId, page });
@@ -125,7 +125,7 @@ export class ScanController {
     static async getPublicScanHistory(req: Request, res: Response) {
         try {
             const { page, limit } = (req.query as unknown as PaginationQueryDto) || { limit: 50 };
-            const result = await scanService.getScanHistory({ limit, page });
+            const result = await scanService.getScanHistory({ limit, userId: null, page });
 
             if (page !== undefined && !isNaN(page) && "rows" in result) {
                 return sendResponsePaginated(res, "Scan berhasil", result.rows, result.count, page, limit);
