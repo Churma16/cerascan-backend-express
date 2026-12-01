@@ -1,4 +1,4 @@
-import { NotificationService } from "../../services/notification.service";
+import { NotificationService } from "../../adapters/notification.adapter";
 import { BaseRabbitSubscriber } from "../base.subscriber";
 
 export class PaymentNotificationSubscriber extends BaseRabbitSubscriber {

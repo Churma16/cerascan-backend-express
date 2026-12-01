@@ -2,12 +2,12 @@ import { AuthService } from "./auth.service";
 import { UserRepository } from "../repositories/user.repository";
 import { UserOtpRepository } from "../repositories/userOtp.repository";
 import { UserPlanLifecycleService } from "./userPlanLifecycle.service";
-import { EmailService } from "./email.service";
+import { EmailService } from "../adapters/email.adapter";
 import sequelize from "../config/databaseClient";
 import * as authUtil from "../utils/auth.util";
 
 jest.mock("./userPlanLifecycle.service");
-jest.mock("./email.service");
+jest.mock("../adapters/email.adapter");
 jest.mock("../utils/auth.util");
 
 describe("AuthService.register", () => {

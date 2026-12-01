@@ -7,7 +7,7 @@ import dayjs from "dayjs";
 import { fn, col, Op, literal, Transaction } from "sequelize";
 import { sendResponse } from "../utils/response.util";
 import { AuthRequest } from "../middleware/auth.middleware";
-import { PythonMlGrpcClient } from "../services/pythonMlGrpc.service";
+import { PythonMlGrpcClient } from "../adapters/pythonMlGrpc.adapter";
 import Scan from "../models/scan.model";
 import { userRepository } from "../repositories/user.repository";
 import { scanRepository } from "../repositories/scan.repository";

@@ -1,4 +1,4 @@
-import { StorageService } from "./storage.service";
+import { StorageService } from "./storage.adapter";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { r2Client } from "../config/r2Client";
 import { getRedisClient } from "../config/redisClient";

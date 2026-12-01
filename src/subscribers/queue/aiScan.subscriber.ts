@@ -1,9 +1,9 @@
-import { NotificationService } from "../../services/notification.service";
+import { NotificationService } from "../../adapters/notification.adapter";
 import { BaseRabbitSubscriber } from "../base.subscriber";
-import { PythonMlGrpcClient } from "../../services/pythonMlGrpc.service";
+import { PythonMlGrpcClient } from "../../adapters/pythonMlGrpc.adapter";
 import { scanService } from "../../services/scan.service";
 import { quotaService } from "../../services/quota.service";
-import { storageService } from "../../services/storage.service";
+import { storageService } from "../../adapters/storage.adapter";
 import { StreamPublisher } from "../../transport/stream/stream.publisher";
 import { log } from "../../utils/logger.util";
 

@@ -1,6 +1,7 @@
 import { CreationAttributes } from "sequelize";
 import sequelize from "../config/databaseClient";
-import { snap } from "../config/midtransClient";
+import { MidtransAdapter } from "../adapters/midtrans.adapter";
+import { EmailService } from "../adapters/email.adapter";
 import { paymentRepository, PaymentRepository } from "../repositories/payment.repository";
 import { userRepository, UserRepository } from "../repositories/user.repository";
 import { planRepository, PlanRepository } from "../repositories/plan.repository";
@@ -94,7 +95,7 @@ export class PaymentService {
             }
         };
 
-        const midtransTransaction = await snap.createTransaction(transactionParameter);
+        const midtransTransaction = await MidtransAdapter.createTransaction(transactionParameter);
 
         return {
             token: midtransTransaction.token,
@@ -103,7 +104,7 @@ export class PaymentService {
     }
 
     async handleMidtransWebhook(notificationPayload: any): Promise<void> {
-        const statusResponse = await snap.transaction.notification(notificationPayload);
+        const statusResponse = await MidtransAdapter.verifyNotification(notificationPayload);
 
         const orderId = statusResponse.order_id;
         const transactionStatus = statusResponse.transaction_status;
@@ -267,6 +268,30 @@ export class PaymentService {
                 pending: pendingTrx
             }
         };
+    }
+    async sendPaymentConfirmationEmail(orderId: string): Promise<void> {
+        try {
+            const segments = orderId.split("-");
+            const userId = Number(segments[1]);
+            const planId = Number(segments[2]);
+
+            const user = await this.userRepo.findByPk(userId);
+            if (!user) throw new Error(`User ID ${userId} tidak ditemukan`);
+
+            const plan = await this.planRepo.findByPk(planId);
+            const planName = plan ? plan.name : "Premium";
+            const planPrice = plan ? plan.price : 5000;
+
+            await EmailService.sendPaymentEmail({
+                toEmail: user.email,
+                fullName: user.full_name,
+                orderId,
+                planName,
+                planPrice
+            });
+        } catch (error) {
+            log.error("PaymentService", `Failed to prepare payment email for order ${orderId}`, error);
+        }
     }
 }
 
