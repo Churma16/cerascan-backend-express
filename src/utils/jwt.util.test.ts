@@ -1,4 +1,4 @@
-import { generateToken, verifyToken } from "./jwt.util";
+import { generateToken, getJwtSecret, verifyToken } from "./jwt.util";
 
 describe("jwt.util", () => {
     const samplePayload = {
@@ -61,6 +61,33 @@ describe("jwt.util", () => {
             const verificationResult = verifyToken(quicklyExpiredToken);
 
             expect(verificationResult).toBeNull();
+        });
+    });
+
+    describe("getJwtSecret", () => {
+        const origSecret = process.env.JWT_SECRET;
+        const origEnv = process.env.NODE_ENV;
+
+        afterEach(() => {
+            if (origSecret === undefined) delete process.env.JWT_SECRET;
+            else process.env.JWT_SECRET = origSecret;
+
+            if (origEnv === undefined) delete process.env.NODE_ENV;
+            else process.env.NODE_ENV = origEnv;
+        });
+
+        it("throws when JWT_SECRET is missing outside test environment", () => {
+            delete process.env.JWT_SECRET;
+            process.env.NODE_ENV = "production";
+
+            expect(() => getJwtSecret()).toThrow("JWT_SECRET environment variable is required");
+        });
+
+        it("uses JWT_SECRET when set in any environment", () => {
+            process.env.JWT_SECRET = "prod-secret-123";
+            process.env.NODE_ENV = "production";
+
+            expect(getJwtSecret()).toBe("prod-secret-123");
         });
     });
 });

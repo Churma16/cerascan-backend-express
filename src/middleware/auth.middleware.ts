@@ -1,8 +1,6 @@
 import {NextFunction, Request, Response} from 'express';
-import jwt from 'jsonwebtoken';
 import { sendResponse } from '../utils/response.util';
-
-const SECRET_KEY = process.env.JWT_SECRET || 'fallback_secret_key';
+import { verifyToken } from '../utils/jwt.util';
 
 declare global {
     namespace Express {
@@ -32,14 +30,14 @@ export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction)
     }
 
     const token = authHeader.split(' ')[1];
+    const decoded = verifyToken(token) as { id: number; role: string; plan_id: number } | null;
 
-    try {
-        const decoded = jwt.verify(token, SECRET_KEY) as { id: number; role: string, plan_id: number };
-        req.user = decoded;
-        next();
-    } catch (error) {
+    if (!decoded) {
         return sendResponse(res, 401, "Sesi Anda telah kedaluwarsa atau token tidak valid.");
     }
+
+    req.user = decoded;
+    next();
 };
 
 /**

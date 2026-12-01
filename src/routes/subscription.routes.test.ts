@@ -1,8 +1,8 @@
 import express from "express";
 import request from "supertest";
-import jwt from "jsonwebtoken";
 import subscriptionRoutes from "./subscription.routes";
 import { subscriptionService } from "../services/subscription.service";
+import { generateToken } from "../utils/jwt.util";
 
 jest.mock("../services/subscription.service", () => ({
     subscriptionService: {
@@ -10,10 +10,8 @@ jest.mock("../services/subscription.service", () => ({
     }
 }));
 
-const SECRET_KEY = process.env.JWT_SECRET || "fallback_secret_key";
-
 const makeToken = (payload: { id: number; role: string; plan_id: number }) =>
-    jwt.sign(payload, SECRET_KEY, { expiresIn: "1h" });
+    generateToken(payload, "1h");
 
 const testApp = express();
 testApp.use(express.json());

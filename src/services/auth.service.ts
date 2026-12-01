@@ -1,17 +1,15 @@
 import { Profile } from "passport-google-oauth20";
-import jwt from "jsonwebtoken";
 import sequelize from "../config/database";
 import { userRepository, UserRepository } from "../repositories/user.repository";
 import { userOtpRepository, UserOtpRepository } from "../repositories/userOtp.repository";
 import { UserPlanLifecycleService } from "./userPlanLifecycle.service";
 import { EmailService } from "../clients/email.client";
 import { hashPassword, comparePassword, generateOtp } from "../utils/auth.util";
-import { generateToken } from "../utils/jwt.util";
+import { generateToken, verifyToken } from "../utils/jwt.util";
 import type { User } from "../models";
 import type { UserAttributes } from "../models/user.model";
 import { log } from "../utils/logger.util";
 
-const JWT_SECRET = process.env.JWT_SECRET || "fallback_secret_key";
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 
 export interface AuthSuccessPayload {
@@ -79,10 +77,9 @@ export class AuthService {
             throw error;
         }
 
-        const verificationToken = jwt.sign(
+        const verificationToken = generateToken(
             { id: newUser.id, email: newUser.email },
-            JWT_SECRET,
-            { expiresIn: "1d" }
+            "1d"
         );
 
         const verificationLink = `${FRONTEND_URL}/verify-email?token=${verificationToken}`;
@@ -229,10 +226,9 @@ export class AuthService {
             await user.save();
         }
 
-        const resetToken = jwt.sign(
+        const resetToken = generateToken(
             { id: user.id, email: user.email, purpose: "reset_password" },
-            JWT_SECRET,
-            { expiresIn: "15m" }
+            "15m"
         );
 
         return {
@@ -297,10 +293,8 @@ export class AuthService {
      * @throws Error if the token is invalid or expired, or the user is not found.
      */
     async resetPassword(resetToken: string, newPasswordInput: string): Promise<void> {
-        let decoded: { id: number; email: string; purpose?: string };
-        try {
-            decoded = jwt.verify(resetToken, JWT_SECRET) as { id: number; email: string; purpose?: string };
-        } catch {
+        const decoded = verifyToken(resetToken) as { id: number; email: string; purpose?: string } | null;
+        if (!decoded) {
             throw new Error("Token reset password tidak valid atau telah kadaluarsa");
         }
 
@@ -324,23 +318,22 @@ export class AuthService {
      * @throws Error if the token is invalid or expired, or the user is not found.
      */
     async verifyEmail(token: string): Promise<void> {
-        try {
-            const decoded = jwt.verify(token, JWT_SECRET) as { id: number; email: string };
-            const user = await this.userRepo.findByPk(decoded.id);
-
-            if (!user) {
-                throw new Error("Pengguna tidak ditemukan");
-            }
-
-            if (user.verified_at) {
-                return;
-            }
-
-            user.verified_at = new Date();
-            await user.save();
-        } catch {
+        const decoded = verifyToken(token) as { id: number; email: string } | null;
+        if (!decoded) {
             throw new Error("Token verifikasi tidak valid atau telah kadaluarsa");
         }
+
+        const user = await this.userRepo.findByPk(decoded.id);
+        if (!user) {
+            throw new Error("Token verifikasi tidak valid atau telah kadaluarsa");
+        }
+
+        if (user.verified_at) {
+            return;
+        }
+
+        user.verified_at = new Date();
+        await user.save();
     }
 }
 
