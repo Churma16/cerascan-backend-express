@@ -37,25 +37,6 @@ export class AuthService {
         this.otpRepo = otpRepo;
     }
 
-    private buildAuthPayload(user: User): AuthSuccessPayload {
-        const token = generateToken({
-            id: user.id,
-            role: user.role,
-            plan_id: user.plan_id
-        });
-
-        return {
-            user: {
-                id: user.id,
-                full_name: user.full_name,
-                email: user.email,
-                role: user.role,
-                plan_id: user.plan_id
-            },
-            token
-        };
-    }
-
     async register(data: Partial<UserAttributes>): Promise<any> {
         const existingUser = await this.userRepo.findByEmail(data.email!);
         if (existingUser) {
@@ -115,7 +96,16 @@ export class AuthService {
             throw new Error("Email atau password salah");
         }
 
-        return this.buildAuthPayload(user);
+        return {
+            user: {
+                id: user.id,
+                full_name: user.full_name,
+                email: user.email,
+                role: user.role,
+                plan_id: user.plan_id
+            },
+            token: this.buildAuthToken(user)
+        };
     }
 
     async handleGoogleAuth(profile: Profile): Promise<User> {
