@@ -77,32 +77,6 @@ export class AuthService {
             note: "Free plan otomatis saat registrasi"
         });
 
-        const userJson = newUser.toJSON();
-        delete (userJson as any).password;
-        return userJson;
-    }
-
-    async registerV2(data: Partial<UserAttributes>): Promise<any> {
-        const existingUser = await this.userRepo.findByEmail(data.email!);
-        if (existingUser) {
-            throw new Error("Email sudah terdaftar");
-        }
-
-        const hashedPassword = await hashPassword(data.password as string);
-
-        const newUser = await this.userRepo.create({
-            full_name: data.full_name!,
-            email: data.email!,
-            password: hashedPassword,
-            role: "user",
-            plan_id: 1
-        });
-
-        await UserPlanLifecycleService.assignPlan(newUser.id, 1, {
-            acquisitionMethod: "registration",
-            note: "Free plan otomatis saat registrasi v2"
-        });
-
         const verificationToken = jwt.sign(
             { id: newUser.id, email: newUser.email },
             JWT_SECRET,
