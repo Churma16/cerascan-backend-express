@@ -1,6 +1,20 @@
 import jwt from "jsonwebtoken";
 
-const SECRET_KEY = process.env.JWT_SECRET || "fallback_secret_key";
+/**
+ * Returns the JWT signing secret from `process.env.JWT_SECRET`.
+ * Falls back to a deterministic key only when `NODE_ENV === "test"`.
+ * @throws Error if `JWT_SECRET` is missing outside test environments.
+ */
+export const getJwtSecret = (): string => {
+    const secret = process.env.JWT_SECRET;
+    if (secret) {
+        return secret;
+    }
+    if (process.env.NODE_ENV === "test") {
+        return "test_secret_key";
+    }
+    throw new Error("JWT_SECRET environment variable is required");
+};
 
 /**
  * Signs a JWT with the given payload and expiration time.
@@ -9,7 +23,7 @@ const SECRET_KEY = process.env.JWT_SECRET || "fallback_secret_key";
  * @returns Signed JWT string.
  */
 export const generateToken = (payload: object, expiresIn: string = "1d") => {
-    return jwt.sign(payload, SECRET_KEY, { expiresIn: expiresIn as any });
+    return jwt.sign(payload, getJwtSecret(), { expiresIn: expiresIn as any });
 };
 
 /**
@@ -19,7 +33,7 @@ export const generateToken = (payload: object, expiresIn: string = "1d") => {
  */
 export const verifyToken = (token: string) => {
     try {
-        return jwt.verify(token, SECRET_KEY);
+        return jwt.verify(token, getJwtSecret());
     } catch {
         return null;
     }
