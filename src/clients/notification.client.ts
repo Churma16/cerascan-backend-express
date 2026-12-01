@@ -8,6 +8,7 @@ export interface ScanCompletedData {
     prediction: string;
     confidence: number;
     inference_time: string;
+    user_id?: number;
 }
 
 export interface ScanFailedData {
@@ -15,6 +16,7 @@ export interface ScanFailedData {
     scan_id: string;
     error_message?: string;
     error?: string;
+    user_id?: number;
 }
 
 export interface PaymentSuccessData {
@@ -37,35 +39,48 @@ export interface PaymentFailedData {
 }
 
 export class NotificationService {
+    private static emitScanEvent(event: "scan_completed" | "scan_failed", data: ScanCompletedData | ScanFailedData) {
+        const { user_id, ...payload } = data;
+        const io = getSocket();
+
+        if (user_id) {
+            io.to(`user_${user_id}_quota_left`).emit(event, payload);
+            sseClient.emitToUser(String(user_id), event, payload);
+            return;
+        }
+
+        io.emit(event, payload);
+        sseClient.broadcast(event, payload);
+    }
+
     /**
-     * Broadcasts a scan completion notification to all clients via WebSocket and SSE.
+     * Sends a scan completion notification to the owning user, or broadcasts for public guest scans.
      * @param data Completed scan result data.
      */
     static async emitScanCompleted(data: ScanCompletedData) {
-        const io = getSocket();
-        io.emit('scan_completed', data);
-        sseClient.broadcast('scan_completed', data);
+        this.emitScanEvent("scan_completed", data);
     }
 
     /**
-     * Broadcasts a scan failure notification to all clients via WebSocket and SSE.
+     * Sends a scan failure notification to the owning user, or broadcasts for public guest scans.
      * @param data Failed scan details.
      */
     static async emitScanFailed(data: ScanFailedData) {
-        const io = getSocket();
-        io.emit('scan_failed', data);
-        sseClient.broadcast('scan_failed', data);
+        this.emitScanEvent("scan_failed", data);
     }
 
     /**
-     * Sends a payment success notification to the user and order channel via SSE.
+     * Sends a payment success notification to the owning user via SSE.
      * @param data Successful payment transaction data.
      */
     static async emitPaymentSuccess(data: PaymentSuccessData) {
         try {
             const { userId } = parseOrderId(data.orderId);
-            sseClient.emitToUser(userId.toString(), 'payment_success', data);
-            sseClient.broadcast(`payment_success_${data.orderId}`, data);
+            if (!Number.isFinite(userId)) {
+                console.warn(`[SSE] Invalid orderId for payment_success: ${data.orderId}`);
+                return;
+            }
+            sseClient.emitToUser(String(userId), 'payment_success', data);
             console.log(`[SSE] Event payment_success dipancarkan untuk order: ${data.orderId}`);
         } catch (error) {
             console.error('[SSE] Gagal memancarkan event payment_success:', error);
@@ -73,14 +88,17 @@ export class NotificationService {
     }
 
     /**
-     * Sends a payment failure notification to the user and order channel via SSE.
+     * Sends a payment failure notification to the owning user via SSE.
      * @param data Failed payment transaction data.
      */
     static async emitPaymentFailed(data: PaymentFailedData) {
         try {
             const { userId } = parseOrderId(data.orderId);
-            sseClient.emitToUser(userId.toString(), 'payment_failed', data);
-            sseClient.broadcast(`payment_failed_${data.orderId}`, data);
+            if (!Number.isFinite(userId)) {
+                console.warn(`[SSE] Invalid orderId for payment_failed: ${data.orderId}`);
+                return;
+            }
+            sseClient.emitToUser(String(userId), 'payment_failed', data);
             console.log(`[SSE] Event payment_failed dipancarkan untuk order: ${data.orderId}`);
         } catch (error) {
             console.error('[SSE] Gagal memancarkan event payment_failed:', error);
