@@ -10,7 +10,7 @@ export class DLQController {
             const requestUserRole = req.user?.role || "user";
 
             if (!requestUserId) {
-                return sendResponse(res, 401, "User tidak terautentikasi");
+                return sendResponse(res, 400, "ID pengguna tidak ditemukan");
             }
 
             const messages = await dlqService.getDlqMessages(requestUserId, requestUserRole === "admin", 100);
@@ -34,7 +34,7 @@ export class DLQController {
             const requestUserRole = req.user?.role || "user";
 
             if (!requestUserId) {
-                return sendResponse(res, 401, "User tidak terautentikasi");
+                return sendResponse(res, 400, "ID pengguna tidak ditemukan");
             }
 
             const success = await dlqService.retryDlqMessage(String(id), requestUserId, requestUserRole === "admin");
@@ -57,7 +57,7 @@ export class DLQController {
             const requestUserRole = req.user?.role || "user";
 
             if (!requestUserId) {
-                return sendResponse(res, 401, "User tidak terautentikasi");
+                return sendResponse(res, 400, "ID pengguna tidak ditemukan");
             }
 
             const result = await dlqService.retryAllDlqMessages(requestUserId, requestUserRole === "admin");
