@@ -1,4 +1,4 @@
-import { paymentService } from "../../services/payment.service";
+import { paymentService } from "../../../services/payment.service";
 import { BaseRabbitSubscriber } from "../base.subscriber";
 
 export class PaymentEmailSubscriber extends BaseRabbitSubscriber {

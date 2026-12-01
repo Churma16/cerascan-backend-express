@@ -13,7 +13,7 @@ import subscriptionRoutes from "./routes/subscription.routes";
 import leaderboardRoutes from "./routes/leaderboard.routes";
 import quotaRoutes from "./routes/quota.routes";
 import modelInsightRoutes from "./routes/modelInsight.routes";
-import sseRoutes from "./transport/sse/sse.routes";
+import sseRoutes from "./routes/sse.routes";
 import metricsRoutes from "./routes/metrics.routes";
 import baselineRoutes from "./routes/baseline.routes";
 import { metricsMiddleware } from "./middleware/metrics.middleware";

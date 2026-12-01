@@ -1,11 +1,11 @@
-import { NotificationService } from "../../clients/notification.client";
+import { NotificationService } from "../../../clients/notification.client";
 import { BaseRabbitSubscriber } from "../base.subscriber";
-import { PythonMlGrpcClient } from "../../clients/pythonMlGrpc.client";
-import { scanService } from "../../services/scan.service";
-import { quotaService } from "../../services/quota.service";
-import { storageService } from "../../clients/storage.client";
-import { StreamPublisher } from "../../transport/stream/stream.publisher";
-import { log } from "../../utils/logger.util";
+import { PythonMlGrpcClient } from "../../../clients/pythonMlGrpc.client";
+import { scanService } from "../../../services/scan.service";
+import { quotaService } from "../../../services/quota.service";
+import { storageService } from "../../../clients/storage.client";
+import { StreamPublisher } from "../../publishers/stream.publisher";
+import { log } from "../../../utils/logger.util";
 
 export class AiScanSubscriber extends BaseRabbitSubscriber {
     protected readonly exchangeName = "cerascan_events";

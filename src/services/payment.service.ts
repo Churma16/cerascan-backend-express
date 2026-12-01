@@ -5,7 +5,7 @@ import { EmailService } from "../clients/email.client";
 import { paymentRepository, PaymentRepository } from "../repositories/payment.repository";
 import { userRepository, UserRepository } from "../repositories/user.repository";
 import { planRepository, PlanRepository } from "../repositories/plan.repository";
-import { RabbitmqPublisher } from "../transport/rabbitmq/infrastructure/rabbitmq.publisher";
+import { RabbitmqPublisher } from "../messaging/publishers/rabbitmq.publisher";
 import { UserPlanLifecycleService } from "./userPlanLifecycle.service";
 import type { Payment } from "../models";
 import type { PaymentAttributes } from "../models/payment.model";

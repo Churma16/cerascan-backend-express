@@ -1,8 +1,8 @@
 import { getRabbitChannel } from "../../config/rabbitmq";
 import { getKafkaProducer } from "../../config/kafka";
-import { handleScanPersistenceMessage } from "../../subscribers/streams/handlers/scanPersistence.handler";
-import { handleAnalyticsMessage } from "../../subscribers/streams/handlers/scanAnalytics.handler";
-import { handleScanBroadcastMessage } from "../../subscribers/streams/handlers/scanBroadcast.handler";
+import { handleScanPersistenceMessage } from "../subscribers/streams/handlers/scanPersistence.handler";
+import { handleAnalyticsMessage } from "../subscribers/streams/handlers/scanAnalytics.handler";
+import { handleScanBroadcastMessage } from "../subscribers/streams/handlers/scanBroadcast.handler";
 import { log } from "../../utils/logger.util";
 
 export interface ScanCompletedPayload {

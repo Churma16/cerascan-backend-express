@@ -1,5 +1,5 @@
 import client from "prom-client";
-import { sseClient } from "./sse";
+import { sseClient } from "../realtime/sse.manager";
 
 export const metricsRegistry = new client.Registry();
 

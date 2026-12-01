@@ -1,5 +1,5 @@
-import { getRabbitChannel } from "../../../config/rabbitmq";
-import { log } from "../../../utils/logger.util";
+import { getRabbitChannel } from "../../config/rabbitmq";
+import { log } from "../../utils/logger.util";
 
 export class RabbitmqPublisher {
     private static readonly EXCHANGE_NAME = 'cerascan_events';

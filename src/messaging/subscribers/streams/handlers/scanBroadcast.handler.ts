@@ -1,4 +1,4 @@
-import { NotificationService } from "../../../clients/notification.client";
+import { NotificationService } from "../../../../clients/notification.client";
 
 /**
  * Antarmuka payload data untuk pemancaran event WebSocket dan SSE.

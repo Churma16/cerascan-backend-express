@@ -1,5 +1,5 @@
-import { scanService } from "../../../services/scan.service";
-import { leaderboardService } from "../../../services/leaderboard.service";
+import { scanService } from "../../../../services/scan.service";
+import { leaderboardService } from "../../../../services/leaderboard.service";
 
 /**
  * Antarmuka payload data untuk pembaruan database SQL dan leaderboard.

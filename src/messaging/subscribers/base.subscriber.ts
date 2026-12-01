@@ -1,8 +1,8 @@
-import {getRabbitChannel} from "../config/rabbitmq";
-import {RabbitmqPublisher} from "../transport/rabbitmq/infrastructure/rabbitmq.publisher";
-import { log } from "../utils/logger.util";
-import { NotificationService } from "../clients/notification.client";
-import { DeadLetterMessage } from "../models";
+import {getRabbitChannel} from "../../config/rabbitmq";
+import {RabbitmqPublisher} from "../publishers/rabbitmq.publisher";
+import { log } from "../../utils/logger.util";
+import { NotificationService } from "../../clients/notification.client";
+import { DeadLetterMessage } from "../../models";
 
 export abstract class BaseRabbitSubscriber {
     protected abstract readonly exchangeName: string;
