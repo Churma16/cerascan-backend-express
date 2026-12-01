@@ -211,6 +211,14 @@ export class PaymentService {
                     dbTransaction
                 );
             } else {
+                const expectedAmount = Number(paymentRecord.amount);
+                const paidAmount = Number(eventData.amount);
+                if (Number.isFinite(expectedAmount) && (!Number.isFinite(paidAmount) || paidAmount < expectedAmount)) {
+                    throw new Error(
+                        `Nominal pembayaran tidak sesuai untuk Order ID ${eventData.orderId}: diterima ${eventData.amount}, diharapkan ${paymentRecord.amount}`
+                    );
+                }
+
                 paymentRecord.status = targetStatus;
                 paymentRecord.transaction_id = eventData.transactionId || paymentRecord.transaction_id;
                 paymentRecord.payment_type = eventData.payment_type || paymentRecord.payment_type;

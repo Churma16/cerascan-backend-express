@@ -371,6 +371,27 @@ describe("PaymentService", () => {
             expect(mockDbTransaction.rollback).toHaveBeenCalled();
             expect(mockDbTransaction.commit).not.toHaveBeenCalled();
         });
+
+        it("should reject and rollback when paid amount is less than expected paymentRecord.amount", async () => {
+            mockPaymentRepo.findByOrderId.mockResolvedValue({
+                id: 10,
+                order_id: validEventData.orderId,
+                amount: 100000,
+                status: "pending"
+            } as any);
+
+            await expect(
+                paymentService.processPaymentWebhookEvent({
+                    ...validEventData,
+                    amount: 50000
+                })
+            ).rejects.toThrow("Nominal pembayaran tidak sesuai");
+
+            expect(mockPaymentRepo.save).not.toHaveBeenCalled();
+            expect(UserPlanLifecycleService.assignPlan).not.toHaveBeenCalled();
+            expect(mockDbTransaction.rollback).toHaveBeenCalled();
+            expect(mockDbTransaction.commit).not.toHaveBeenCalled();
+        });
     });
 
     describe("CRUD operations", () => {
