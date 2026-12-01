@@ -15,7 +15,7 @@ router.post("/checkout", requireAuth, validate(createPaymentSchema), PaymentCont
 router.post("/webhook", PaymentController.handleWebhook);
 
 router.get("/me", requireAuth, PaymentController.getCurrentUserPaymentHistories);
-router.get("/kpi", requireAuth, PaymentController.getPaymentKpi);
+router.get("/kpi", requireAuth, requireRole(["admin"]), PaymentController.getPaymentKpi);
 router.get("/", requireAuth, requireRole(["admin"]), PaymentController.getAll);
 router.post("/", requireAuth, requireRole(["admin"]), PaymentController.create);
 router.get("/users/:user_id", requireAuth, requireRole(["admin"]), validate({ params: userIdParamSchema }), PaymentController.getByUserId);
