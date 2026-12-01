@@ -1,7 +1,13 @@
-import { userRepository, UserRepository } from "../repositories/user.repository";
-import { planRepository, PlanRepository } from "../repositories/plan.repository";
-import { resend } from "../config/resendClient";
+import { resend } from "../config/resend";
 import { log } from "../utils/logger.util";
+
+export interface PaymentEmailParams {
+    toEmail: string;
+    fullName: string;
+    orderId: string;
+    planName: string;
+    planPrice: number;
+}
 
 export const formatIDRCurrency = (price: number): string => {
     return new Intl.NumberFormat("id-ID", {
@@ -12,33 +18,20 @@ export const formatIDRCurrency = (price: number): string => {
 };
 
 export class EmailService {
-    private static userRepo: UserRepository = userRepository;
-    private static planRepo: PlanRepository = planRepository;
-
-    static async sendPaymentEmail(orderId: string): Promise<void> {
+    static async sendPaymentEmail(params: PaymentEmailParams): Promise<void> {
+        const { toEmail, fullName, orderId, planName, planPrice } = params;
         try {
-            const segments = orderId.split("-");
-            const userId = Number(segments[1]);
-            const planId = Number(segments[2]);
-
-            const user = await this.userRepo.findByPk(userId);
-            if (!user) throw new Error(`User ID ${userId} tidak ditemukan`);
-
-            const plan = await this.planRepo.findByPk(planId);
-            const planName = plan ? plan.name : "Premium";
-            const planPrice = plan ? plan.price : 5000;
-
             const formattedPrice = formatIDRCurrency(planPrice);
 
             await resend.emails.send({
                 from: "CeraScan <noreply@churma.codes>",
-                to: user.email,
+                to: toEmail,
                 subject: `Pembayaran Berhasil! Selamat Datang di CeraScan ${planName}`,
                 html: `
                     <div style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eaeaea; border-radius: 10px;">
                         <h2 style="color: #133F3C; text-align: center;">Pembayaran Berhasil</h2>
                         
-                        <p>Halo <strong>${user.full_name}</strong>,</p>
+                        <p>Halo <strong>${fullName}</strong>,</p>
                         <p>Terima kasih telah melakukan peningkatan akun. Pembayaran Anda untuk paket <strong>${planName}</strong> telah berhasil kami terima.</p>
                         
                         <div style="background-color: #f9f9f9; padding: 15px; border-radius: 8px; margin: 20px 0;">
@@ -72,7 +65,7 @@ export class EmailService {
                     </div>
                 `
             });
-            log.info("EmailService", `Payment confirmation email sent to ${user.email} for order ${orderId}`);
+            log.info("EmailService", `Payment confirmation email sent to ${toEmail} for order ${orderId}`);
         } catch (error) {
             log.error("EmailService", `Failed to send payment email for order ${orderId}`, error);
         }

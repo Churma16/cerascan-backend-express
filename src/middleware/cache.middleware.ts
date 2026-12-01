@@ -1,5 +1,5 @@
 import {NextFunction, Request, Response} from 'express';
-import {getRedisClient} from '../config/redisClient';
+import {getRedisClient} from '../config/redis';
 import { sendResponse, sendResponseMulti } from '../utils/response.util';
 
 export class CacheMiddleware {

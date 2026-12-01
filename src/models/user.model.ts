@@ -1,5 +1,5 @@
 import { DataTypes, Model } from "sequelize";
-import sequelize from "../config/databaseClient";
+import sequelize from "../config/database";
 import type Plan from "./plan.model";
 import type UserQuotaModel from "./userQuota.model";
 

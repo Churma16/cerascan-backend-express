@@ -1,7 +1,7 @@
 import { GetObjectCommand, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { r2Client } from "../config/r2Client";
-import { getRedisClient } from "../config/redisClient";
+import { r2Client } from "../config/r2";
+import { getRedisClient } from "../config/redis";
 import { nanoid } from "nanoid";
 import { log } from "../utils/logger.util";
 

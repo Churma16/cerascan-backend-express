@@ -1,7 +1,7 @@
-import {getRabbitChannel} from "../config/rabbitmqClient";
+import {getRabbitChannel} from "../config/rabbitmq";
 import {RabbitmqPublisher} from "../transport/rabbitmq/infrastructure/rabbitmq.publisher";
 import { log } from "../utils/logger.util";
-import { NotificationService } from "../services/notification.service";
+import { NotificationService } from "../clients/notification.client";
 import { DeadLetterMessage } from "../models";
 
 export abstract class BaseRabbitSubscriber {
@@ -133,4 +133,4 @@ export abstract class BaseRabbitSubscriber {
             log.error(`Worker ${this.queueName}`, `Gagal menyalakan subscriber: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
-}
+}

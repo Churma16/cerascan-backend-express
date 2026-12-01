@@ -1,5 +1,5 @@
 import { Transaction } from "sequelize";
-import sequelize from "../config/databaseClient";
+import sequelize from "../config/database";
 import type { User, Subscription, UserQuotaModel } from "../models";
 import { planRepository, PlanRepository } from "../repositories/plan.repository";
 import { userRepository, UserRepository } from "../repositories/user.repository";

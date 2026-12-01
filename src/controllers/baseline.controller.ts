@@ -7,14 +7,14 @@ import dayjs from "dayjs";
 import { fn, col, Op, literal, Transaction } from "sequelize";
 import { sendResponse } from "../utils/response.util";
 import { AuthRequest } from "../middleware/auth.middleware";
-import { PythonMlGrpcClient } from "../services/pythonMlGrpc.service";
+import { PythonMlGrpcClient } from "../clients/pythonMlGrpc.client";
 import Scan from "../models/scan.model";
 import { userRepository } from "../repositories/user.repository";
 import { scanRepository } from "../repositories/scan.repository";
 import { getNowIndonesiaTime } from "../utils/time.util";
 import { calculateTrendPercentageText } from "../queries/dashboard/dashboardKpi.types";
-import sequelize from "../config/databaseClient";
-import { getRedisClient } from "../config/redisClient";
+import sequelize from "../config/database";
+import { getRedisClient } from "../config/redis";
 import { UserQuotaModel } from "../models";
 import { quotaService } from "../services/quota.service";
 

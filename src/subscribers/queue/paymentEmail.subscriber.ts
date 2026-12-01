@@ -1,4 +1,4 @@
-import { EmailService } from "../../services/email.service";
+import { paymentService } from "../../services/payment.service";
 import { BaseRabbitSubscriber } from "../base.subscriber";
 
 export class PaymentEmailSubscriber extends BaseRabbitSubscriber {
@@ -11,6 +11,6 @@ export class PaymentEmailSubscriber extends BaseRabbitSubscriber {
     }
 
     protected async processMessage(eventData: any, routingKey: string): Promise<void> {
-        await EmailService.sendPaymentEmail(eventData.orderId);
+        await paymentService.sendPaymentConfirmationEmail(eventData.orderId);
     }
 }

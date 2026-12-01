@@ -1,8 +1,8 @@
 import { GetScanTrendQueryHandler } from "./GetScanTrendQuery";
 import { AnalyticsRepository } from "../../repositories/analytics.repository";
-import { getRedisClient } from "../../config/redisClient";
+import { getRedisClient } from "../../config/redis";
 
-jest.mock("../../config/redisClient");
+jest.mock("../../config/redis");
 
 describe("GetScanTrendQueryHandler", () => {
     let handler: GetScanTrendQueryHandler;

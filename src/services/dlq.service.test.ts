@@ -3,8 +3,8 @@ import { dlqRepository } from "../repositories/dlq.repository";
 import { scanRepository } from "../repositories/scan.repository";
 import { RabbitmqPublisher } from "../transport/rabbitmq/infrastructure/rabbitmq.publisher";
 import { quotaService } from "./quota.service";
-import { NotificationService } from "./notification.service";
-import { getRabbitChannel } from "../config/rabbitmqClient";
+import { NotificationService } from "../clients/notification.client";
+import { getRabbitChannel } from "../config/rabbitmq";
 
 jest.mock("../repositories/dlq.repository", () => ({
     dlqRepository: {
@@ -21,8 +21,8 @@ jest.mock("../repositories/scan.repository", () => ({
 }));
 jest.mock("../transport/rabbitmq/infrastructure/rabbitmq.publisher");
 jest.mock("./quota.service");
-jest.mock("./notification.service");
-jest.mock("../config/rabbitmqClient");
+jest.mock("../clients/notification.client");
+jest.mock("../config/rabbitmq");
 jest.mock("../utils/logger.util", () => ({
     log: {
         info: jest.fn(),
