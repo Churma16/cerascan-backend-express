@@ -19,26 +19,10 @@ export class AuthController {
         try {
             const payload = req.body as RegisterDto;
             const registeredUser = await authService.register(payload);
-            res.status(201).json({
-                status: "success",
-                message: "Registrasi berhasil",
-                data: registeredUser
-            });
-        } catch (error: any) {
-            res.status(400).json({
-                status: "error",
-                message: error.message
-            });
-        }
-    }
-
-    static async registerV2(req: Request, res: Response) {
-        try {
-            const payload = req.body as RegisterDto;
-            const registeredUser = await authService.registerV2(payload);
             return sendResponse(res, 201, "Registrasi berhasil", registeredUser);
         } catch (error: any) {
-            return sendResponse(res, 500, error.message);
+            const status = error.message === "Email sudah terdaftar" ? 400 : 500;
+            return sendResponse(res, status, error.message);
         }
     }
 

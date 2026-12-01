@@ -5,7 +5,6 @@ import { forgotPasswordLimiter } from "../middleware/rateLimit.middleware";
 import { validate } from "../middleware/validate.middleware";
 import {
     registerSchema,
-    registerV2Schema,
     loginSchema,
     changePasswordSchema,
     forgotPasswordSchema,
@@ -18,7 +17,6 @@ import passport from "passport";
 const router = Router();
 
 router.post("/register", validate(registerSchema), AuthController.register);
-router.post("/v2/register", validate(registerV2Schema), AuthController.registerV2);
 router.post("/login", validate(loginSchema), AuthController.login);
 router.post("/change-password", requireAuth, validate(changePasswordSchema), AuthController.changePassword);
 router.post("/forgot-password", forgotPasswordLimiter, validate(forgotPasswordSchema), AuthController.forgotPassword);
