@@ -1,5 +1,6 @@
 import { Server, Socket } from "socket.io";
 import { quotaService } from "../../services/quota.service";
+import { verifyToken } from "../../utils/jwt.util";
 import { log } from "../../utils/logger.util";
 
 /**
@@ -25,7 +26,13 @@ export const setupSocketHandlers = (io: Server) => {
  * @param socket - Connected client socket instance.
  */
 const handleUserAuthentication = (socket: Socket) => {
-    const userId = socket.handshake.auth?.userId || socket.handshake.query?.userId;
+    const authHeader = socket.handshake.headers?.authorization;
+    const bearerToken = typeof authHeader === "string" && authHeader.startsWith("Bearer ")
+        ? authHeader.split(" ")[1]
+        : undefined;
+    const token = socket.handshake.auth?.token || bearerToken;
+    const decoded = typeof token === "string" ? (verifyToken(token) as { id?: number } | null) : null;
+    const userId = decoded?.id;
 
     if (userId) {
         const roomName = `user_${userId}_quota_left`;

@@ -1,6 +1,7 @@
+import crypto from 'crypto';
 import { Request, Response } from 'express';
 import { sseClient } from '../../config/sse';
-import { v4 as uuidv4 } from 'uuid';
+import { verifyToken } from '../../utils/jwt.util';
 
 /**
  * Handles incoming Server-Sent Events (SSE) connections, sets stream headers, and registers the client.
@@ -18,11 +19,11 @@ export const handleSSEConnection = (req: Request, res: Response) => {
     // Flush headers agar koneksi langsung terbangun
     res.flushHeaders();
 
-    // Ambil userId dari query parameter. Jika tidak ada, gunakan UUID random untuk koneksi guest
-    let clientId = req.query.userId as string;
-    if (!clientId || clientId === 'undefined' || clientId === 'null') {
-        clientId = `guest_${uuidv4()}`;
-    }
+    const authHeader = req.headers.authorization;
+    const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1] : undefined;
+    const token = (typeof req.query.token === 'string' ? req.query.token : undefined) || bearerToken;
+    const decoded = token ? (verifyToken(token) as { id?: number } | null) : null;
+    const clientId = decoded?.id ? String(decoded.id) : `guest_${crypto.randomUUID()}`;
 
     // Daftarkan koneksi client ke manager
     sseClient.addClient(clientId, res);
