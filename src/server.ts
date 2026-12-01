@@ -1,18 +1,18 @@
 import app from "./app";
 import http from "http";
-import sequelize from "./config/databaseClient";
+import sequelize from "./config/database";
 import dotenv from "dotenv";
 
 import "./models/scan.model";
 import "./models/user.model";
-import { connectRabbitMQ } from "./config/rabbitmqClient";
-import { connectRedis } from "./config/redisClient";
-import { initSocket } from "./config/websocketClient";
+import { connectRabbitMQ } from "./config/rabbitmq";
+import { connectRedis } from "./config/redis";
+import { initSocket } from "./config/websocket";
 import { RabbitmqPublisher } from "./transport/rabbitmq/infrastructure/rabbitmq.publisher";
 import { startAllSubscribers } from "./subscribers";
 import { DailyCronJob } from "./jobs/dailyCron.job";
-import { initPassport } from "./config/passportClient";
-import { connectMongoDB } from "./config/mongodbClient";
+import { initPassport } from "./config/passport";
+import { connectMongoDB } from "./config/mongodb";
 import { log } from "./utils/logger.util";
 
 dotenv.config({ quiet: true } as any);

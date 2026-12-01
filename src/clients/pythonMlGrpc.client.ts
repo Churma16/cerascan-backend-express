@@ -1,4 +1,4 @@
-import { grpcCeramicClient } from "../config/grpcClient";
+import { grpcCeramicClient } from "../config/grpc";
 import { log } from "../utils/logger.util";
 
 export interface GrpcPredictionResult {

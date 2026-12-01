@@ -2,10 +2,10 @@ import { LeaderboardService } from "./leaderboard.service";
 import { ScanRepository } from "../repositories/scan.repository";
 import { UserRepository } from "../repositories/user.repository";
 import { LeaderboardRepository } from "../repositories/leaderboard.repository";
-import { getRedisClient } from "../config/redisClient";
+import { getRedisClient } from "../config/redis";
 import { getCurrentMonthIdIndonesia } from "../utils/time.util";
 
-jest.mock("../config/redisClient");
+jest.mock("../config/redis");
 
 describe("LeaderboardService", () => {
     let leaderboardService: LeaderboardService;

@@ -1,4 +1,4 @@
-import { getRabbitChannel } from "../../../config/rabbitmqClient";
+import { getRabbitChannel } from "../../../config/rabbitmq";
 import { log } from "../../../utils/logger.util";
 
 export class RabbitmqPublisher {

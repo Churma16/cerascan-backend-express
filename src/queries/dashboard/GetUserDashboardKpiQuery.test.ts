@@ -2,9 +2,9 @@ import { GetUserDashboardKpiQueryHandler } from "./GetUserDashboardKpiQuery";
 import { ScanRepository } from "../../repositories/scan.repository";
 import { QuotaService } from "../../services/quota.service";
 import { SubscriptionService } from "../../services/subscription.service";
-import { getRedisClient } from "../../config/redisClient";
+import { getRedisClient } from "../../config/redis";
 
-jest.mock("../../config/redisClient");
+jest.mock("../../config/redis");
 
 describe("GetUserDashboardKpiQueryHandler", () => {
     let handler: GetUserDashboardKpiQueryHandler;

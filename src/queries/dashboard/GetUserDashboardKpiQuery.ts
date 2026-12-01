@@ -3,7 +3,7 @@ import { getNowIndonesiaTime } from "../../utils/time.util";
 import { scanRepository, ScanRepository } from "../../repositories/scan.repository";
 import { quotaService, QuotaService } from "../../services/quota.service";
 import { subscriptionService, SubscriptionService } from "../../services/subscription.service";
-import { getRedisClient } from "../../config/redisClient";
+import { getRedisClient } from "../../config/redis";
 import {
     calculateTrendPercentageText,
     DashboardKpiResponseDto

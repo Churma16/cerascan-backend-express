@@ -1,4 +1,4 @@
-import { resend } from "../config/resendClient";
+import { resend } from "../config/resend";
 import { log } from "../utils/logger.util";
 
 export interface PaymentEmailParams {

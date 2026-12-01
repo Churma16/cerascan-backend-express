@@ -1,5 +1,5 @@
 import { metricsRegistry, httpRequestDurationSeconds, activeSseConnections } from "./metrics";
-import { sseClient } from "./sseClient";
+import { sseClient } from "./sse";
 import { Response } from "express";
 
 describe("Prometheus Metrics Config", () => {

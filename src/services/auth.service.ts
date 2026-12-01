@@ -1,6 +1,6 @@
 import { Profile } from "passport-google-oauth20";
 import jwt from "jsonwebtoken";
-import sequelize from "../config/databaseClient";
+import sequelize from "../config/database";
 import { userRepository, UserRepository } from "../repositories/user.repository";
 import { userOtpRepository, UserOtpRepository } from "../repositories/userOtp.repository";
 import { UserPlanLifecycleService } from "./userPlanLifecycle.service";

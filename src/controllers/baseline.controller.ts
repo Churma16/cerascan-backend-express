@@ -13,8 +13,8 @@ import { userRepository } from "../repositories/user.repository";
 import { scanRepository } from "../repositories/scan.repository";
 import { getNowIndonesiaTime } from "../utils/time.util";
 import { calculateTrendPercentageText } from "../queries/dashboard/dashboardKpi.types";
-import sequelize from "../config/databaseClient";
-import { getRedisClient } from "../config/redisClient";
+import sequelize from "../config/database";
+import { getRedisClient } from "../config/redis";
 import { UserQuotaModel } from "../models";
 import { quotaService } from "../services/quota.service";
 

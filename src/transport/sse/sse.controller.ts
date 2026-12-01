@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { sseClient } from '../../config/sseClient';
+import { sseClient } from '../../config/sse';
 import { v4 as uuidv4 } from 'uuid';
 
 export const handleSSEConnection = (req: Request, res: Response) => {

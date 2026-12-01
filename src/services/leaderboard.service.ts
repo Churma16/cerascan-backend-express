@@ -1,4 +1,4 @@
-import { getRedisClient } from "../config/redisClient";
+import { getRedisClient } from "../config/redis";
 import { getCurrentMonthIdIndonesia } from "../utils/time.util";
 import { scanRepository, ScanRepository } from "../repositories/scan.repository";
 import { userRepository, UserRepository } from "../repositories/user.repository";
