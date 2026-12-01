@@ -18,7 +18,7 @@ router.get("/", SubscriptionController.getAll);
 router.get("/me/active", SubscriptionController.getCurrentUserActivePlan);
 router.get("/user/me", SubscriptionController.getCurrentUserSubscriptionHistory);
 router.get("/user/:user_id", validate({ params: userIdParamSchema }), SubscriptionController.getByUserId);
-router.post("/gift", validate(giveSubscriptionSchema), SubscriptionController.giveSubscription);
+router.post("/gift", requireRole(["admin"]), validate(giveSubscriptionSchema), SubscriptionController.giveSubscription);
 router.get("/:id", validate({ params: subscriptionIdParamSchema }), SubscriptionController.getById);
 router.put(
     "/:id",
