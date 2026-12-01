@@ -1,8 +1,8 @@
 import express from "express";
 import request from "supertest";
-import jwt from "jsonwebtoken";
 import scanRoutes from "./scan.routes";
-import { scanService } from "../services/scan.service";
+import { scanService, QUOTA_INSUFFICIENT_CODE } from "../services/scan.service";
+import { generateToken } from "../utils/jwt.util";
 
 jest.mock("../middleware/cacheInvalidation.middleware", () => ({
     invalidateTrendCache: (_req: any, _res: any, next: any) => next(),
@@ -17,9 +17,8 @@ jest.mock("../services/scan.service", () => ({
     },
 }));
 
-const SECRET_KEY = process.env.JWT_SECRET || "fallback_secret_key";
 const makeToken = (payload: { id: number; role: string; plan_id: number }) =>
-    jwt.sign(payload, SECRET_KEY, { expiresIn: "1h" });
+    generateToken(payload, "1h");
 
 const testApp = express();
 testApp.set("trust proxy", 1);
@@ -57,6 +56,19 @@ describe("Scan Routes Auth & Public Scan", () => {
                 isPublic: false,
             })
         );
+    });
+
+    it("returns 403 on POST /api/scans when user quota is exhausted", async () => {
+        (scanService.initiateSingleScan as jest.Mock).mockRejectedValue(
+            Object.assign(new Error("Kuota scan Anda telah habis"), { code: QUOTA_INSUFFICIENT_CODE })
+        );
+
+        const res = await request(testApp)
+            .post("/api/scans")
+            .set("Authorization", `Bearer ${userToken}`)
+            .attach("image", Buffer.from("img"), { filename: "tile.jpg", contentType: "image/jpeg" });
+
+        expect(res.status).toBe(403);
     });
 
     it("allows unauthenticated POST /api/scans/public and passes userId=undefined with isPublic=true", async () => {
