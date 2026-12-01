@@ -1,7 +1,7 @@
 import express from "express";
 import request from "supertest";
 import scanRoutes from "./scan.routes";
-import { scanService } from "../services/scan.service";
+import { scanService, QUOTA_INSUFFICIENT_CODE } from "../services/scan.service";
 import { generateToken } from "../utils/jwt.util";
 
 jest.mock("../middleware/cacheInvalidation.middleware", () => ({
@@ -60,7 +60,7 @@ describe("Scan Routes Auth & Public Scan", () => {
 
     it("returns 403 on POST /api/scans when user quota is exhausted", async () => {
         (scanService.initiateSingleScan as jest.Mock).mockRejectedValue(
-            new Error("Kuota scan Anda telah habis")
+            Object.assign(new Error("Kuota scan Anda telah habis"), { code: QUOTA_INSUFFICIENT_CODE })
         );
 
         const res = await request(testApp)

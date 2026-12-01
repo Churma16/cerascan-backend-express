@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { scanService } from "../services/scan.service";
+import { scanService, QUOTA_INSUFFICIENT_CODE } from "../services/scan.service";
 import { sendResponse, sendResponseMulti, sendResponsePaginated } from "../utils/response.util";
 import { AuthRequest } from "../middleware/auth.middleware";
 import { PaginationQueryDto, ScanIdParamDto } from "../schemas/scan.schema";
@@ -26,7 +26,7 @@ export class ScanController {
 
             return sendResponse(res, 202, "Gambar diterima dan sedang diproses oleh AI", scanResult);
         } catch (error: any) {
-            if (error?.message === "Kuota scan Anda telah habis") {
+            if (error?.code === QUOTA_INSUFFICIENT_CODE) {
                 return sendResponse(res, 403, error.message);
             }
             console.error(`[Scan Error - ${isPublic ? "Public" : "Single"}]:`, error);

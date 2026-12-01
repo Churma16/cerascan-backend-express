@@ -7,6 +7,8 @@ import { quotaService } from "./quota.service";
 import { analyticsService } from "./analytics.service";
 import type { Scan } from "../models";
 
+export const QUOTA_INSUFFICIENT_CODE = "QUOTA_INSUFFICIENT";
+
 export interface InitiateSingleScanInput {
     userId: number | undefined;
     file: Express.Multer.File;
@@ -78,7 +80,7 @@ export class ScanService {
                         fs.unlinkSync(input.file.path);
                     } catch (_) {}
                 }
-                throw new Error("Kuota scan Anda telah habis");
+                throw Object.assign(new Error("Kuota scan Anda telah habis"), { code: QUOTA_INSUFFICIENT_CODE });
             }
         }
 
