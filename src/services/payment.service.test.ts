@@ -5,7 +5,7 @@ import { PlanRepository } from "../repositories/plan.repository";
 import { snap } from "../config/midtransClient";
 import { RabbitmqPublisher } from "../transport/rabbitmq/infrastructure/rabbitmq.publisher";
 import { UserPlanLifecycleService } from "./userPlanLifecycle.service";
-import { EmailService } from "../adapters/email.adapter";
+import { EmailService } from "../clients/email.client";
 import { Payment } from "../models";
 import sequelize from "../config/databaseClient";
 
@@ -34,7 +34,7 @@ jest.mock("./userPlanLifecycle.service", () => ({
     }
 }));
 
-jest.mock("../adapters/email.adapter", () => ({
+jest.mock("../clients/email.client", () => ({
     EmailService: {
         sendPaymentEmail: jest.fn()
     }

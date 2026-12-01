@@ -1,6 +1,6 @@
 import { ScanService } from "./scan.service";
 import { scanRepository } from "../repositories/scan.repository";
-import { storageService } from "../adapters/storage.adapter";
+import { storageService } from "../clients/storage.client";
 import { RabbitmqPublisher } from "../transport/rabbitmq/infrastructure/rabbitmq.publisher";
 import { quotaService } from "./quota.service";
 
@@ -17,7 +17,7 @@ jest.mock("../repositories/scan.repository", () => ({
         incrementScanKpi: jest.fn(),
     },
 }));
-jest.mock("../adapters/storage.adapter", () => ({
+jest.mock("../clients/storage.client", () => ({
     storageService: {
         uploadFile: jest.fn(),
         downloadFile: jest.fn(),

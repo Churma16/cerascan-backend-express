@@ -1,7 +1,7 @@
 import { CreationAttributes } from "sequelize";
 import sequelize from "../config/databaseClient";
-import { MidtransAdapter } from "../adapters/midtrans.adapter";
-import { EmailService } from "../adapters/email.adapter";
+import { MidtransClient } from "../clients/midtrans.client";
+import { EmailService } from "../clients/email.client";
 import { paymentRepository, PaymentRepository } from "../repositories/payment.repository";
 import { userRepository, UserRepository } from "../repositories/user.repository";
 import { planRepository, PlanRepository } from "../repositories/plan.repository";
@@ -95,7 +95,7 @@ export class PaymentService {
             }
         };
 
-        const midtransTransaction = await MidtransAdapter.createTransaction(transactionParameter);
+        const midtransTransaction = await MidtransClient.createTransaction(transactionParameter);
 
         return {
             token: midtransTransaction.token,
@@ -104,7 +104,7 @@ export class PaymentService {
     }
 
     async handleMidtransWebhook(notificationPayload: any): Promise<void> {
-        const statusResponse = await MidtransAdapter.verifyNotification(notificationPayload);
+        const statusResponse = await MidtransClient.verifyNotification(notificationPayload);
 
         const orderId = statusResponse.order_id;
         const transactionStatus = statusResponse.transaction_status;

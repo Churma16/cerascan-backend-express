@@ -1,7 +1,7 @@
 import { snap } from "../config/midtransClient";
 
-/** Outbound adapter for Midtrans Snap payment gateway API calls. */
-export class MidtransAdapter {
+/** Outbound client for Midtrans Snap payment gateway API calls. */
+export class MidtransClient {
     static async createTransaction(parameter: Record<string, any>): Promise<{ token: string; redirect_url: string }> {
         return snap.createTransaction(parameter);
     }

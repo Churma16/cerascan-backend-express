@@ -4,7 +4,7 @@ import sequelize from "../config/databaseClient";
 import { userRepository, UserRepository } from "../repositories/user.repository";
 import { userOtpRepository, UserOtpRepository } from "../repositories/userOtp.repository";
 import { UserPlanLifecycleService } from "./userPlanLifecycle.service";
-import { EmailService } from "../adapters/email.adapter";
+import { EmailService } from "../clients/email.client";
 import { hashPassword, comparePassword, generateOtp } from "../utils/auth.util";
 import { generateToken } from "../utils/jwt.util";
 import type { User } from "../models";
