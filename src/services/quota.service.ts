@@ -103,7 +103,7 @@ export class QuotaService {
             try {
                 const redis = getRedisClient();
                 const quotaKey = `user:${userId}:remaining_quota`;
-                await redis.set(quotaKey, totalQuota.toString(), "EX", 86400 * 30);
+                await redis.set(quotaKey, totalQuota.toString(), { EX: 86400 * 30 });
             } catch (redisError) {
                 log.error("QuotaService", `Gagal mengupdate Redis cache kuota untuk user ${userId}:`, redisError);
             }
@@ -138,7 +138,7 @@ export class QuotaService {
             try {
                 const redis = getRedisClient();
                 const quotaKey = `user:${userId}:remaining_quota`;
-                await redis.set(quotaKey, userQuota.total_quota.toString(), "EX", 86400);
+                await redis.set(quotaKey, userQuota.total_quota.toString(), { EX: 86400 });
             } catch (redisError) {
                 log.error("QuotaService", `Gagal sinkronisasi reset kuota ke Redis untuk user ${userId}:`, redisError);
             }
@@ -183,7 +183,7 @@ export class QuotaService {
         try {
             const redis = getRedisClient();
             const quotaKey = `user:${userId}:remaining_quota`;
-            await redis.set(quotaKey, calculatedRemaining.toString(), "EX", 86400);
+            await redis.set(quotaKey, calculatedRemaining.toString(), { EX: 86400 });
         } catch (redisError) {
             log.error("QuotaService", `Gagal sinkronisasi update custom kuota ke Redis untuk user ${userId}:`, redisError);
         }
@@ -310,7 +310,7 @@ export class QuotaService {
     async upsertQuotaToRedis(userId: number, quota: number): Promise<void> {
         const redis = getRedisClient();
         const quotaKey = `user:${userId}:remaining_quota`;
-        await redis.set(quotaKey, quota.toString(), "EX", 86400);
+        await redis.set(quotaKey, quota.toString(), { EX: 86400 });
     }
 
     /**
@@ -407,7 +407,7 @@ export class QuotaService {
         if (remainingQuotaStr === null) {
             const calculatedRemaining = userQuota.total_quota - userQuota.used_quota;
             remainingQuotaStr = calculatedRemaining >= 0 ? calculatedRemaining.toString() : "0";
-            await redis.set(quotaKey, remainingQuotaStr, "EX", 86400);
+            await redis.set(quotaKey, remainingQuotaStr, { EX: 86400 });
         }
 
         const remainingQuota = parseInt(remainingQuotaStr, 10);

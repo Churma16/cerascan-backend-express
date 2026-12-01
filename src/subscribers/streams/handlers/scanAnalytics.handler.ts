@@ -38,10 +38,9 @@ export const handleScanAnalyticsMessage = async (payload: ScanAnalyticsPayload):
         if (userId !== 0) {
             await redisClient.del(`dashboard:kpi:${userId}`);
             await redisClient.del(`dashboard:trend:${userId}`);
-        } else {
-            await redisClient.del('dashboard:kpi');
-            await redisClient.del('dashboard:trend');
         }
+        await redisClient.del('dashboard:kpi:admin');
+        await redisClient.del('dashboard:trend');
     } catch (redisError: any) {
         console.error('[Analytics Handler] Gagal menghapus cache Redis:', redisError.message);
     }
