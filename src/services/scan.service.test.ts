@@ -102,7 +102,26 @@ describe("ScanService - Quota Deduction in initiateSingleScan", () => {
         expect(RabbitmqPublisher.publishEvent).not.toHaveBeenCalled();
     });
 
-    it("should skip quota deduction if userId is undefined (guest scan)", async () => {
+    it("should reject missing userId when isPublic is not true", async () => {
+        const mockFile = {
+            buffer: Buffer.from("test-content"),
+            originalname: "test.jpg",
+            mimetype: "image/jpeg",
+        } as Express.Multer.File;
+
+        await expect(
+            scanService.initiateSingleScan({
+                userId: undefined,
+                file: mockFile,
+            })
+        ).rejects.toThrow("User ID wajib diisi untuk scan terautentikasi");
+
+        expect(quotaService.checkAndDecrementQuota).not.toHaveBeenCalled();
+        expect(storageService.uploadFile).not.toHaveBeenCalled();
+        expect(scanRepository.create).not.toHaveBeenCalled();
+    });
+
+    it("should skip quota deduction if isPublic is true (public guest scan)", async () => {
         (storageService.uploadFile as jest.Mock).mockResolvedValue("scans-dev/test-key.jpg");
         (scanRepository.create as jest.Mock).mockResolvedValue({
             id: 2,
@@ -121,6 +140,7 @@ describe("ScanService - Quota Deduction in initiateSingleScan", () => {
         const result = await scanService.initiateSingleScan({
             userId: undefined,
             file: mockFile,
+            isPublic: true,
         });
 
         expect(quotaService.checkAndDecrementQuota).not.toHaveBeenCalled();

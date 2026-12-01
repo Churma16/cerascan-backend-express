@@ -13,3 +13,17 @@ export const forgotPasswordLimiter = rateLimit({
     standardHeaders: true,
     legacyHeaders: false,
 });
+
+/**
+ * Rate limiter for the public single-scan endpoint (max 10 requests per 15 minutes per IP).
+ */
+export const publicScanLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+    message: {
+        status: 'error',
+        message: 'Terlalu banyak permintaan scan publik. Silakan coba lagi setelah 15 menit atau login untuk kuota lebih besar.'
+    },
+    standardHeaders: true,
+    legacyHeaders: false,
+});

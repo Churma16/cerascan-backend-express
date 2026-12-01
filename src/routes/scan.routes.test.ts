@@ -1,0 +1,94 @@
+import express from "express";
+import request from "supertest";
+import jwt from "jsonwebtoken";
+import scanRoutes from "./scan.routes";
+import { scanService } from "../services/scan.service";
+
+jest.mock("../middleware/cacheInvalidation.middleware", () => ({
+    invalidateTrendCache: (_req: any, _res: any, next: any) => next(),
+}));
+
+jest.mock("../services/scan.service", () => ({
+    scanService: {
+        initiateSingleScan: jest.fn(),
+        initiateBatchScans: jest.fn(),
+        getScanHistory: jest.fn(),
+        deleteScanById: jest.fn(),
+    },
+}));
+
+const SECRET_KEY = process.env.JWT_SECRET || "fallback_secret_key";
+const makeToken = (payload: { id: number; role: string; plan_id: number }) =>
+    jwt.sign(payload, SECRET_KEY, { expiresIn: "1h" });
+
+const testApp = express();
+testApp.use(express.json());
+testApp.use("/api/scans", scanRoutes);
+
+describe("Scan Routes Auth & Public Scan", () => {
+    const userToken = makeToken({ id: 7, role: "user", plan_id: 1 });
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+    });
+
+    it("rejects unauthenticated POST /api/scans with 401", async () => {
+        const res = await request(testApp)
+            .post("/api/scans")
+            .attach("image", Buffer.from("img"), { filename: "tile.jpg", contentType: "image/jpeg" });
+
+        expect(res.status).toBe(401);
+        expect(scanService.initiateSingleScan).not.toHaveBeenCalled();
+    });
+
+    it("allows authenticated POST /api/scans and passes userId with isPublic=false", async () => {
+        (scanService.initiateSingleScan as jest.Mock).mockResolvedValue({ id: 10, scan_id: "#SCN-10" });
+
+        const res = await request(testApp)
+            .post("/api/scans")
+            .set("Authorization", `Bearer ${userToken}`)
+            .attach("image", Buffer.from("img"), { filename: "tile.jpg", contentType: "image/jpeg" });
+
+        expect(res.status).toBe(202);
+        expect(scanService.initiateSingleScan).toHaveBeenCalledWith(
+            expect.objectContaining({
+                userId: 7,
+                isPublic: false,
+            })
+        );
+    });
+
+    it("allows unauthenticated POST /api/scans/public and passes userId=undefined with isPublic=true", async () => {
+        (scanService.initiateSingleScan as jest.Mock).mockResolvedValue({ id: 11, scan_id: "#SCN-11" });
+
+        const res = await request(testApp)
+            .post("/api/scans/public")
+            .attach("image", Buffer.from("img"), { filename: "tile.jpg", contentType: "image/jpeg" });
+
+        expect(res.status).toBe(202);
+        expect(scanService.initiateSingleScan).toHaveBeenCalledWith(
+            expect.objectContaining({
+                userId: undefined,
+                isPublic: true,
+            })
+        );
+    });
+
+    it("enforces publicScanLimiter on POST /api/scans/public after 10 requests", async () => {
+        (scanService.initiateSingleScan as jest.Mock).mockResolvedValue({ id: 12, scan_id: "#SCN-12" });
+
+        // Already 1 request in previous test from same testApp IP; send until 429
+        let limitedStatus = 0;
+        for (let i = 0; i < 12; i++) {
+            const res = await request(testApp)
+                .post("/api/scans/public")
+                .attach("image", Buffer.from("img"), { filename: "tile.jpg", contentType: "image/jpeg" });
+            if (res.status === 429) {
+                limitedStatus = res.status;
+                break;
+            }
+        }
+
+        expect(limitedStatus).toBe(429);
+    });
+});

@@ -6,29 +6,49 @@ import { PaginationQueryDto, ScanIdParamDto } from "../schemas/scan.schema";
 
 export class ScanController {
     /**
-     * Starts an asynchronous scan for a single uploaded image.
-     *
-     * @param req - Authenticated request containing the uploaded image file.
-     * @param res - Express response.
+     * Handles single image scan execution for both authenticated and public endpoints.
      */
-    static async scanImage(req: AuthRequest, res: Response) {
+    private static async handleSingleScan(req: AuthRequest, res: Response, isPublic: boolean) {
         try {
-            const userId = req.user?.id;
+            if (!isPublic && !req.user?.id) {
+                return sendResponse(res, 401, "Akses ditolak. Token kredensial tidak ditemukan.");
+            }
 
             if (!req.file) {
                 return sendResponse(res, 404, "Tidak ada file gambar yang diunggah");
             }
 
             const scanResult = await scanService.initiateSingleScan({
-                userId,
-                file: req.file
+                userId: isPublic ? undefined : req.user!.id,
+                file: req.file,
+                isPublic
             });
 
             return sendResponse(res, 202, "Gambar diterima dan sedang diproses oleh AI", scanResult);
         } catch (error: any) {
-            console.error("[Scan Error - Single]:", error);
+            console.error(`[Scan Error - ${isPublic ? "Public" : "Single"}]:`, error);
             return sendResponse(res, 500, error.message);
         }
+    }
+
+    /**
+     * Starts an asynchronous scan for a single uploaded image (authenticated user).
+     *
+     * @param req - Authenticated request containing the uploaded image file.
+     * @param res - Express response.
+     */
+    static async scanImage(req: AuthRequest, res: Response) {
+        return ScanController.handleSingleScan(req, res, false);
+    }
+
+    /**
+     * Starts an asynchronous scan for a single uploaded image on the public guest endpoint.
+     *
+     * @param req - Public request containing the uploaded image file.
+     * @param res - Express response.
+     */
+    static async publicScanImage(req: AuthRequest, res: Response) {
+        return ScanController.handleSingleScan(req, res, true);
     }
 
     /**
