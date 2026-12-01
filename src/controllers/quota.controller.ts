@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { quotaService } from "../services/quota.service";
 import { sendResponse } from "../utils/response.util";
+import { AuthRequest } from "../middleware/auth.middleware";
 import {
     CreateQuotaDto,
     UpdateQuotaDto,
@@ -27,14 +28,19 @@ export class QuotaController {
     }
 
     /**
-     * Fetches a user's quota by user_id.
+     * Fetches a user's quota by user_id, verifying ownership or admin role.
      *
-     * @param req - Express request with user_id in params.
+     * @param req - Authenticated request with user_id in params.
      * @param res - Express response.
      */
-    static async getByUserId(req: Request, res: Response) {
+    static async getByUserId(req: AuthRequest, res: Response) {
         try {
             const { user_id } = req.params as unknown as UserIdParamDto;
+            const currentUser = req.user;
+            if (!currentUser || (currentUser.role !== "admin" && Number(currentUser.id) !== Number(user_id))) {
+                return sendResponse(res, 403, "Akses ditolak");
+            }
+
             const quota = await quotaService.getQuotaByUserId(user_id);
             return sendResponse(res, 200, "User quota berhasil diambil", quota);
         } catch (error: any) {
