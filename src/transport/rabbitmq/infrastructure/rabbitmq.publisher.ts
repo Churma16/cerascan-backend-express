@@ -6,6 +6,11 @@ export class RabbitmqPublisher {
     private static readonly DLX_EXCHANGE_NAME = 'cerascan_events_dlx';
     private static readonly DLX_QUEUE_NAME = 'payment_dead_letter_queue';
 
+    /**
+     * Sets up the main exchange, Dead Letter Exchange (DLX), and DLQ queue in RabbitMQ.
+     *
+     * @returns Promise that resolves after all exchanges and queues are declared.
+     */
     static async setupExchange(): Promise<void> {
         try {
             const channel = getRabbitChannel();
@@ -31,10 +36,22 @@ export class RabbitmqPublisher {
         }
     }
 
+    /**
+     * Returns the Dead Letter Exchange name.
+     *
+     * @returns Dead Letter Exchange name.
+     */
     static getDLXExchangeName(): string {
         return this.DLX_EXCHANGE_NAME;
     }
 
+    /**
+     * Publishes an event message to the main RabbitMQ exchange with a routing key.
+     *
+     * @param routingKey - Target routing key for the message.
+     * @param data - Payload data to serialize as JSON.
+     * @returns `true` if the message was written to the channel buffer, `false` otherwise.
+     */
     static async publishEvent(routingKey: string, data: unknown): Promise<boolean> {
         try {
             const channel = getRabbitChannel();

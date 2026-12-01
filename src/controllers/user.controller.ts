@@ -4,6 +4,12 @@ import { sendResponse, sendResponseMulti } from "../utils/response.util";
 import { userService } from "../services/user.service";
 
 export class UserController {
+    /**
+     * Fetches all users.
+     *
+     * @param req - Express request.
+     * @param res - Express response.
+     */
     static async getAll(req: Request, res: Response) {
         try {
             const users = await userService.getAllUsers();
@@ -13,6 +19,12 @@ export class UserController {
         }
     }
 
+    /**
+     * Fetches user details by ID.
+     *
+     * @param req - Express request with user ID in params.
+     * @param res - Express response.
+     */
     static async getById(req: Request, res: Response) {
         try {
             const { id } = req.params;
@@ -28,6 +40,12 @@ export class UserController {
         }
     }
 
+    /**
+     * Fetches the currently logged-in user's profile.
+     *
+     * @param req - Authenticated request containing user data.
+     * @param res - Express response.
+     */
     static async getMe(req: AuthRequest, res: Response) {
         try {
             const userId = req.user?.id;
@@ -42,6 +60,12 @@ export class UserController {
         }
     }
 
+    /**
+     * Updates user data by ID.
+     *
+     * @param req - Express request with ID in params and update payload in body.
+     * @param res - Express response.
+     */
     static async update(req: Request, res: Response) {
         try {
             const { id } = req.params;
@@ -57,6 +81,12 @@ export class UserController {
         }
     }
 
+    /**
+     * Deletes a user by ID.
+     *
+     * @param req - Express request with user ID in params.
+     * @param res - Express response.
+     */
     static async delete(req: Request, res: Response) {
         try {
             const { id } = req.params;

@@ -13,6 +13,14 @@ export class GetScanTrendQueryHandler {
         private readonly analyticsRepo: AnalyticsRepository = analyticsRepository
     ) {}
 
+    /**
+     * Fetches daily scan trends for the past few days and caches them in Redis.
+     *
+     * @param limitDays - Number of days to look back (defaults to 7)
+     * @param userId - Optional user ID for non-admin filtering
+     * @param userRole - User role to determine data scope
+     * @returns Daily scan trend list ordered from oldest day to today
+     */
     async execute(
         limitDays: number = 7,
         userId?: number,

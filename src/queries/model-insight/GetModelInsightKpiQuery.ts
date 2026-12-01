@@ -17,11 +17,23 @@ export class GetModelInsightKpiQueryHandler {
         private readonly analyticsRepo: AnalyticsRepository = analyticsRepository
     ) {}
 
+    /**
+     * Fetches model performance metrics over the past few days.
+     *
+     * @param days - Number of days to look back (defaults to 30)
+     * @returns Average inference time, accuracy, total scans, and low-confidence scan count
+     */
     async getModelInsightMetrics(days: number = 30): Promise<ModelInsightMetrics> {
         const sinceDate = dayjs(getNowIndonesiaTime()).subtract(days, "day").toDate();
         return await this.analyticsRepo.getModelInsightMetrics(sinceDate);
     }
 
+    /**
+     * Fetches scan count distribution per prediction category over the past few days.
+     *
+     * @param days - Number of days to look back (defaults to 30)
+     * @returns Prediction distribution list with Normal first followed by top defects
+     */
     async getPredictionDistribution(days: number = 30): Promise<PredictionDistributionItemDto[]> {
         const sinceDate = dayjs(getNowIndonesiaTime()).subtract(days, "day").toDate();
         const counts = await this.analyticsRepo.getPredictionCounts(sinceDate);
@@ -40,6 +52,12 @@ export class GetModelInsightKpiQueryHandler {
         return normalItem ? [normalItem, ...defectItems] : defectItems;
     }
 
+    /**
+     * Fetches scan count distribution by confidence range.
+     *
+     * @param days - Number of days to look back (defaults to 30)
+     * @returns Scan counts for each standard confidence range
+     */
     async getConfidenceDistribution(days: number = 30): Promise<ConfidenceDistributionItemDto[]> {
         const sinceDate = dayjs(getNowIndonesiaTime()).subtract(days, "day").toDate();
         const bucketCounts = await this.analyticsRepo.getConfidenceBuckets(sinceDate);

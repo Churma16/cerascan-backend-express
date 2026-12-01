@@ -13,16 +13,40 @@ export abstract class BaseRabbitSubscriber {
     protected readonly maxRetries: number = 3;
     private retryMap = new Map<string, number>();
 
-    // Method To precess message
+    /**
+     * Processes a message received from the RabbitMQ queue.
+     *
+     * @param eventData - Parsed JSON payload from the message.
+     * @param routingKey - Routing key of the received message.
+     * @returns Promise that resolves when message processing finishes.
+     */
     protected abstract processMessage(eventData: any, routingKey: string): Promise<void>;
 
-    // Unique ID for Retry Purpose
+    /**
+     * Generates a unique message ID for retry tracking.
+     *
+     * @param eventData - Message payload data.
+     * @param routingKey - Routing key of the message.
+     * @returns Unique message ID string.
+     */
     protected abstract getMessageId(eventData: any, routingKey: string): string;
 
-    // Optional method for handing dlq
+    /**
+     * Optional hook executed when max retries are exhausted before the message goes to the DLX.
+     *
+     * @param eventData - Payload of the failed message.
+     * @param routingKey - Routing key of the message.
+     * @param error - Last error that caused the failure.
+     * @returns Promise that resolves after DLQ handling finishes.
+     */
     protected async onMaxRetriesExhausted(eventData: any, routingKey: string, error: unknown): Promise<void> {
     }
 
+    /**
+     * Initializes the queue, binds routing keys, and starts consuming messages from RabbitMQ.
+     *
+     * @returns Promise that resolves when the consumer is active.
+     */
     async start(): Promise<void> {
         try {
             const channel = getRabbitChannel();

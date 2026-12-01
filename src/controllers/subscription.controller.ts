@@ -11,6 +11,12 @@ import {
 import { UserIdParamDto } from "../schemas/quota.schema";
 
 export class SubscriptionController {
+    /**
+     * Creates a new subscription for a user.
+     *
+     * @param req - Express request with user_id, plan_id, status, acquisition_method, and note in body.
+     * @param res - Express response.
+     */
     static async create(req: Request, res: Response) {
         try {
             const { user_id, plan_id, status, acquisition_method, note } = req.body as CreateSubscriptionDto;
@@ -27,6 +33,12 @@ export class SubscriptionController {
         }
     }
 
+    /**
+     * Fetches all active subscriptions.
+     *
+     * @param req - Express request.
+     * @param res - Express response.
+     */
     static async getAll(req: Request, res: Response) {
         try {
             const subscriptions = await subscriptionService.getAllSubscriptions();
@@ -36,6 +48,12 @@ export class SubscriptionController {
         }
     }
 
+    /**
+     * Fetches subscription details by ID.
+     *
+     * @param req - Express request with subscription ID in params.
+     * @param res - Express response.
+     */
     static async getById(req: Request, res: Response) {
         try {
             const { id } = req.params as unknown as SubscriptionIdParamDto;
@@ -46,6 +64,12 @@ export class SubscriptionController {
         }
     }
 
+    /**
+     * Fetches subscriptions for a specific user by user_id.
+     *
+     * @param req - Express request with user_id in params.
+     * @param res - Express response.
+     */
     static async getByUserId(req: Request, res: Response) {
         try {
             const { user_id } = req.params as unknown as UserIdParamDto;
@@ -56,6 +80,12 @@ export class SubscriptionController {
         }
     }
 
+    /**
+     * Updates a subscription by ID.
+     *
+     * @param req - Express request with ID in params and update payload in body.
+     * @param res - Express response.
+     */
     static async update(req: Request, res: Response) {
         try {
             const { id } = req.params as unknown as SubscriptionIdParamDto;
@@ -67,6 +97,12 @@ export class SubscriptionController {
         }
     }
 
+    /**
+     * Deletes a subscription by ID.
+     *
+     * @param req - Express request with subscription ID in params.
+     * @param res - Express response.
+     */
     static async delete(req: Request, res: Response) {
         try {
             const { id } = req.params as unknown as SubscriptionIdParamDto;
@@ -77,6 +113,12 @@ export class SubscriptionController {
         }
     }
 
+    /**
+     * Fetches the logged-in user's currently active subscription plan.
+     *
+     * @param req - Authenticated request containing user data.
+     * @param res - Express response.
+     */
     static async getCurrentUserActivePlan(req: AuthRequest, res: Response) {
         try {
             const authenticatedUserId = req.user?.id;
@@ -91,6 +133,12 @@ export class SubscriptionController {
         }
     }
 
+    /**
+     * Fetches the logged-in user's subscription history.
+     *
+     * @param req - Authenticated request containing user data.
+     * @param res - Express response.
+     */
     static async getCurrentUserSubscriptionHistory(req: AuthRequest, res: Response) {
         try {
             const authenticatedUserId = req.user?.id;
@@ -105,6 +153,12 @@ export class SubscriptionController {
         }
     }
 
+    /**
+     * Grants a subscription directly to a user (e.g., by an admin).
+     *
+     * @param req - Express request with user_id, plan_id, acquisition_method, and note in body.
+     * @param res - Express response.
+     */
     static async giveSubscription(req: Request, res: Response) {
         try {
             const { user_id, plan_id, acquisition_method, note } = req.body as GiveSubscriptionDto;

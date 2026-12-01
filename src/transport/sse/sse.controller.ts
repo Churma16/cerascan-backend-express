@@ -2,6 +2,12 @@ import { Request, Response } from 'express';
 import { sseClient } from '../../config/sse';
 import { v4 as uuidv4 } from 'uuid';
 
+/**
+ * Handles incoming Server-Sent Events (SSE) connections, sets stream headers, and registers the client.
+ *
+ * @param req - Express request object.
+ * @param res - Express response object.
+ */
 export const handleSSEConnection = (req: Request, res: Response) => {
     // Setup headers untuk Server-Sent Events
     res.setHeader('Content-Type', 'text/event-stream');

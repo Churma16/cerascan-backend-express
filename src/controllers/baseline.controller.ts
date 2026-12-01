@@ -36,6 +36,12 @@ interface InProcessCacheEntry<T> {
 }
 const localMemoryCache = new Map<string, InProcessCacheEntry<any>>();
 
+/**
+ * Retrieves an entry from the local memory cache if it has not expired.
+ *
+ * @param key - Cache key.
+ * @returns Cached data, or null if missing or expired.
+ */
 function getFromLocalCache<T>(key: string): T | null {
     const entry = localMemoryCache.get(key);
     if (!entry) return null;
@@ -46,6 +52,13 @@ function getFromLocalCache<T>(key: string): T | null {
     return entry.data;
 }
 
+/**
+ * Stores data in the local memory cache with a TTL.
+ *
+ * @param key - Cache key.
+ * @param data - Data to store.
+ * @param ttlSeconds - Cache time-to-live in seconds.
+ */
 function setToLocalCache<T>(key: string, data: T, ttlSeconds: number = 60): void {
     localMemoryCache.set(key, {
         data,
@@ -53,6 +66,9 @@ function setToLocalCache<T>(key: string, data: T, ttlSeconds: number = 60): void
     });
 }
 
+/**
+ * Processes scan jobs in the in-memory queue sequentially.
+ */
 async function processInProcessQueue() {
     if (isProcessingInProcessQueue || inProcessJobQueue.length === 0) return;
     isProcessingInProcessQueue = true;

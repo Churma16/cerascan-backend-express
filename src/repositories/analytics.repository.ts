@@ -15,6 +15,12 @@ export interface DailyTrendRow {
 }
 
 export class AnalyticsRepository {
+    /**
+     * Calculates model performance metrics since a given date.
+     *
+     * @param sinceDate - Start date for the metric calculation
+     * @returns Average inference time, accuracy, total scans, and count of scans with confidence below 80%
+     */
     async getModelInsightMetrics(sinceDate: Date): Promise<ModelInsightMetrics> {
         const [averageAccuracy, averageInference, totalScan, unConfidentScanCount] = await Promise.all([
             (Scan as any).aggregate("confidence", "avg", {
@@ -42,6 +48,12 @@ export class AnalyticsRepository {
         };
     }
 
+    /**
+     * Counts scans per prediction category since a given date.
+     *
+     * @param sinceDate - Start date for querying scans
+     * @returns Map of scan counts keyed by lowercase prediction name
+     */
     async getPredictionCounts(sinceDate: Date): Promise<Record<string, number>> {
         const rows = await Scan.findAll({
             attributes: [
@@ -64,6 +76,12 @@ export class AnalyticsRepository {
         return countMap;
     }
 
+    /**
+     * Groups scan counts into confidence buckets since a given date.
+     *
+     * @param sinceDate - Start date for querying scans
+     * @returns Map of scan counts per confidence range (<60%, 60-80%, 80-90%, 90-95%, >95%)
+     */
     async getConfidenceBuckets(sinceDate: Date): Promise<Record<string, number>> {
         const caseExpression = literal(`
             CASE 
@@ -97,6 +115,13 @@ export class AnalyticsRepository {
         return bucketMap;
     }
 
+    /**
+     * Gets daily scan and defect counts since a given date.
+     *
+     * @param sinceDate - Start date for querying scans
+     * @param userId - Optional user ID to filter results by user
+     * @returns List of daily trend rows sorted ascending by date
+     */
     async getDailyScanTrend(sinceDate: Date, userId?: number): Promise<DailyTrendRow[]> {
         const whereClause: any = {
             createdAt: { [Op.gte]: sinceDate }

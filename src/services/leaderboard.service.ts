@@ -19,10 +19,23 @@ export class LeaderboardService {
         this.archiveRepo = customArchiveRepo;
     }
 
+    /**
+     * Calculates the defect ratio against total scans.
+     *
+     * @param totalScans - Total number of scans.
+     * @param defectScans - Number of scans with a detected defect.
+     * @returns Ratio between 0 and 1.
+     */
     calculateDefectRatio(totalScans: number, defectScans: number): number {
         return totalScans > 0 ? defectScans / totalScans : 0;
     }
 
+    /**
+     * Rebuilds the Redis leaderboard cache for a given period from scan history in the database.
+     *
+     * @param redis - Redis client instance.
+     * @param period - Month period in `YYYY-MM` format.
+     */
     async rebuildLeaderboardCache(redis: any, period: string): Promise<void> {
         console.log(`[Leaderboard] Rebuilding cache for period: ${period}`);
         const [yearStr, monthStr] = period.split("-");
@@ -82,6 +95,13 @@ export class LeaderboardService {
         console.log(`[Leaderboard] Successfully rebuilt cache for ${Object.keys(userStatsMap).length} users in ${period}`);
     }
 
+    /**
+     * Fetches the top-ranked users for the current month from Redis.
+     * Rebuilds the cache from the database first if the key does not exist.
+     *
+     * @param limit - Maximum number of users to return (default: 10).
+     * @returns List of leaderboard entries with rank, user profile, and defect ratio.
+     */
     async getMonthlyLeaderboard(limit: number = 10): Promise<any[]> {
         const redis = getRedisClient();
         const currentPeriod = getCurrentMonthIdIndonesia();
@@ -144,6 +164,11 @@ export class LeaderboardService {
         }
     }
 
+    /**
+     * Syncs the current month's leaderboard data from Redis to the MySQL archive table.
+     *
+     * @param customRedis - Optional Redis client instance.
+     */
     async syncLeaderboardToDb(customRedis?: any): Promise<void> {
         const redis = customRedis || getRedisClient();
         const currentPeriod = getCurrentMonthIdIndonesia();
@@ -195,6 +220,12 @@ export class LeaderboardService {
         console.log(`✅ [Cron] Tugas 3 Selesai. ${recordsToUpsert.length} rekor leaderboard diamankan ke MySQL.`);
     }
 
+    /**
+     * Increments completed scan stats in the Redis leaderboard cache for the current month.
+     *
+     * @param userId - ID of the user who performed the scan.
+     * @param prediction - Scan prediction result (anything other than `"normal"` counts as a defect).
+     */
     async recordCompletedScan(userId: number, prediction: string): Promise<void> {
         try {
             const redis = getRedisClient();

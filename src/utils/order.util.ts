@@ -4,7 +4,9 @@ export interface ParsedOrder {
 }
 
 /**
- * Mem-parsing Order ID format: ORDER-userId-planId-timestamp
+ * Splits an order ID formatted as `ORDER-userId-planId-timestamp` into numeric `userId` and `planId`.
+ * @param orderId Transaction order ID string.
+ * @returns Object containing numeric `userId` and `planId`.
  */
 export const parseOrderId = (orderId: string): ParsedOrder => {
     const segments = orderId.split("-");

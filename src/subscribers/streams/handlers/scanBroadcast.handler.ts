@@ -1,7 +1,7 @@
 import { NotificationService } from "../../../clients/notification.client";
 
 /**
- * Antarmuka payload data untuk pemancaran event WebSocket dan SSE.
+ * Payload interface for broadcasting WebSocket and SSE events.
  */
 export interface ScanBroadcastPayload {
     db_id?: number | string;
@@ -12,7 +12,10 @@ export interface ScanBroadcastPayload {
 }
 
 /**
- * Menangani pemrosesan pesan untuk mengirimkan notifikasi real-time via WebSocket dan SSE.
+ * Sends real-time scan completion notifications over WebSocket and SSE.
+ *
+ * @param payload - Scan result data to broadcast to clients.
+ * @returns Promise that resolves after notifications are sent or skipped if `db_id` is invalid.
  */
 export const handleScanBroadcastMessage = async (payload: ScanBroadcastPayload): Promise<void> => {
     if (!payload.db_id) {

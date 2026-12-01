@@ -4,6 +4,12 @@ import { AuthRequest } from "../middleware/auth.middleware";
 import { dlqService } from "../services/dlq.service";
 
 export class DLQController {
+    /**
+     * Fetches dead-letter queue (DLQ) messages for the user, or all messages if admin.
+     *
+     * @param req - Authenticated request containing user data.
+     * @param res - Express response.
+     */
     static async getDLQMessages(req: AuthRequest, res: Response) {
         try {
             const requestUserId = req.user?.id;
@@ -23,6 +29,12 @@ export class DLQController {
         }
     }
 
+    /**
+     * Requeues a single message from the DLQ back to RabbitMQ.
+     *
+     * @param req - Authenticated request with message ID in body.
+     * @param res - Express response.
+     */
     static async retryDLQMessage(req: AuthRequest, res: Response) {
         try {
             const { id } = req.body;
@@ -51,6 +63,12 @@ export class DLQController {
         }
     }
 
+    /**
+     * Requeues all accessible messages in the DLQ.
+     *
+     * @param req - Authenticated request containing user data.
+     * @param res - Express response.
+     */
     static async retryAllDLQMessages(req: AuthRequest, res: Response) {
         try {
             const requestUserId = req.user?.id;
@@ -70,6 +88,12 @@ export class DLQController {
         }
     }
 
+    /**
+     * Purges all messages from the DLQ.
+     *
+     * @param req - Express request.
+     * @param res - Express response.
+     */
     static async purgeDLQ(req: Request, res: Response) {
         try {
             await dlqService.purgeDlq();

@@ -3,9 +3,16 @@ import { log } from "../../../utils/logger.util";
 import { IStreamConsumerDriver, StreamConsumerItem } from "./streamDriver.interface";
 
 /**
- * Driver stream consumer berbasis RabbitMQ Streams (digunakan untuk lingkungan production).
+ * RabbitMQ Streams consumer driver (used for production environments).
  */
 export class RabbitMQStreamDriver implements IStreamConsumerDriver {
+    /**
+     * Connects to RabbitMQ, sets up the fanout exchange, and registers all stream consumers.
+     *
+     * @param streamTarget - Base name of the RabbitMQ stream.
+     * @param consumers - List of consumers and their handlers.
+     * @returns Promise that resolves after all consumers are registered.
+     */
     async start(streamTarget: string, consumers: StreamConsumerItem[]): Promise<void> {
         await connectRabbitMQ();
         const channel = getRabbitChannel();
@@ -25,6 +32,15 @@ export class RabbitMQStreamDriver implements IStreamConsumerDriver {
         }
     }
 
+    /**
+     * Creates a stream queue, binds it to the exchange, and starts consuming messages.
+     *
+     * @param channel - Active RabbitMQ channel.
+     * @param streamTarget - Base name of the RabbitMQ stream.
+     * @param exchangeName - Source fanout exchange name.
+     * @param consumerDef - Consumer definition containing `name`, `groupId`, and `handler`.
+     * @returns Promise that resolves when the consumer is active.
+     */
     private async registerConsumer(
         channel: any,
         streamTarget: string,
@@ -58,6 +74,14 @@ export class RabbitMQStreamDriver implements IStreamConsumerDriver {
         }
     }
 
+    /**
+     * Parses a RabbitMQ stream message, runs the handler, and acks or nacks based on the result.
+     *
+     * @param channel - Active RabbitMQ channel.
+     * @param msg - Raw message object from RabbitMQ.
+     * @param consumerDef - Consumer definition handling the message.
+     * @returns Promise that resolves after the message is processed and acked/nacked.
+     */
     private async processMessage(channel: any, msg: any, consumerDef: StreamConsumerItem): Promise<void> {
         if (!msg) {
             return;

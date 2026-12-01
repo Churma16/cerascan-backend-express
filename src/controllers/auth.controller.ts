@@ -15,6 +15,12 @@ import {
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 
 export class AuthController {
+    /**
+     * Registers a new user account.
+     *
+     * @param req - Express request with registration data in body.
+     * @param res - Express response.
+     */
     static async register(req: Request, res: Response) {
         try {
             const payload = req.body as RegisterDto;
@@ -26,6 +32,12 @@ export class AuthController {
         }
     }
 
+    /**
+     * Verifies a user's email using the token from the query string.
+     *
+     * @param req - Express request with verification token in query.
+     * @param res - Express response.
+     */
     static async verifyEmail(req: Request, res: Response) {
         try {
             const { token } = req.query as unknown as VerifyEmailQueryDto;
@@ -36,6 +48,12 @@ export class AuthController {
         }
     }
 
+    /**
+     * Authenticates a user with email and password.
+     *
+     * @param req - Express request with email and password in body.
+     * @param res - Express response.
+     */
     static async login(req: Request, res: Response) {
         try {
             const { email, password } = req.body as LoginDto;
@@ -46,6 +64,12 @@ export class AuthController {
         }
     }
 
+    /**
+     * Handles the Google OAuth callback and redirects to the frontend with an auth token.
+     *
+     * @param req - Express request containing the authenticated Google user.
+     * @param res - Express response used to redirect to the frontend.
+     */
     static async googleCallback(req: Request, res: Response) {
         const authenticatedUser = req.user as { id?: number; role?: string; plan_id?: number } | undefined;
         if (!authenticatedUser) {
@@ -56,6 +80,12 @@ export class AuthController {
         return res.redirect(`${FRONTEND_URL}/auth/callback?token=${authToken}`);
     }
 
+    /**
+     * Changes the logged-in user's password.
+     *
+     * @param req - Authenticated request with old and new passwords in body.
+     * @param res - Express response.
+     */
     static async changePassword(req: AuthRequest, res: Response) {
         try {
             const { old_password, new_password } = req.body as ChangePasswordDto;
@@ -72,6 +102,12 @@ export class AuthController {
         }
     }
 
+    /**
+     * Sends a password reset OTP code to the user's email.
+     *
+     * @param req - Express request with the user's email in body.
+     * @param res - Express response.
+     */
     static async forgotPassword(req: Request, res: Response) {
         try {
             const { email } = req.body as ForgotPasswordDto;
@@ -82,6 +118,12 @@ export class AuthController {
         }
     }
 
+    /**
+     * Verifies an OTP code for the password reset flow.
+     *
+     * @param req - Express request with email and OTP code in body.
+     * @param res - Express response.
+     */
     static async verifyOtp(req: Request, res: Response) {
         try {
             const { email, otp } = req.body as VerifyOtpDto;
@@ -92,6 +134,12 @@ export class AuthController {
         }
     }
 
+    /**
+     * Updates the user's password using a valid reset token.
+     *
+     * @param req - Express request with reset_token and new_password in body.
+     * @param res - Express response.
+     */
     static async resetPassword(req: Request, res: Response) {
         try {
             const { reset_token, new_password } = req.body as ResetPasswordDto;

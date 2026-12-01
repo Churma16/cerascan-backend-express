@@ -10,6 +10,12 @@ import {
 } from "../schemas/plan.schema";
 
 export class PlanController {
+    /**
+     * Creates a new subscription plan.
+     *
+     * @param req - Express request with plan payload in body.
+     * @param res - Express response.
+     */
     static async create(req: Request, res: Response) {
         try {
             const payload = req.body as CreatePlanDto;
@@ -20,6 +26,12 @@ export class PlanController {
         }
     }
 
+    /**
+     * Fetches all subscription plans.
+     *
+     * @param req - Express request.
+     * @param res - Express response.
+     */
     static async getAll(req: Request, res: Response) {
         try {
             const plans = await planService.getAllPlans();
@@ -29,6 +41,12 @@ export class PlanController {
         }
     }
 
+    /**
+     * Fetches subscription plan details by ID.
+     *
+     * @param req - Express request with plan ID in params.
+     * @param res - Express response.
+     */
     static async getById(req: Request, res: Response) {
         try {
             const { id } = req.params as unknown as PlanIdParamDto;
@@ -39,6 +57,12 @@ export class PlanController {
         }
     }
 
+    /**
+     * Updates a subscription plan by ID.
+     *
+     * @param req - Express request with ID in params and update payload in body.
+     * @param res - Express response.
+     */
     static async update(req: Request, res: Response) {
         try {
             const { id } = req.params as unknown as PlanIdParamDto;
@@ -50,6 +74,12 @@ export class PlanController {
         }
     }
 
+    /**
+     * Deletes a subscription plan by ID.
+     *
+     * @param req - Express request with plan ID in params.
+     * @param res - Express response.
+     */
     static async delete(req: Request, res: Response) {
         try {
             const { id } = req.params as unknown as PlanIdParamDto;
@@ -60,6 +90,12 @@ export class PlanController {
         }
     }
 
+    /**
+     * Calculates the prorated upgrade price for the logged-in user.
+     *
+     * @param req - Authenticated request with planId in params.
+     * @param res - Express response.
+     */
     static async getSelectedAdjustedPlanPrice(req: AuthRequest, res: Response) {
         try {
             const authenticatedUserId = req.user?.id;

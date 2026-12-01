@@ -10,6 +10,12 @@ import {
 import { UserIdParamDto } from "../schemas/quota.schema";
 
 export class PaymentController {
+    /**
+     * Creates a Midtrans checkout transaction for the selected plan.
+     *
+     * @param req - Authenticated request with plan_id in body.
+     * @param res - Express response.
+     */
     static async createTransaction(req: AuthRequest, res: Response) {
         try {
             const userId = req.user?.id;
@@ -26,6 +32,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Processes incoming webhook notifications from Midtrans.
+     *
+     * @param req - Express request containing the Midtrans webhook payload.
+     * @param res - Express response.
+     */
     static async handleWebhook(req: Request, res: Response) {
         try {
             await paymentService.handleMidtransWebhook(req.body);
@@ -35,6 +47,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Fetches all payment records.
+     *
+     * @param req - Express request.
+     * @param res - Express response.
+     */
     static async getAll(req: Request, res: Response) {
         try {
             const payments = await paymentService.getAllPayments();
@@ -44,6 +62,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Fetches payment details by ID, verifying ownership or admin role.
+     *
+     * @param req - Authenticated request with payment ID in params.
+     * @param res - Express response.
+     */
     static async getById(req: AuthRequest, res: Response) {
         try {
             const { id } = req.params as unknown as PaymentIdParamDto;
@@ -63,6 +87,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Fetches payment details by order_id, verifying ownership or admin role.
+     *
+     * @param req - Authenticated request with order_id in params.
+     * @param res - Express response.
+     */
     static async getByOrderId(req: AuthRequest, res: Response) {
         try {
             const { order_id } = req.params as unknown as OrderIdParamDto;
@@ -82,6 +112,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Fetches payments for a specific user by user_id.
+     *
+     * @param req - Express request with user_id in params.
+     * @param res - Express response.
+     */
     static async getByUserId(req: Request, res: Response) {
         try {
             const { user_id } = req.params as unknown as UserIdParamDto;
@@ -92,6 +128,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Fetches the logged-in user's payment history.
+     *
+     * @param req - Authenticated request containing user data.
+     * @param res - Express response.
+     */
     static async getCurrentUserPaymentHistories(req: AuthRequest, res: Response) {
         try {
             const userId = req.user?.id;
@@ -106,6 +148,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Records a new payment directly.
+     *
+     * @param req - Express request with payment data in body.
+     * @param res - Express response.
+     */
     static async create(req: Request, res: Response) {
         try {
             const newPayment = await paymentService.createPayment(req.body);
@@ -115,6 +163,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Updates a payment's status by ID.
+     *
+     * @param req - Express request with ID in params and new status in body.
+     * @param res - Express response.
+     */
     static async updateStatus(req: Request, res: Response) {
         try {
             const { id } = req.params as unknown as PaymentIdParamDto;
@@ -135,6 +189,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Deletes a payment record by ID.
+     *
+     * @param req - Express request with payment ID in params.
+     * @param res - Express response.
+     */
     static async delete(req: Request, res: Response) {
         try {
             const { id } = req.params as unknown as PaymentIdParamDto;
@@ -149,6 +209,12 @@ export class PaymentController {
         }
     }
 
+    /**
+     * Fetches the payment KPI summary.
+     *
+     * @param req - Express request.
+     * @param res - Express response.
+     */
     static async getPaymentKpi(req: Request, res: Response) {
         try {
             const kpi = await paymentService.getPaymentKpi();

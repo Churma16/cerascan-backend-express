@@ -19,6 +19,15 @@ export class DlqService {
         this.scanRepo = scanRepo;
     }
 
+    /**
+     * Fetches Dead Letter Queue (DLQ) messages that have not been retried yet.
+     * Admins see all messages; regular users only see their own.
+     *
+     * @param requestUserId - ID of the requesting user.
+     * @param isAdmin - Whether the requesting user is an admin.
+     * @param limit - Maximum number of messages to return (default: 100).
+     * @returns List of DLQ messages in summary format.
+     */
     async getDlqMessages(requestUserId: number, isAdmin: boolean, limit: number = 100): Promise<any[]> {
         const deadLetterRecords = await this.dlqRepo.findDeadMessages({
             userId: !isAdmin ? requestUserId : undefined,
@@ -42,6 +51,16 @@ export class DlqService {
         });
     }
 
+    /**
+     * Re-publishes a single DLQ message to RabbitMQ. Deducts scan quota for `scan.process`
+     * events, resets the scan status to `processing` in the database, and emits a DLQ update notification.
+     *
+     * @param targetId - Record ID or `message_id` of the DLQ message.
+     * @param requestUserId - ID of the user triggering the retry.
+     * @param isAdmin - Whether the requesting user is an admin.
+     * @returns `true` if retried, or `false` if the message is not found.
+     * @throws Error if the user lacks permission or has insufficient scan quota.
+     */
     async retryDlqMessage(targetId: string, requestUserId: number, isAdmin: boolean): Promise<boolean> {
         const deadLetterRecord = await this.dlqRepo.findDeadMessageByIdOrMessageId(targetId);
 
@@ -93,6 +112,14 @@ export class DlqService {
         return true;
     }
 
+    /**
+     * Retries all available DLQ messages that the user is allowed to access.
+     * Messages that fail to publish or lack quota are skipped.
+     *
+     * @param requestUserId - ID of the user triggering the bulk retry.
+     * @param isAdmin - Whether the requesting user is an admin.
+     * @returns Counts of retried and skipped messages.
+     */
     async retryAllDlqMessages(requestUserId: number, isAdmin: boolean): Promise<{ successCount: number; skippedCount: number }> {
         const deadLetterRecords = await this.dlqRepo.findDeadMessages({
             userId: !isAdmin ? requestUserId : undefined,
@@ -147,6 +174,10 @@ export class DlqService {
         return { successCount, skippedCount };
     }
 
+    /**
+     * Marks all dead DLQ records as `purged` in the database,
+     * purges the physical RabbitMQ queue, and emits a purge notification.
+     */
     async purgeDlq(): Promise<void> {
         try {
             await this.dlqRepo.purgeAllDead();

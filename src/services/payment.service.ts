@@ -43,6 +43,12 @@ export class PaymentService {
         this.planRepo = planRepo;
     }
 
+    /**
+     * Extracts `userId` and `planId` from an `orderId` string formatted as `ORDER-<userId>-<planId>-<timestamp>`.
+     *
+     * @param orderId - Midtrans order ID.
+     * @returns Object with `userId` and `planId`, or `null` values if the format is invalid.
+     */
     private parseOrderId(orderId: string): { userId: number | null; planId: number | null } {
         const parts = orderId.split("-");
         if (parts.length >= 3) {
@@ -56,6 +62,15 @@ export class PaymentService {
         return { userId: null, planId: null };
     }
 
+    /**
+     * Creates a Midtrans checkout transaction for a subscription plan,
+     * records a `pending` payment in the database, and returns the Snap token and redirect URL.
+     *
+     * @param userId - ID of the user making the payment.
+     * @param planId - ID of the subscription plan being purchased.
+     * @returns Midtrans Snap token and redirect URL.
+     * @throws Error if the user or plan is not found.
+     */
     async createCheckoutTransaction(userId: number, planId: number): Promise<CreateCheckoutResult> {
         const user = await this.userRepo.findById(userId);
         if (!user) {
@@ -103,6 +118,12 @@ export class PaymentService {
         };
     }
 
+    /**
+     * Verifies a Midtrans webhook notification and publishes a `payment.success`
+     * or `payment.failed` event to RabbitMQ.
+     *
+     * @param notificationPayload - Raw webhook notification payload from Midtrans.
+     */
     async handleMidtransWebhook(notificationPayload: any): Promise<void> {
         const statusResponse = await MidtransClient.verifyNotification(notificationPayload);
 
@@ -138,6 +159,13 @@ export class PaymentService {
         }
     }
 
+    /**
+     * Processes a successful payment event from the queue idempotently,
+     * updates the payment record in the database, and activates the user's plan.
+     *
+     * @param eventData - Payment event data from RabbitMQ.
+     * @throws Error if the `orderId` format is invalid or the database transaction fails.
+     */
     async processPaymentWebhookEvent(eventData: any): Promise<void> {
         if (!eventData || !eventData.orderId) {
             log.error("PaymentWebhook", "Payload webhook tidak memiliki orderId");
@@ -206,37 +234,85 @@ export class PaymentService {
         }
     }
 
+    /**
+     * Fetches all payment records ordered by newest first.
+     *
+     * @returns List of all payment entities.
+     */
     async getAllPayments(): Promise<Payment[]> {
         return await this.paymentRepo.findAll({
             order: [["created_at", "DESC"]]
         });
     }
 
+    /**
+     * Fetches all payment records for a user.
+     *
+     * @param userId - User ID.
+     * @returns List of payment entities belonging to the user.
+     */
     async getPaymentsByUserId(userId: number): Promise<Payment[]> {
         return await this.paymentRepo.findByUserId(userId);
     }
 
+    /**
+     * Fetches a single payment record by ID.
+     *
+     * @param id - Payment record ID.
+     * @returns Payment entity, or `null` if not found.
+     */
     async getPaymentById(id: number): Promise<Payment | null> {
         return await this.paymentRepo.findById(id);
     }
 
+    /**
+     * Fetches a single payment record by `orderId`.
+     *
+     * @param orderId - Midtrans order ID.
+     * @returns Payment entity, or `null` if not found.
+     */
     async getPaymentByOrderId(orderId: string): Promise<Payment | null> {
         return await this.paymentRepo.findByOrderId(orderId);
     }
 
+    /**
+     * Creates a payment record directly in the database.
+     *
+     * @param payload - Payment attributes to create.
+     * @returns Newly created payment entity.
+     */
     async createPayment(payload: CreationAttributes<Payment>): Promise<Payment> {
         return await this.paymentRepo.create(payload);
     }
 
+    /**
+     * Updates a payment's status by record ID.
+     *
+     * @param id - Payment record ID.
+     * @param status - New payment status.
+     * @returns `true` if any row was updated.
+     */
     async updatePaymentStatus(id: number, status: string): Promise<boolean> {
         const affectedRows = await this.paymentRepo.update(id, { status: status as any });
         return affectedRows > 0;
     }
 
+    /**
+     * Deletes a payment record by ID.
+     *
+     * @param id - Payment record ID.
+     * @returns `true` if deleted.
+     */
     async deletePayment(id: number): Promise<boolean> {
         return await this.paymentRepo.destroy(id);
     }
 
+    /**
+     * Calculates revenue and transaction count KPIs for the current month
+     * compared against the previous month.
+     *
+     * @returns Revenue total, growth percentage, and transaction counts.
+     */
     async getPaymentKpi(): Promise<PaymentKpiResult> {
         const now = new Date();
         const startOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -269,6 +345,11 @@ export class PaymentService {
             }
         };
     }
+    /**
+     * Sends a payment confirmation email to the user for the given `orderId`.
+     *
+     * @param orderId - Midtrans order ID.
+     */
     async sendPaymentConfirmationEmail(orderId: string): Promise<void> {
         try {
             const { userId, planId } = this.parseOrderId(orderId);

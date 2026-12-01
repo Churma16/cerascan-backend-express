@@ -8,14 +8,35 @@ export interface MonthlyRevenueAggregate {
 }
 
 export class PaymentRepository {
+    /**
+     * Finds a payment by ID.
+     *
+     * @param id - Payment ID to look up
+     * @param transaction - Optional database transaction
+     * @returns Payment instance if found, or null
+     */
     async findById(id: number, transaction?: Transaction): Promise<Payment | null> {
         return await this.findByPk(id, transaction);
     }
 
+    /**
+     * Finds a payment by primary key.
+     *
+     * @param id - Payment primary key
+     * @param transaction - Optional database transaction
+     * @returns Payment instance if found, or null
+     */
     async findByPk(id: number, transaction?: Transaction): Promise<Payment | null> {
         return await Payment.findByPk(id, { transaction });
     }
 
+    /**
+     * Finds a payment by order ID.
+     *
+     * @param orderId - Payment transaction order ID
+     * @param options - Optional transaction and row lock options
+     * @returns Payment instance if found, or null
+     */
     async findByOrderId(
         orderId: string,
         options?: { transaction?: Transaction; lock?: boolean | string }
@@ -27,6 +48,13 @@ export class PaymentRepository {
         });
     }
 
+    /**
+     * Fetches payment history for a user, sorted newest first.
+     *
+     * @param userId - User ID who owns the payments
+     * @param transaction - Optional database transaction
+     * @returns List of Payment instances for the user
+     */
     async findByUserId(userId: number, transaction?: Transaction): Promise<Payment[]> {
         return await Payment.findAll({
             where: { user_id: userId },
@@ -35,18 +63,45 @@ export class PaymentRepository {
         });
     }
 
+    /**
+     * Finds a single payment matching Sequelize query options.
+     *
+     * @param options - Sequelize find options
+     * @returns Payment instance if found, or null
+     */
     async findOne(options: FindOptions): Promise<Payment | null> {
         return await Payment.findOne(options);
     }
 
+    /**
+     * Fetches all payments matching Sequelize query options.
+     *
+     * @param options - Optional Sequelize find options
+     * @returns List of Payment instances
+     */
     async findAll(options?: FindOptions): Promise<Payment[]> {
         return await Payment.findAll(options);
     }
 
+    /**
+     * Creates a new payment record.
+     *
+     * @param payload - Payment attributes to create
+     * @param transaction - Optional database transaction
+     * @returns Newly created Payment instance
+     */
     async create(payload: CreationAttributes<Payment>, transaction?: Transaction): Promise<Payment> {
         return await Payment.create(payload as any, { transaction });
     }
 
+    /**
+     * Finds a payment by order ID, or creates it if it does not exist.
+     *
+     * @param orderId - Order ID to look up
+     * @param defaults - Default attributes if a new record needs to be created
+     * @param transaction - Optional database transaction
+     * @returns Tuple of the Payment instance and a boolean indicating whether it was created
+     */
     async findOrCreate(
         orderId: string,
         defaults: CreationAttributes<Payment>,
@@ -59,10 +114,25 @@ export class PaymentRepository {
         });
     }
 
+    /**
+     * Saves changes to a Payment instance.
+     *
+     * @param payment - Payment instance to save
+     * @param transaction - Optional database transaction
+     * @returns Saved Payment instance
+     */
     async save(payment: Payment, transaction?: Transaction): Promise<Payment> {
         return await payment.save({ transaction });
     }
 
+    /**
+     * Updates a payment record by ID.
+     *
+     * @param id - ID of the payment to update
+     * @param payload - Payment attributes to update
+     * @param transaction - Optional database transaction
+     * @returns Number of affected rows
+     */
     async update(id: number, payload: Partial<CreationAttributes<Payment>>, transaction?: Transaction): Promise<number> {
         const [affectedCount] = await Payment.update(payload, {
             where: { id },
@@ -71,6 +141,13 @@ export class PaymentRepository {
         return affectedCount;
     }
 
+    /**
+     * Deletes a payment record by ID if found.
+     *
+     * @param id - ID of the payment to delete
+     * @param transaction - Optional database transaction
+     * @returns True if the payment was found and deleted, false otherwise
+     */
     async destroy(id: number, transaction?: Transaction): Promise<boolean> {
         const targetPayment = await Payment.findByPk(id, { transaction });
         if (targetPayment) {
@@ -80,6 +157,13 @@ export class PaymentRepository {
         return false;
     }
 
+    /**
+     * Aggregates revenue and transaction counts within a time range.
+     *
+     * @param startDate - Start date (inclusive)
+     * @param endDate - Optional end date (exclusive)
+     * @returns Total revenue, successful transaction count, and pending transaction count
+     */
     async getMonthlyRevenueStats(startDate: Date, endDate?: Date): Promise<MonthlyRevenueAggregate> {
         const where: any = {
             createdAt: endDate ? { [Op.gte]: startDate, [Op.lt]: endDate } : { [Op.gte]: startDate }

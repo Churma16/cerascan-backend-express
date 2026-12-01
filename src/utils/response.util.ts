@@ -1,7 +1,13 @@
 import { Response } from "express";
 
 /**
- * Sends a standard response with the given code, message, and optional data.
+ * Sends a standard JSON response with status code, message, optional data, and data source.
+ * @param res Express response object.
+ * @param code HTTP status code.
+ * @param message Response message.
+ * @param data Optional response payload (defaults to `null`).
+ * @param source Data source such as `"db"` or `"cache"` (defaults to `"db"`).
+ * @returns Sent Express response object.
  */
 export const sendResponse = (
     res: Response,
@@ -22,7 +28,13 @@ export const sendResponse = (
 };
 
 /**
- * Sends a multi-record response with the given code, message, and optional data.
+ * Sends a JSON response for multiple items with the item count in `meta.count`.
+ * @param res Express response object.
+ * @param code HTTP status code.
+ * @param message Response message.
+ * @param data Optional array or payload (defaults to `null`).
+ * @param source Data source such as `"db"` or `"cache"` (defaults to `"db"`).
+ * @returns Sent Express response object.
  */
 export const sendResponseMulti = (
     res: Response,
@@ -44,7 +56,15 @@ export const sendResponseMulti = (
 };
 
 /**
- * Sends a paginated response with the given message, rows of data, total count, page number, and limit.
+ * Sends a paginated JSON response with page metadata and total item count.
+ * @param res Express response object.
+ * @param message Response message.
+ * @param rows Items on the current page.
+ * @param count Total number of items.
+ * @param page Current page number.
+ * @param limit Number of items per page.
+ * @param source Data source such as `"db"` or `"cache"` (defaults to `"db"`).
+ * @returns Express response object with status 200.
  */
 export const sendResponsePaginated = (
     res: Response,

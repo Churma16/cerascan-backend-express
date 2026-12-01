@@ -12,10 +12,24 @@ export class UserService {
         this.userRepo = userRepo;
     }
 
+    /**
+     * Fetches all users from the database.
+     *
+     * @param transaction - Optional database transaction.
+     * @returns List of all user entities.
+     */
     async getAllUsers(transaction?: Transaction): Promise<User[]> {
         return await this.userRepo.findAll(transaction);
     }
 
+    /**
+     * Fetches a single user by ID.
+     *
+     * @param userId - ID of the user to look up.
+     * @param transaction - Optional database transaction.
+     * @returns The matching user entity.
+     * @throws Error if the user is not found.
+     */
     async getUserById(userId: number, transaction?: Transaction): Promise<User> {
         const user = await this.userRepo.findById(userId, transaction);
         if (!user) {
@@ -24,6 +38,16 @@ export class UserService {
         return user;
     }
 
+    /**
+     * Updates user fields in the database, re-hashing the password if provided.
+     * Strips the `password` field from the returned object.
+     *
+     * @param userId - ID of the user to update.
+     * @param data - User attributes to update.
+     * @param transaction - Optional database transaction.
+     * @returns Updated user object without the `password` field.
+     * @throws Error if the user is not found before or after the update.
+     */
     async updateUser(userId: number, data: Partial<UserAttributes>, transaction?: Transaction): Promise<any> {
         const user = await this.userRepo.findByPk(userId, transaction);
         if (!user) {
@@ -48,6 +72,14 @@ export class UserService {
         return userJSON;
     }
 
+    /**
+     * Deletes a user by ID from the database.
+     *
+     * @param userId - ID of the user to delete.
+     * @param transaction - Optional database transaction.
+     * @returns `true` if the user was deleted.
+     * @throws Error if the user is not found.
+     */
     async deleteUser(userId: number, transaction?: Transaction): Promise<boolean> {
         const isDeleted = await this.userRepo.destroy(userId, transaction);
         if (!isDeleted) {
@@ -56,10 +88,24 @@ export class UserService {
         return true;
     }
 
+    /**
+     * Assigns or upgrades a user's subscription to the specified plan.
+     *
+     * @param userId - User ID.
+     * @param planId - Target subscription plan ID.
+     * @param transaction - Optional database transaction.
+     * @returns Result of the plan assignment.
+     */
     async upgradeUserTier(userId: number, planId: number, transaction?: Transaction): Promise<any> {
         return await UserPlanLifecycleService.assignPlan(userId, planId, { transaction });
     }
 
+    /**
+     * Downgrades users whose subscriptions have expired.
+     *
+     * @param today - Reference date for checking expiration (default: current time).
+     * @returns Counts of downgraded users and subscriptions.
+     */
     async downgradeExpiredUsers(today: Date = new Date()): Promise<{ updatedUsersCount: number; updatedSubsCount: number }> {
         const downgradedCount = await UserPlanLifecycleService.downgradeExpiredUsers(today);
         return { updatedUsersCount: downgradedCount, updatedSubsCount: downgradedCount };

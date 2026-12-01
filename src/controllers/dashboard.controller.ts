@@ -5,6 +5,12 @@ import { AuthRequest } from "../middleware/auth.middleware";
 import { DashboardService } from "../services/dashboard.service";
 
 export class DashboardController {
+    /**
+     * Fetches dashboard KPI data for the user's ID and role.
+     *
+     * @param req - Authenticated request containing user data.
+     * @param res - Express response.
+     */
     static async getDashboardKpi(req: AuthRequest, res: Response) {
         try {
             const userId = req.user?.id;
@@ -16,6 +22,12 @@ export class DashboardController {
         }
     }
 
+    /**
+     * Fetches the 5 most recent scan history records.
+     *
+     * @param req - Express request.
+     * @param res - Express response.
+     */
     static async getLatestScanData(req: Request, res: Response) {
         try {
             const scanData = await scanService.getScanHistory({ limit: 5 });
@@ -25,6 +37,12 @@ export class DashboardController {
         }
     }
 
+    /**
+     * Fetches scan trend data for the last 7 days.
+     *
+     * @param req - Authenticated request containing user data.
+     * @param res - Express response.
+     */
     static async getLatestScanDataTrend(req: AuthRequest, res: Response) {
         try {
             const userId = req.user?.id;

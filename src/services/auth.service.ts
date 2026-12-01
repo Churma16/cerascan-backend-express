@@ -37,6 +37,14 @@ export class AuthService {
         this.otpRepo = otpRepo;
     }
 
+    /**
+     * Registers a new user, assigns the Free Plan atomically,
+     * and sends a verification email to the user's address.
+     *
+     * @param data - User registration data (`full_name`, `email`, `password`).
+     * @returns New user object without the `password` field.
+     * @throws Error if the email is already registered.
+     */
     async register(data: Partial<UserAttributes>): Promise<any> {
         const existingUser = await this.userRepo.findByEmail(data.email!);
         if (existingUser) {
@@ -85,6 +93,14 @@ export class AuthService {
         return userJson;
     }
 
+    /**
+     * Validates a user's email and password credentials and returns a JWT token.
+     *
+     * @param email - User's email address.
+     * @param passwordInput - Plaintext password entered by the user.
+     * @returns Payload containing user summary data and the JWT auth token.
+     * @throws Error if the email is not found or the password is incorrect.
+     */
     async login(email: string, passwordInput: string): Promise<AuthSuccessPayload> {
         const user = await this.userRepo.findByEmail(email);
         if (!user || !user.password) {
@@ -108,6 +124,14 @@ export class AuthService {
         };
     }
 
+    /**
+     * Handles login or automatic registration via a Google OAuth profile.
+     * Creates an account and assigns the Free Plan if the user does not exist yet.
+     *
+     * @param profile - User profile from Google OAuth.
+     * @returns Authenticated user entity.
+     * @throws Error if no email is available on the Google profile.
+     */
     async handleGoogleAuth(profile: Profile): Promise<User> {
         const userEmail = profile.emails && profile.emails.length > 0 ? profile.emails[0].value : "";
         if (!userEmail) {
@@ -159,6 +183,12 @@ export class AuthService {
         }
     }
 
+    /**
+     * Builds an authentication JWT from summary user fields.
+     *
+     * @param user - Object containing `id`, `role`, and `plan_id`.
+     * @returns JWT token string.
+     */
     buildAuthToken(user: { id?: number; role?: string; plan_id?: number }): string {
         return generateToken({
             id: user.id || 0,
@@ -167,6 +197,15 @@ export class AuthService {
         });
     }
 
+    /**
+     * Verifies a user's OTP code, marks it as used, verifies the account if not yet verified,
+     * and issues a password reset token.
+     *
+     * @param email - User's email address.
+     * @param otp - OTP code entered by the user.
+     * @returns Object containing `user_id` and a `reset_token` valid for 15 minutes.
+     * @throws Error if the email is not registered, or the OTP is invalid or expired.
+     */
     async verifyOtp(email: string, otp: string): Promise<{ user_id: number; reset_token: string }> {
         const user = await this.userRepo.findByEmail(email);
         if (!user) {
@@ -202,6 +241,14 @@ export class AuthService {
         };
     }
 
+    /**
+     * Changes a user's password after verifying their current password.
+     *
+     * @param userId - User ID.
+     * @param oldPasswordInput - Current password entered by the user.
+     * @param newPasswordInput - New password to save.
+     * @throws Error if the user is not found or the current password is incorrect.
+     */
     async changePassword(userId: number, oldPasswordInput: string, newPasswordInput: string): Promise<void> {
         const user = await this.userRepo.findByPk(userId);
         if (!user || !user.password) {
@@ -217,6 +264,12 @@ export class AuthService {
         await user.save();
     }
 
+    /**
+     * Generates a new OTP code for a forgot-password request and sends it via email asynchronously.
+     *
+     * @param email - User's email address.
+     * @throws Error if the email is not registered.
+     */
     async forgotPassword(email: string): Promise<void> {
         const user = await this.userRepo.findByEmail(email);
         if (!user) {
@@ -236,6 +289,13 @@ export class AuthService {
         });
     }
 
+    /**
+     * Resets a user's password using a valid password reset token.
+     *
+     * @param resetToken - Password reset JWT token.
+     * @param newPasswordInput - New password to save.
+     * @throws Error if the token is invalid or expired, or the user is not found.
+     */
     async resetPassword(resetToken: string, newPasswordInput: string): Promise<void> {
         let decoded: { id: number; email: string; purpose?: string };
         try {
@@ -257,6 +317,12 @@ export class AuthService {
         await user.save();
     }
 
+    /**
+     * Verifies a user's email address using a verification JWT token.
+     *
+     * @param token - Email verification JWT token.
+     * @throws Error if the token is invalid or expired, or the user is not found.
+     */
     async verifyEmail(token: string): Promise<void> {
         try {
             const decoded = jwt.verify(token, JWT_SECRET) as { id: number; email: string };

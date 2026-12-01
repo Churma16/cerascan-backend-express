@@ -9,6 +9,13 @@ export interface GrpcPredictionResult {
 }
 
 export class PythonMlGrpcClient {
+    /**
+     * Sends an image to the Python ML service over gRPC to get a ceramic defect prediction.
+     * @param imageBuffer Raw image buffer to predict.
+     * @param originalName Original image filename.
+     * @returns Prediction label and confidence score from the ML model.
+     * @throws When the gRPC service is unavailable or the request fails.
+     */
     static async predictImage(imageBuffer: Buffer, originalName: string): Promise<GrpcPredictionResult> {
         return new Promise((resolve, reject) => {
             try {

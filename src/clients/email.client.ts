@@ -9,6 +9,11 @@ export interface PaymentEmailParams {
     planPrice: number;
 }
 
+/**
+ * Formats a numeric price as an Indonesian Rupiah (IDR) currency string.
+ * @param price Numeric price amount.
+ * @returns Formatted IDR currency string.
+ */
 export const formatIDRCurrency = (price: number): string => {
     return new Intl.NumberFormat("id-ID", {
         style: "currency",
@@ -18,6 +23,10 @@ export const formatIDRCurrency = (price: number): string => {
 };
 
 export class EmailService {
+    /**
+     * Sends a payment confirmation email to the user via Resend.
+     * @param params Recipient, order, and plan details.
+     */
     static async sendPaymentEmail(params: PaymentEmailParams): Promise<void> {
         const { toEmail, fullName, orderId, planName, planPrice } = params;
         try {
@@ -71,6 +80,13 @@ export class EmailService {
         }
     }
 
+    /**
+     * Sends an account verification email containing an activation link.
+     * @param toEmail Recipient email address.
+     * @param fullName User's full name.
+     * @param verificationLink Account verification URL.
+     * @returns Send result with response data or error on failure.
+     */
     static async sendVerificationEmail(toEmail: string, fullName: string, verificationLink: string) {
         try {
             const data = await resend.emails.send({
@@ -105,6 +121,13 @@ export class EmailService {
         }
     }
 
+    /**
+     * Sends an email containing an OTP code for password reset.
+     * @param toEmail Recipient email address.
+     * @param userName User's name.
+     * @param otpCode OTP code to send.
+     * @returns Send result with response data or error on failure.
+     */
     static async sendOtpEmail(toEmail: string, userName: string, otpCode: string) {
         try {
             const data = await resend.emails.send({

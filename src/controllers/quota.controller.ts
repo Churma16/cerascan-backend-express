@@ -9,6 +9,12 @@ import {
 } from "../schemas/quota.schema";
 
 export class QuotaController {
+    /**
+     * Creates a new quota record for a user.
+     *
+     * @param req - Express request with user_id, total_quota, and next_reset_date in body.
+     * @param res - Express response.
+     */
     static async create(req: Request, res: Response) {
         try {
             const { user_id, total_quota, next_reset_date } = req.body as CreateQuotaDto;
@@ -20,6 +26,12 @@ export class QuotaController {
         }
     }
 
+    /**
+     * Fetches a user's quota by user_id.
+     *
+     * @param req - Express request with user_id in params.
+     * @param res - Express response.
+     */
     static async getByUserId(req: Request, res: Response) {
         try {
             const { user_id } = req.params as unknown as UserIdParamDto;
@@ -30,6 +42,12 @@ export class QuotaController {
         }
     }
 
+    /**
+     * Updates a user's quota by user_id.
+     *
+     * @param req - Express request with user_id in params and update payload in body.
+     * @param res - Express response.
+     */
     static async updateQuota(req: Request, res: Response) {
         try {
             const { user_id } = req.params as unknown as UserIdParamDto;
@@ -42,6 +60,12 @@ export class QuotaController {
         }
     }
 
+    /**
+     * Increments the user's used quota count.
+     *
+     * @param req - Express request with user_id in params and amount in body.
+     * @param res - Express response.
+     */
     static async incrementUsedQuota(req: Request, res: Response) {
         try {
             const { user_id } = req.params as unknown as UserIdParamDto;
@@ -54,6 +78,12 @@ export class QuotaController {
         }
     }
 
+    /**
+     * Resets a user's used quota back to zero.
+     *
+     * @param req - Express request with user_id in params.
+     * @param res - Express response.
+     */
     static async resetQuota(req: Request, res: Response) {
         try {
             const { user_id } = req.params as unknown as UserIdParamDto;

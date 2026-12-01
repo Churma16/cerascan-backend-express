@@ -34,6 +34,13 @@ export class SubscriptionService {
         this.planRepo = planRepo;
     }
 
+    /**
+     * Creates a new subscription for a user based on the selected plan's duration.
+     *
+     * @param options - Subscription creation options (userId, planId, status, acquisitionMethod, note, transaction).
+     * @returns Newly created subscription entity.
+     * @throws Error if the plan with `planId` is not found.
+     */
     async createSubscription(options: CreateSubscriptionOptions): Promise<Subscription> {
         const {
             userId,
@@ -64,12 +71,24 @@ export class SubscriptionService {
         }, transaction);
     }
 
+    /**
+     * Fetches all subscriptions along with their plan and user relations.
+     *
+     * @returns List of all subscription entities.
+     */
     async getAllSubscriptions(): Promise<Subscription[]> {
         return await this.subRepo.findAll({
             include: ["plan", "user"]
         });
     }
 
+    /**
+     * Fetches a single subscription by ID.
+     *
+     * @param id - Subscription ID.
+     * @returns The matching subscription entity.
+     * @throws Error if the subscription is not found.
+     */
     async getSubscriptionById(id: number): Promise<Subscription> {
         const subscription = await this.subRepo.findById(id);
         if (!subscription) {
@@ -78,14 +97,34 @@ export class SubscriptionService {
         return subscription;
     }
 
+    /**
+     * Fetches all subscription records for a user.
+     *
+     * @param userId - User ID.
+     * @returns List of subscriptions belonging to the user.
+     */
     async getSubscriptionsByUserId(userId: number): Promise<Subscription[]> {
         return await this.subRepo.findByUserId(userId);
     }
 
+    /**
+     * Fetches the currently active subscription for a user.
+     *
+     * @param userId - User ID.
+     * @returns Active subscription entity, or `null` if none exists.
+     */
     async getActiveSubscriptionByUserId(userId: number): Promise<Subscription | null> {
         return await this.subRepo.findActiveByUserId(userId);
     }
 
+    /**
+     * Updates a subscription by ID.
+     *
+     * @param id - Subscription ID.
+     * @param payload - Subscription attributes to update.
+     * @returns Updated subscription entity.
+     * @throws Error if the subscription is not found.
+     */
     async updateSubscription(id: number, payload: Partial<SubscriptionAttributes>): Promise<Subscription> {
         const subscription = await this.subRepo.findById(id);
         if (!subscription) {
@@ -97,6 +136,13 @@ export class SubscriptionService {
         return updated!;
     }
 
+    /**
+     * Deletes a subscription by ID.
+     *
+     * @param id - Subscription ID.
+     * @returns Deletion confirmation message.
+     * @throws Error if the subscription is not found.
+     */
     async deleteSubscription(id: number): Promise<{ message: string }> {
         const isDeleted = await this.subRepo.destroy(id);
         if (!isDeleted) {
@@ -105,6 +151,12 @@ export class SubscriptionService {
         return { message: `Subscription dengan ID ${id} berhasil dihapus` };
     }
 
+    /**
+     * Grants a subscription plan directly to a user (e.g., by an admin).
+     *
+     * @param options - Grant options (userId, planId, acquisitionMethod, note, transaction).
+     * @returns Result of the plan assignment.
+     */
     async giveSubscription(options: GiveSubscriptionOptions) {
         const {
             userId,

@@ -37,18 +37,30 @@ export interface PaymentFailedData {
 }
 
 export class NotificationService {
+    /**
+     * Broadcasts a scan completion notification to all clients via WebSocket and SSE.
+     * @param data Completed scan result data.
+     */
     static async emitScanCompleted(data: ScanCompletedData) {
         const io = getSocket();
         io.emit('scan_completed', data);
         sseClient.broadcast('scan_completed', data);
     }
 
+    /**
+     * Broadcasts a scan failure notification to all clients via WebSocket and SSE.
+     * @param data Failed scan details.
+     */
     static async emitScanFailed(data: ScanFailedData) {
         const io = getSocket();
         io.emit('scan_failed', data);
         sseClient.broadcast('scan_failed', data);
     }
 
+    /**
+     * Sends a payment success notification to the user and order channel via SSE.
+     * @param data Successful payment transaction data.
+     */
     static async emitPaymentSuccess(data: PaymentSuccessData) {
         try {
             const { userId } = parseOrderId(data.orderId);
@@ -60,6 +72,10 @@ export class NotificationService {
         }
     }
 
+    /**
+     * Sends a payment failure notification to the user and order channel via SSE.
+     * @param data Failed payment transaction data.
+     */
     static async emitPaymentFailed(data: PaymentFailedData) {
         try {
             const { userId } = parseOrderId(data.orderId);
@@ -71,6 +87,10 @@ export class NotificationService {
         }
     }
 
+    /**
+     * Broadcasts a Dead Letter Queue (DLQ) update event to all SSE clients.
+     * @param payload Optional DLQ update payload.
+     */
     static async emitDlqUpdated(payload?: any) {
         try {
             sseClient.broadcast('dlq_updated', payload || { timestamp: new Date() });

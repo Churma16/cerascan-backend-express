@@ -1,5 +1,8 @@
 import rateLimit from 'express-rate-limit';
 
+/**
+ * Rate limiter for the forgot-password endpoint (max 3 requests per 15 minutes).
+ */
 export const forgotPasswordLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 3,

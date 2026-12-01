@@ -2,7 +2,7 @@ import { scanService } from "../../../services/scan.service";
 import { getRedisClient } from "../../../config/redis";
 
 /**
- * Antarmuka payload data analitik scan.
+ * Payload interface for scan analytics data.
  */
 export interface ScanAnalyticsPayload {
     scan_id: string;
@@ -13,9 +13,10 @@ export interface ScanAnalyticsPayload {
 }
 
 /**
- * Menangani pemrosesan pesan analitik scan.
- * Mencatat riwayat scan ke MongoDB, memperbarui akumulasi KPI harian pengguna,
- * dan membersihkan cache Redis terkait dashboard.
+ * Records scan history to MongoDB, updates daily user KPIs, and clears the Redis dashboard cache.
+ *
+ * @param payload - Scan result data for analytics.
+ * @returns Promise that resolves after analytics are recorded and cache is cleared.
  */
 export const handleScanAnalyticsMessage = async (payload: ScanAnalyticsPayload): Promise<void> => {
     const inferenceTimeNum = typeof payload.inference_time === 'number' 

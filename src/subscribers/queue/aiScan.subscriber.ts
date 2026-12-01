@@ -17,10 +17,24 @@ export class AiScanSubscriber extends BaseRabbitSubscriber {
         super();
     }
 
+    /**
+     * Returns a unique message ID based on `db_id` from the scan payload.
+     *
+     * @param eventData - Scan task payload data.
+     * @param routingKey - Routing key of the message.
+     * @returns String `db_id`, or `"unknown"` if unavailable.
+     */
     protected getMessageId(eventData: any, routingKey: string): string {
         return `${eventData?.db_id || "unknown"}`;
     }
 
+    /**
+     * Downloads the image from storage, runs ML inference via gRPC, and publishes the scan result to the stream.
+     *
+     * @param eventData - Scan task payload containing `r2_object_key`, `original_name`, `scan_id`, `user_id`, and `db_id`.
+     * @param routingKey - Routing key of the message.
+     * @returns Promise that resolves after the scan result is published.
+     */
     protected async processMessage(eventData: any, routingKey: string): Promise<void> {
         const startTime = Date.now();
 
@@ -40,6 +54,14 @@ export class AiScanSubscriber extends BaseRabbitSubscriber {
         log.success("AI Worker", `Selesai Scan ${eventData.scan_id}. Hasil: ${predictionResult.prediction} (${predictionResult.confidence_score}%)`);
     }
 
+    /**
+     * Marks the scan as failed in the database, sends a failure notification, and refunds the user's quota if deducted.
+     *
+     * @param eventData - Failed scan task payload.
+     * @param routingKey - Routing key of the message.
+     * @param error - Last error from the inference process.
+     * @returns Promise that resolves after all recovery steps finish.
+     */
     protected async onMaxRetriesExhausted(eventData: any, routingKey: string, error: unknown): Promise<void> {
         if (!eventData) return;
 

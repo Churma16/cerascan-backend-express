@@ -8,6 +8,14 @@ import { log } from "../utils/logger.util";
 const BUCKET_NAME = process.env.R2_BUCKET_NAME || "vgg-storage";
 
 export class StorageService {
+    /**
+     * Uploads a file to R2 storage with a generated unique key.
+     * @param fileBuffer File contents as a buffer.
+     * @param mimeType File MIME type.
+     * @param folder Optional folder prefix in the bucket.
+     * @returns Object key of the uploaded file.
+     * @throws When uploading to storage fails.
+     */
     async uploadFile(
         fileBuffer: Buffer,
         mimeType: string,
@@ -35,6 +43,12 @@ export class StorageService {
         }
     }
 
+    /**
+     * Downloads a file from R2 storage by its object key.
+     * @param objectKey Object key in the bucket.
+     * @returns File contents as a buffer.
+     * @throws When the file is missing or downloading fails.
+     */
     async downloadFile(objectKey: string): Promise<Buffer> {
         try {
             const getCommand = new GetObjectCommand({
@@ -56,6 +70,13 @@ export class StorageService {
         }
     }
 
+    /**
+     * Generates a presigned URL for an R2 object, cached in Redis.
+     * @param objectKey Object key in the bucket.
+     * @param expiresIn URL lifetime in seconds (defaults to 3600).
+     * @returns Presigned URL for accessing the file.
+     * @throws When generating the presigned URL fails.
+     */
     async getPresignedUrl(objectKey: string, expiresIn: number = 3600): Promise<string> {
         try {
             const redis = getRedisClient();
@@ -83,6 +104,11 @@ export class StorageService {
         }
     }
 
+    /**
+     * Deletes a file from R2 storage and clears its cached presigned URL from Redis.
+     * @param objectKey Object key in the bucket.
+     * @throws When deleting the file from storage fails.
+     */
     async deleteFile(objectKey: string): Promise<void> {
         try {
             const deleteCommand = new DeleteObjectCommand({
@@ -107,15 +133,36 @@ export class StorageService {
 
 export const storageService = new StorageService();
 
-// Standalone functions for functional import style
+/**
+ * Uploads a file to R2 storage using the default `storageService` instance.
+ * @param fileBuffer File contents as a buffer.
+ * @param mimeType File MIME type.
+ * @param folder Optional folder prefix in the bucket.
+ * @returns Object key of the uploaded file.
+ */
 export const uploadFileToR2 = (fileBuffer: Buffer, mimeType: string, folder: string = "") =>
     storageService.uploadFile(fileBuffer, mimeType, folder);
 
+/**
+ * Downloads a file from R2 storage using the default `storageService` instance.
+ * @param objectKey Object key in the bucket.
+ * @returns File contents as a buffer.
+ */
 export const downloadFileFromR2 = (objectKey: string) =>
     storageService.downloadFile(objectKey);
 
+/**
+ * Deletes a file from R2 storage using the default `storageService` instance.
+ * @param objectKey Object key in the bucket.
+ */
 export const deleteFileFromR2 = (objectKey: string) =>
     storageService.deleteFile(objectKey);
 
+/**
+ * Generates a presigned URL from R2 storage using the default `storageService` instance.
+ * @param objectKey Object key in the bucket.
+ * @param expiresIn URL lifetime in seconds (defaults to 3600).
+ * @returns Presigned URL for accessing the file.
+ */
 export const getPresignedUrl = (objectKey: string, expiresIn: number = 3600) =>
     storageService.getPresignedUrl(objectKey, expiresIn);

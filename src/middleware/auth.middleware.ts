@@ -17,7 +17,13 @@ declare global {
 export interface AuthRequest extends Request {
 }
 
-// Check Login
+/**
+ * Verifies the JWT in the Authorization header and attaches the decoded user to `req.user`.
+ * @param req Express request object.
+ * @param res Express response object.
+ * @param next Express next middleware function.
+ * @returns 401 response if the token is missing or invalid, otherwise calls `next()`.
+ */
 export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction) => {
     const authHeader = req.headers.authorization;
 
@@ -36,7 +42,11 @@ export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction)
     }
 };
 
-// Check Role
+/**
+ * Creates middleware that restricts access to users with one of the allowed roles.
+ * @param roles List of roles allowed to access the endpoint.
+ * @returns Express middleware that checks `req.user.role`.
+ */
 export const requireRole = (roles: string[]) => {
     return (req: AuthRequest, res: Response, next: NextFunction) => {
         if (!req.user || !roles.includes(req.user.role)) {

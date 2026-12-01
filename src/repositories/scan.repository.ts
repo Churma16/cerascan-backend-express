@@ -24,10 +24,24 @@ export interface ScanAnalyticsPayload {
 }
 
 export class ScanRepository {
+    /**
+     * Finds a scan record by ID.
+     *
+     * @param id - Scan ID to look up
+     * @param transaction - Optional database transaction
+     * @returns Scan instance if found, or null
+     */
     async findById(id: number, transaction?: Transaction): Promise<Scan | null> {
         return await Scan.findByPk(id, { transaction });
     }
 
+    /**
+     * Finds a scan record by its unique scan_id.
+     *
+     * @param scanId - Unique scan_id string to look up
+     * @param transaction - Optional database transaction
+     * @returns Scan instance if found, or null
+     */
     async findByScanId(scanId: string, transaction?: Transaction): Promise<Scan | null> {
         return await Scan.findOne({
             where: { scan_id: scanId },
@@ -35,6 +49,12 @@ export class ScanRepository {
         });
     }
 
+    /**
+     * Fetches a paginated list of scans along with the total count.
+     *
+     * @param options - Optional where filter, order, limit, offset, and transaction
+     * @returns Object containing total count and rows array of Scan instances
+     */
     async findAndCountAll(options: {
         where?: any;
         order?: Order;
@@ -45,22 +65,57 @@ export class ScanRepository {
         return await Scan.findAndCountAll(options);
     }
 
+    /**
+     * Fetches all scan records matching Sequelize query options.
+     *
+     * @param options - Optional Sequelize find options
+     * @returns List of Scan instances
+     */
     async findAll(options?: FindOptions): Promise<Scan[]> {
         return await Scan.findAll(options);
     }
 
+    /**
+     * Counts scan records matching Sequelize query options.
+     *
+     * @param options - Optional Sequelize count filter options
+     * @returns Number of matching scans
+     */
     async count(options?: any): Promise<number> {
         return (await (Scan as any).count(options)) as number;
     }
 
+    /**
+     * Runs a Sequelize aggregate function on the scan table.
+     *
+     * @param field - Column name to aggregate
+     * @param aggregateFunction - Aggregate function name (e.g., "avg", "sum", "max")
+     * @param options - Optional additional query options
+     * @returns Aggregation result from Sequelize
+     */
     async aggregate(field: string, aggregateFunction: string, options?: any): Promise<any> {
         return await (Scan as any).aggregate(field, aggregateFunction, options);
     }
 
+    /**
+     * Creates a new scan record.
+     *
+     * @param payload - Scan attributes to create
+     * @param transaction - Optional database transaction
+     * @returns Newly created Scan instance
+     */
     async create(payload: CreationAttributes<Scan>, transaction?: Transaction): Promise<Scan> {
         return await Scan.create(payload as any, { transaction });
     }
 
+    /**
+     * Updates a scan record by ID.
+     *
+     * @param id - ID of the scan to update
+     * @param payload - Scan attributes to update
+     * @param transaction - Optional database transaction
+     * @returns Number of affected rows
+     */
     async update(id: number, payload: Partial<CreationAttributes<Scan>>, transaction?: Transaction): Promise<number> {
         const [affectedCount] = await Scan.update(payload, {
             where: { id },
@@ -69,6 +124,13 @@ export class ScanRepository {
         return affectedCount;
     }
 
+    /**
+     * Deletes a scan record by ID if found.
+     *
+     * @param id - ID of the scan to delete
+     * @param transaction - Optional database transaction
+     * @returns True if the scan was found and deleted, false otherwise
+     */
     async destroy(id: number, transaction?: Transaction): Promise<boolean> {
         const targetScan = await Scan.findByPk(id, { transaction });
         if (targetScan) {
@@ -78,6 +140,14 @@ export class ScanRepository {
         return false;
     }
 
+    /**
+     * Fetches user-owned scans (where user_id is not null) within a date range.
+     *
+     * @param startDate - Start date (inclusive)
+     * @param endDate - End date (exclusive)
+     * @param transaction - Optional database transaction
+     * @returns List of objects containing user_id and prediction
+     */
     async findUserScansBetween(startDate: Date, endDate: Date, transaction?: Transaction): Promise<Array<{ user_id: number; prediction: string }>> {
         const scans: any = await Scan.findAll({
             where: {
@@ -96,6 +166,13 @@ export class ScanRepository {
         return scans;
     }
 
+    /**
+     * Counts scans since a given date, optionally filtered by user.
+     *
+     * @param userId - Optional user ID (undefined for all users)
+     * @param sinceDate - Start date for counting
+     * @returns Number of scans recorded since sinceDate
+     */
     async countSince(userId: number | undefined, sinceDate: Date): Promise<number> {
         const whereClause: any = {
             createdAt: {
@@ -110,6 +187,11 @@ export class ScanRepository {
 
     // --- MongoDB Operations ---
 
+    /**
+     * Saves a scan analytics log entry to the MongoDB ScanAnalytics collection.
+     *
+     * @param payload - Scan analytics data to save
+     */
     async recordAnalytics(payload: ScanAnalyticsPayload): Promise<void> {
         const analyticsEntry = new ScanAnalyticsModel({
             scan_id: payload.scan_id,
@@ -121,6 +203,13 @@ export class ScanRepository {
         await analyticsEntry.save();
     }
 
+    /**
+     * Increments a user's daily scan statistics in the MongoDB UserDailyKpi collection.
+     *
+     * @param userId - User ID who owns the scan
+     * @param confidenceScore - Prediction confidence score
+     * @param isDefect - Whether the prediction detected a defect
+     */
     async incrementScanKpi(
         userId: number,
         confidenceScore: number,
@@ -148,6 +237,15 @@ export class ScanRepository {
         );
     }
 
+    /**
+     * Aggregates scan KPI statistics from MongoDB for the current and previous months.
+     *
+     * @param userId - Optional user ID (undefined to aggregate across all users)
+     * @param startOfCurrentMonth - Start date of the current month
+     * @param startOfLastMonth - Start date of the previous month
+     * @param endOfLastMonth - End date of the previous month
+     * @returns Complete scan KPI statistics
+     */
     async getScanKpiStatistics(
         userId: number | undefined,
         startOfCurrentMonth: Date,

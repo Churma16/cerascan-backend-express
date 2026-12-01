@@ -19,13 +19,11 @@ export class StreamPublisher {
     private static readonly RABBIT_STREAM_NAME = "ceramic-scan-completed-stream";
 
     /**
-     * Menerbitkan event penyelesaian scan AI ke stream broker.
-     * Menggunakan RabbitMQ Streams pada mode production,
-     * dan menggunakan Kafka pada mode development/lokal.
+     * Publishes an AI scan completion event to the stream broker.
+     * Uses RabbitMQ Streams in production and Kafka in local/development mode.
      *
-     * @static
-     * @param {ScanCompletedPayload} payload - Data hasil inferensi scan AI.
-     * @returns {Promise<void>}
+     * @param payload - AI scan inference result data.
+     * @returns Promise that resolves after the event is published or fallback runs.
      */
     static async publishScanCompleted(payload: ScanCompletedPayload): Promise<void> {
         const isProduction = process.env.NODE_ENV === "production";
@@ -37,6 +35,12 @@ export class StreamPublisher {
         }
     }
 
+    /**
+     * Sends a scan completion event to the RabbitMQ Stream exchange, or runs local fallback on failure.
+     *
+     * @param payload - AI scan inference result data.
+     * @returns Promise that resolves after publishing or fallback completes.
+     */
     private static async publishToRabbitStream(payload: ScanCompletedPayload): Promise<void> {
         try {
             const channel = getRabbitChannel();
@@ -72,6 +76,12 @@ export class StreamPublisher {
         }
     }
 
+    /**
+     * Sends a scan completion event to the Kafka topic, or runs local fallback if the producer is inactive.
+     *
+     * @param payload - AI scan inference result data.
+     * @returns Promise that resolves after publishing or fallback completes.
+     */
     private static async publishToKafka(payload: ScanCompletedPayload): Promise<void> {
         try {
             const producer = getKafkaProducer();
@@ -106,7 +116,10 @@ export class StreamPublisher {
     }
 
     /**
-     * Fallback aman jika message broker stream sedang tidak terjangkau di environment pengembang.
+     * Runs persistence, analytics, and broadcast handlers directly when the stream broker is unreachable.
+     *
+     * @param payload - AI scan inference result data.
+     * @returns Promise that resolves after all fallback handlers finish.
      */
     private static async executeFallback(payload: ScanCompletedPayload): Promise<void> {
         try {
