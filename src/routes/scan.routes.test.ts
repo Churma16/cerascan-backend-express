@@ -1,6 +1,7 @@
 import express from "express";
 import request from "supertest";
 import scanRoutes from "./scan.routes";
+import dashboardRoutes from "./dashboard.routes";
 import { scanService, QUOTA_INSUFFICIENT_CODE } from "../services/scan.service";
 import { generateToken } from "../utils/jwt.util";
 
@@ -24,6 +25,7 @@ const testApp = express();
 testApp.set("trust proxy", 1);
 testApp.use(express.json());
 testApp.use("/api/scans", scanRoutes);
+testApp.use("/api/dashboard", dashboardRoutes);
 
 describe("Scan Routes Auth & Public Scan", () => {
     const userToken = makeToken({ id: 7, role: "user", plan_id: 1 });
@@ -110,5 +112,58 @@ describe("Scan Routes Auth & Public Scan", () => {
             .set("X-Forwarded-For", "203.0.113.11")
             .attach("image", Buffer.from("img"), { filename: "tile.jpg", contentType: "image/jpeg" });
         expect(otherIpRes.status).toBe(202);
+    });
+
+    it("scopes GET /api/scans/history/public to public guest scans only (userId: null)", async () => {
+        (scanService.getScanHistory as jest.Mock).mockResolvedValue([]);
+
+        const res = await request(testApp).get("/api/scans/history/public");
+
+        expect(res.status).toBe(200);
+        expect(scanService.getScanHistory).toHaveBeenCalledWith(
+            expect.objectContaining({ userId: null })
+        );
+    });
+
+    it("scopes GET /api/scans/history to current user for non-admin and all for admin", async () => {
+        (scanService.getScanHistory as jest.Mock).mockResolvedValue([]);
+        const adminToken = makeToken({ id: 99, role: "admin", plan_id: 3 });
+
+        const userRes = await request(testApp)
+            .get("/api/scans/history")
+            .set("Authorization", `Bearer ${userToken}`);
+        expect(userRes.status).toBe(200);
+        expect(scanService.getScanHistory).toHaveBeenCalledWith(
+            expect.objectContaining({ userId: 7 })
+        );
+
+        jest.clearAllMocks();
+
+        const adminRes = await request(testApp)
+            .get("/api/scans/history")
+            .set("Authorization", `Bearer ${adminToken}`);
+        expect(adminRes.status).toBe(200);
+        expect(scanService.getScanHistory).toHaveBeenCalledWith(
+            expect.objectContaining({ userId: undefined })
+        );
+    });
+
+    it("scopes GET /api/dashboard/scan-history to current user for non-admin and all for admin", async () => {
+        (scanService.getScanHistory as jest.Mock).mockResolvedValue([]);
+        const adminToken = makeToken({ id: 99, role: "admin", plan_id: 3 });
+
+        const userRes = await request(testApp)
+            .get("/api/dashboard/scan-history")
+            .set("Authorization", `Bearer ${userToken}`);
+        expect(userRes.status).toBe(200);
+        expect(scanService.getScanHistory).toHaveBeenCalledWith({ limit: 5, userId: 7 });
+
+        jest.clearAllMocks();
+
+        const adminRes = await request(testApp)
+            .get("/api/dashboard/scan-history")
+            .set("Authorization", `Bearer ${adminToken}`);
+        expect(adminRes.status).toBe(200);
+        expect(scanService.getScanHistory).toHaveBeenCalledWith({ limit: 5, userId: undefined });
     });
 });

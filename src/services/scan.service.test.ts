@@ -230,3 +230,52 @@ describe("ScanService - deleteScanById (Issue #23)", () => {
         expect(quotaService.refundUserQuota).toHaveBeenCalledWith(7, 2);
     });
 });
+
+describe("ScanService - getScanHistory isolation", () => {
+    let scanService: ScanService;
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+        scanService = new ScanService(scanRepository as any);
+    });
+
+    it("filters by user_id = null when userId is null (public guest history)", async () => {
+        (scanRepository.findAll as jest.Mock).mockResolvedValue([]);
+
+        await scanService.getScanHistory({ limit: 10, userId: null });
+
+        expect(scanRepository.findAll).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: { user_id: null },
+                limit: 10,
+            })
+        );
+    });
+
+    it("filters by user_id when userId is a number", async () => {
+        (scanRepository.findAndCountAll as jest.Mock).mockResolvedValue({ rows: [], count: 0 });
+
+        await scanService.getScanHistory({ limit: 5, userId: 7, page: 1 });
+
+        expect(scanRepository.findAndCountAll).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: { user_id: 7 },
+                limit: 5,
+                offset: 0,
+            })
+        );
+    });
+
+    it("leaves where empty only when userId is undefined (admin)", async () => {
+        (scanRepository.findAll as jest.Mock).mockResolvedValue([]);
+
+        await scanService.getScanHistory({ limit: 5 });
+
+        expect(scanRepository.findAll).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: {},
+                limit: 5,
+            })
+        );
+    });
+});

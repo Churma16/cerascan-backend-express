@@ -195,7 +195,7 @@ export class ScanService {
     async getScanHistory(options: GetScanHistoryOptions = {}): Promise<any[] | PaginatedResult<any>> {
         const { limit = 50, userId, page } = options;
         const whereClause: any = {};
-        if (userId !== undefined && userId !== null) {
+        if (userId !== undefined) {
             whereClause.user_id = userId;
         }
 
