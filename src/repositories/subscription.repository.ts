@@ -108,7 +108,7 @@ export class SubscriptionRepository {
         return await Subscription.findAll({
             where: { user_id: userId },
             include: ["plan"],
-            order: [["created_at", "DESC"]],
+            order: [["createdAt", "DESC"]],
             transaction
         });
     }

@@ -249,7 +249,7 @@ export class PaymentService {
      */
     async getAllPayments(): Promise<Payment[]> {
         return await this.paymentRepo.findAll({
-            order: [["created_at", "DESC"]]
+            order: [["createdAt", "DESC"]]
         });
     }
 

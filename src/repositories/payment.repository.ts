@@ -58,7 +58,7 @@ export class PaymentRepository {
     async findByUserId(userId: number, transaction?: Transaction): Promise<Payment[]> {
         return await Payment.findAll({
             where: { user_id: userId },
-            order: [["created_at", "DESC"]],
+            order: [["createdAt", "DESC"]],
             transaction
         });
     }

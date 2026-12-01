@@ -395,14 +395,14 @@ describe("PaymentService", () => {
     });
 
     describe("CRUD operations", () => {
-        it("should fetch all payments ordered by created_at descending", async () => {
+        it("should fetch all payments ordered by createdAt descending", async () => {
             mockPaymentRepo.findAll.mockResolvedValue([{ id: 1 }, { id: 2 }] as any);
 
             const paymentRecords = await paymentService.getAllPayments();
 
             expect(paymentRecords).toHaveLength(2);
             expect(mockPaymentRepo.findAll).toHaveBeenCalledWith({
-                order: [["created_at", "DESC"]]
+                order: [["createdAt", "DESC"]]
             });
         });
 
