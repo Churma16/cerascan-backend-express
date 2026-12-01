@@ -9,6 +9,7 @@ export interface ScanBroadcastPayload {
     prediction?: string;
     confidence_score?: number;
     inference_time?: string | number;
+    user_id?: number;
 }
 
 /**
@@ -35,7 +36,8 @@ export const handleScanBroadcastMessage = async (payload: ScanBroadcastPayload):
         scan_id: payload.scan_id || '',
         prediction: payload.prediction || '',
         confidence: payload.confidence_score || 0,
-        inference_time: String(payload.inference_time || '')
+        inference_time: String(payload.inference_time || ''),
+        user_id: payload.user_id
     };
     await NotificationService.emitScanCompleted(scanData);
 };

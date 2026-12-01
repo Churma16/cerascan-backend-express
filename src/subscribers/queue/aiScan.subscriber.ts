@@ -79,6 +79,7 @@ export class AiScanSubscriber extends BaseRabbitSubscriber {
                 await NotificationService.emitScanFailed({
                     scan_id: eventData.scan_id,
                     db_id: eventData.db_id,
+                    user_id: eventData.user_id,
                     error: error instanceof Error ? error.message : "Unknown error"
                 });
             }
