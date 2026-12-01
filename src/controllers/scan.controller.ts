@@ -26,6 +26,9 @@ export class ScanController {
 
             return sendResponse(res, 202, "Gambar diterima dan sedang diproses oleh AI", scanResult);
         } catch (error: any) {
+            if (error?.message === "Kuota scan Anda telah habis") {
+                return sendResponse(res, 403, error.message);
+            }
             console.error(`[Scan Error - ${isPublic ? "Public" : "Single"}]:`, error);
             return sendResponse(res, 500, error.message);
         }
