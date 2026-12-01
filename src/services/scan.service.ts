@@ -83,29 +83,37 @@ export class ScanService {
         }
 
         const folderName = input.folderName || (process.env.NODE_ENV === "production" ? "scans-prod/" : "scans-dev/");
-        const fileBuffer = this.extractFileBuffer(input.file);
-        const r2ObjectKey = await storageService.uploadFile(fileBuffer, input.file.mimetype, folderName);
         const scanIdentifier = this.generateScanIdentifier();
 
-        const createdScan = await this.repository.create({
-            scan_id: scanIdentifier,
-            file_name: input.file.originalname,
-            saved_file_name: r2ObjectKey,
-            prediction: "processing",
-            confidence: 0,
-            inference_time: "0ms",
-            user_id: input.userId
-        });
+        try {
+            const fileBuffer = this.extractFileBuffer(input.file);
+            const r2ObjectKey = await storageService.uploadFile(fileBuffer, input.file.mimetype, folderName);
 
-        await RabbitmqPublisher.publishEvent("scan.process", {
-            db_id: createdScan.id,
-            user_id: input.userId,
-            scan_id: scanIdentifier,
-            r2_object_key: r2ObjectKey,
-            original_name: input.file.originalname
-        });
+            const createdScan = await this.repository.create({
+                scan_id: scanIdentifier,
+                file_name: input.file.originalname,
+                saved_file_name: r2ObjectKey,
+                prediction: "processing",
+                confidence: 0,
+                inference_time: "0ms",
+                user_id: input.userId
+            });
 
-        return createdScan;
+            await RabbitmqPublisher.publishEvent("scan.process", {
+                db_id: createdScan.id,
+                user_id: input.userId,
+                scan_id: scanIdentifier,
+                r2_object_key: r2ObjectKey,
+                original_name: input.file.originalname
+            });
+
+            return createdScan;
+        } catch (error) {
+            if (input.userId) {
+                await quotaService.refundUserQuota(input.userId, 1);
+            }
+            throw error;
+        }
     }
 
     /**
@@ -138,30 +146,38 @@ export class ScanService {
         const pendingScans: Scan[] = [];
         const folderName = process.env.NODE_ENV === "production" ? "scans-prod/" : "scans-dev/";
 
-        for (const file of files) {
-            const fileBuffer = this.extractFileBuffer(file);
-            const scanIdentifier = this.generateScanIdentifier();
-            const r2ObjectKey = await storageService.uploadFile(fileBuffer, file.mimetype, folderName);
+        try {
+            for (const file of files) {
+                const fileBuffer = this.extractFileBuffer(file);
+                const scanIdentifier = this.generateScanIdentifier();
+                const r2ObjectKey = await storageService.uploadFile(fileBuffer, file.mimetype, folderName);
 
-            const createdScan = await this.repository.create({
-                scan_id: scanIdentifier,
-                file_name: file.originalname,
-                saved_file_name: r2ObjectKey,
-                prediction: "processing",
-                confidence: 0,
-                inference_time: "0ms",
-                user_id: userId
-            });
+                const createdScan = await this.repository.create({
+                    scan_id: scanIdentifier,
+                    file_name: file.originalname,
+                    saved_file_name: r2ObjectKey,
+                    prediction: "processing",
+                    confidence: 0,
+                    inference_time: "0ms",
+                    user_id: userId
+                });
 
-            await RabbitmqPublisher.publishEvent("scan.process", {
-                db_id: createdScan.id,
-                user_id: userId,
-                scan_id: scanIdentifier,
-                r2_object_key: r2ObjectKey,
-                original_name: file.originalname
-            });
+                await RabbitmqPublisher.publishEvent("scan.process", {
+                    db_id: createdScan.id,
+                    user_id: userId,
+                    scan_id: scanIdentifier,
+                    r2_object_key: r2ObjectKey,
+                    original_name: file.originalname
+                });
 
-            pendingScans.push(createdScan);
+                pendingScans.push(createdScan);
+            }
+        } catch (error) {
+            const unqueuedCount = totalImages - pendingScans.length;
+            if (userId && unqueuedCount > 0) {
+                await quotaService.refundUserQuota(userId, unqueuedCount);
+            }
+            throw error;
         }
 
         return { pendingScans, quotaExceeded: false };

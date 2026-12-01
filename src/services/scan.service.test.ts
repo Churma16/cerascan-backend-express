@@ -197,4 +197,36 @@ describe("ScanService - deleteScanById (Issue #23)", () => {
         expect(result).toBe(true);
         expect(scanRepository.destroy).toHaveBeenCalledWith(124);
     });
+
+    it("refunds 1 quota when initiateSingleScan fails after deducting quota", async () => {
+        (quotaService.checkAndDecrementQuota as jest.Mock).mockResolvedValue(true);
+        (storageService.uploadFile as jest.Mock).mockRejectedValue(new Error("R2 down"));
+
+        const file = {
+            originalname: "tile.jpg",
+            mimetype: "image/jpeg",
+            buffer: Buffer.from("img")
+        } as Express.Multer.File;
+
+        await expect(scanService.initiateSingleScan({ userId: 7, file })).rejects.toThrow("R2 down");
+        expect(quotaService.refundUserQuota).toHaveBeenCalledWith(7, 1);
+    });
+
+    it("refunds only unqueued quota when initiateBatchScans fails mid-batch", async () => {
+        (quotaService.checkAndDecrementQuota as jest.Mock).mockResolvedValue(true);
+        (storageService.uploadFile as jest.Mock)
+            .mockResolvedValueOnce("scans-dev/1.jpg")
+            .mockRejectedValueOnce(new Error("R2 timeout"));
+        (scanRepository.create as jest.Mock).mockResolvedValue({ id: 10 });
+        (RabbitmqPublisher.publishEvent as jest.Mock).mockResolvedValue(undefined);
+
+        const files = [
+            { originalname: "1.jpg", mimetype: "image/jpeg", buffer: Buffer.from("1") },
+            { originalname: "2.jpg", mimetype: "image/jpeg", buffer: Buffer.from("2") },
+            { originalname: "3.jpg", mimetype: "image/jpeg", buffer: Buffer.from("3") }
+        ] as Express.Multer.File[];
+
+        await expect(scanService.initiateBatchScans(7, files)).rejects.toThrow("R2 timeout");
+        expect(quotaService.refundUserQuota).toHaveBeenCalledWith(7, 2);
+    });
 });
