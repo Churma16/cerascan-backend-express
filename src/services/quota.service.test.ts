@@ -330,7 +330,7 @@ describe("QuotaService", () => {
 
             expect(checkResult).toBe(true);
             expect(mockQuotaRepository.findByUserId).toHaveBeenCalledWith(targetUserId);
-            expect(mockRedisClient.set).toHaveBeenCalledWith(quotaKey, "20", "EX", 86400);
+            expect(mockRedisClient.set).toHaveBeenCalledWith(quotaKey, "20", { EX: 86400, NX: true });
             expect(mockRedisClient.decrBy).toHaveBeenCalledWith(quotaKey, 1);
         });
 

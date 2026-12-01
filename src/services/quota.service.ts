@@ -221,7 +221,7 @@ export class QuotaService {
 
             const remaining = userQuotaRecord.total_quota - userQuotaRecord.used_quota;
             currentQuota = remaining.toString();
-            await redis.set(quotaKey, currentQuota, "EX", 86400);
+            await redis.set(quotaKey, currentQuota, { EX: 86400, NX: true });
         }
 
         if (parseInt(currentQuota) < totalImages) {
@@ -288,7 +288,7 @@ export class QuotaService {
             if (userQuotaRecord) {
                 const remaining = userQuotaRecord.total_quota - userQuotaRecord.used_quota;
                 currentQuota = remaining >= 0 ? remaining.toString() : "0";
-                await redis.set(quotaKey, currentQuota, "EX", 86400);
+                await redis.set(quotaKey, currentQuota, { EX: 86400, NX: true });
             } else {
                 currentQuota = "0";
             }
