@@ -5,6 +5,7 @@ import { PlanRepository } from "../repositories/plan.repository";
 import { snap } from "../config/midtransClient";
 import { RabbitmqPublisher } from "../transport/rabbitmq/infrastructure/rabbitmq.publisher";
 import { UserPlanLifecycleService } from "./userPlanLifecycle.service";
+import { EmailService } from "../adapters/email.adapter";
 import { Payment } from "../models";
 import sequelize from "../config/databaseClient";
 
@@ -30,6 +31,12 @@ jest.mock("../transport/rabbitmq/infrastructure/rabbitmq.publisher", () => ({
 jest.mock("./userPlanLifecycle.service", () => ({
     UserPlanLifecycleService: {
         assignPlan: jest.fn()
+    }
+}));
+
+jest.mock("../adapters/email.adapter", () => ({
+    EmailService: {
+        sendPaymentEmail: jest.fn()
     }
 }));
 
@@ -86,7 +93,8 @@ describe("PaymentService", () => {
         } as unknown as jest.Mocked<PaymentRepository>;
 
         mockUserRepo = {
-            findById: jest.fn()
+            findById: jest.fn(),
+            findByPk: jest.fn()
         } as unknown as jest.Mocked<UserRepository>;
 
         mockPlanRepo = {
@@ -458,6 +466,49 @@ describe("PaymentService", () => {
             expect(kpiResult.revenue.total).toBe(50000);
             expect(kpiResult.revenue.growth_percentage).toBe(100);
             expect(kpiResult.revenue.is_positive).toBe(true);
+        });
+    });
+
+    describe("sendPaymentConfirmationEmail", () => {
+        it("should fetch user and plan and delegate to EmailService.sendPaymentEmail", async () => {
+            mockUserRepo.findByPk.mockResolvedValue({
+                id: 10,
+                email: "budi@example.com",
+                full_name: "Budi"
+            } as any);
+            mockPlanRepo.findByPk.mockResolvedValue({
+                id: 2,
+                name: "Pro",
+                price: 25000
+            } as any);
+
+            await paymentService.sendPaymentConfirmationEmail("CSCN-10-2-1700000000");
+
+            expect(mockUserRepo.findByPk).toHaveBeenCalledWith(10);
+            expect(mockPlanRepo.findByPk).toHaveBeenCalledWith(2);
+            expect(EmailService.sendPaymentEmail).toHaveBeenCalledWith({
+                toEmail: "budi@example.com",
+                fullName: "Budi",
+                orderId: "CSCN-10-2-1700000000",
+                planName: "Pro",
+                planPrice: 25000
+            });
+        });
+
+        it("should return early without querying DB when orderId format is invalid", async () => {
+            await paymentService.sendPaymentConfirmationEmail("INVALID");
+
+            expect(mockUserRepo.findByPk).not.toHaveBeenCalled();
+            expect(EmailService.sendPaymentEmail).not.toHaveBeenCalled();
+        });
+
+        it("should not call EmailService when user is not found", async () => {
+            mockUserRepo.findByPk.mockResolvedValue(null);
+
+            await paymentService.sendPaymentConfirmationEmail("CSCN-999-2-1700000000");
+
+            expect(mockUserRepo.findByPk).toHaveBeenCalledWith(999);
+            expect(EmailService.sendPaymentEmail).not.toHaveBeenCalled();
         });
     });
 });

@@ -271,9 +271,11 @@ export class PaymentService {
     }
     async sendPaymentConfirmationEmail(orderId: string): Promise<void> {
         try {
-            const segments = orderId.split("-");
-            const userId = Number(segments[1]);
-            const planId = Number(segments[2]);
+            const { userId, planId } = this.parseOrderId(orderId);
+            if (!userId || !planId) {
+                log.error("PaymentService", `Invalid orderId format for payment email: ${orderId}`);
+                return;
+            }
 
             const user = await this.userRepo.findByPk(userId);
             if (!user) throw new Error(`User ID ${userId} tidak ditemukan`);
