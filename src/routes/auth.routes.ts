@@ -17,8 +17,6 @@ import passport from "passport";
 const router = Router();
 
 router.post("/register", validate(registerSchema), AuthController.register);
-// shortcut: alias /v2/register to single handler until frontend migrates all callers to /register
-router.post("/v2/register", validate(registerSchema), AuthController.register);
 router.post("/login", validate(loginSchema), AuthController.login);
 router.post("/change-password", requireAuth, validate(changePasswordSchema), AuthController.changePassword);
 router.post("/forgot-password", forgotPasswordLimiter, validate(forgotPasswordSchema), AuthController.forgotPassword);

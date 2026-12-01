@@ -28,20 +28,17 @@ describe("Auth Register Routes (Unified)", () => {
         jest.clearAllMocks();
     });
 
-    it.each(["/auth/register", "/auth/v2/register"])(
-        "POST %s should register via unified handler and return 201",
-        async (endpoint) => {
-            const mockUser = { id: 1, full_name: "Budi Santoso", email: "budi@example.com", role: "user", plan_id: 1 };
-            (authService.register as jest.Mock).mockResolvedValue(mockUser);
+    it("POST /auth/register should register via unified handler and return 201", async () => {
+        const mockUser = { id: 1, full_name: "Budi Santoso", email: "budi@example.com", role: "user", plan_id: 1 };
+        (authService.register as jest.Mock).mockResolvedValue(mockUser);
 
-            const res = await request(testApp).post(endpoint).send(validPayload);
+        const res = await request(testApp).post("/auth/register").send(validPayload);
 
-            expect(res.status).toBe(201);
-            expect(res.body.meta).toMatchObject({ code: 201, status: "success", message: "Registrasi berhasil" });
-            expect(res.body.data).toEqual(mockUser);
-            expect(authService.register).toHaveBeenCalledWith(validPayload);
-        }
-    );
+        expect(res.status).toBe(201);
+        expect(res.body.meta).toMatchObject({ code: 201, status: "success", message: "Registrasi berhasil" });
+        expect(res.body.data).toEqual(mockUser);
+        expect(authService.register).toHaveBeenCalledWith(validPayload);
+    });
 
     it("should return 400 when email is already registered", async () => {
         (authService.register as jest.Mock).mockRejectedValue(new Error("Email sudah terdaftar"));
