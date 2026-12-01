@@ -54,10 +54,16 @@ export class SubscriptionController {
      * @param req - Express request with subscription ID in params.
      * @param res - Express response.
      */
-    static async getById(req: Request, res: Response) {
+    static async getById(req: AuthRequest, res: Response) {
         try {
             const { id } = req.params as unknown as SubscriptionIdParamDto;
             const subscription = await subscriptionService.getSubscriptionById(id);
+
+            const currentUser = req.user;
+            if (!currentUser || (currentUser.role !== "admin" && Number(currentUser.id) !== Number(subscription.user_id))) {
+                return sendResponse(res, 403, "Akses ditolak");
+            }
+
             return sendResponse(res, 200, "Subscription berhasil diambil", subscription);
         } catch (error: any) {
             return sendResponse(res, 404, error.message || "Terjadi kesalahan pada server");
@@ -70,9 +76,14 @@ export class SubscriptionController {
      * @param req - Express request with user_id in params.
      * @param res - Express response.
      */
-    static async getByUserId(req: Request, res: Response) {
+    static async getByUserId(req: AuthRequest, res: Response) {
         try {
             const { user_id } = req.params as unknown as UserIdParamDto;
+            const currentUser = req.user;
+            if (!currentUser || (currentUser.role !== "admin" && Number(currentUser.id) !== Number(user_id))) {
+                return sendResponse(res, 403, "Akses ditolak");
+            }
+
             const subscriptions = await subscriptionService.getSubscriptionsByUserId(user_id);
             return sendResponse(res, 200, "Daftar subscription user berhasil diambil", subscriptions);
         } catch (error: any) {

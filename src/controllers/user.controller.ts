@@ -25,12 +25,17 @@ export class UserController {
      * @param req - Express request with user ID in params.
      * @param res - Express response.
      */
-    static async getById(req: Request, res: Response) {
+    static async getById(req: AuthRequest, res: Response) {
         try {
             const { id } = req.params;
             const userId = parseInt(id as string);
             if (isNaN(userId)) {
                 return sendResponse(res, 400, "ID tidak valid");
+            }
+
+            const currentUser = req.user;
+            if (!currentUser || (currentUser.role !== "admin" && Number(currentUser.id) !== userId)) {
+                return sendResponse(res, 403, "Akses ditolak");
             }
 
             const user = await userService.getUserById(userId);

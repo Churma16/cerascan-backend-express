@@ -14,7 +14,7 @@ const router = Router();
 router.use(requireAuth);
 
 router.post("/", requireRole(["admin"]), validate(createSubscriptionSchema), SubscriptionController.create);
-router.get("/", SubscriptionController.getAll);
+router.get("/", requireRole(["admin"]), SubscriptionController.getAll);
 router.get("/me/active", SubscriptionController.getCurrentUserActivePlan);
 router.get("/user/me", SubscriptionController.getCurrentUserSubscriptionHistory);
 router.get("/user/:user_id", validate({ params: userIdParamSchema }), SubscriptionController.getByUserId);
