@@ -648,7 +648,7 @@ export class BaselineController {
                 }
                 const remaining = userQuotaRecord.total_quota - userQuotaRecord.used_quota;
                 currentQuota = remaining.toString();
-                await redis.set(quotaKey, currentQuota, "EX", 86400);
+                await redis.set(quotaKey, currentQuota, { EX: 86400 });
             }
 
             if (parseInt(currentQuota) < amount) {

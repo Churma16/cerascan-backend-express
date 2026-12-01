@@ -15,8 +15,14 @@ export class CacheMiddleware {
             const userRole = req.user?.role;
             let cacheKey = keyPrefix;
 
-            if (userId && (keyPrefix === 'dashboard:kpi' || keyPrefix === 'dashboard:trend')) {
-                cacheKey = `${keyPrefix}:${userId}`;
+            if (keyPrefix === 'dashboard:kpi') {
+                cacheKey = userRole === 'admin'
+                    ? 'dashboard:kpi:admin'
+                    : (userId ? `dashboard:kpi:${userId}` : keyPrefix);
+            } else if (keyPrefix === 'dashboard:trend') {
+                cacheKey = (userRole !== 'admin' && userId)
+                    ? `dashboard:trend:${userId}`
+                    : 'dashboard:trend';
             }
 
             try {
@@ -30,7 +36,7 @@ export class CacheMiddleware {
                 const parsedData = JSON.parse(cachedData);
 
                 if (isMulti) {
-                    return sendResponseMulti(res, 200, "Data berhasil diambil dari cache", parsedData);
+                    return sendResponseMulti(res, 200, "Data berhasil diambil dari cache", parsedData, 'cache');
                 }
                 return sendResponse(res, 200, "Data berhasil diambil dari cache", parsedData, 'cache');
             } catch (error) {
