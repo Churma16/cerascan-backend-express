@@ -44,7 +44,6 @@
     "sequelize": "^6.37.8",
     "sequelize-typescript": "^2.1.6",
     "socket.io": "^4.8.3",
-    "uuid": "^14.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -62,7 +61,6 @@
     "@types/passport-google-oauth20": "^2.0.17",
     "@types/socket.io": "^3.0.1",
     "@types/supertest": "^6.0.2",
-    "@types/uuid": "^10.0.0",
     "@vercel/ncc": "^0.38.4",
     "eslint": "^10.4.0",
     "globals": "^17.6.0",
