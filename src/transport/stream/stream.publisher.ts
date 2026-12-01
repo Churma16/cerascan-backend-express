@@ -1,5 +1,5 @@
-import { getRabbitChannel } from "../../config/rabbitmqClient";
-import { getKafkaProducer } from "../../config/kafkaClient";
+import { getRabbitChannel } from "../../config/rabbitmq";
+import { getKafkaProducer } from "../../config/kafka";
 import { handleScanPersistenceMessage } from "../../subscribers/streams/handlers/scanPersistence.handler";
 import { handleAnalyticsMessage } from "../../subscribers/streams/handlers/scanAnalytics.handler";
 import { handleScanBroadcastMessage } from "../../subscribers/streams/handlers/scanBroadcast.handler";

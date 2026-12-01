@@ -1,13 +1,13 @@
 import { QuotaService } from "./quota.service";
 import { QuotaRepository } from "../repositories/quota.repository";
-import { getRedisClient } from "../config/redisClient";
-import { getSocket } from "../config/websocketClient";
-import { sseClient } from "../config/sseClient";
+import { getRedisClient } from "../config/redis";
+import { getSocket } from "../config/websocket";
+import { sseClient } from "../config/sse";
 import { UserQuotaAttributes } from "../models/userQuota.model";
 
-jest.mock("../config/redisClient");
-jest.mock("../config/websocketClient");
-jest.mock("../config/sseClient");
+jest.mock("../config/redis");
+jest.mock("../config/websocket");
+jest.mock("../config/sse");
 jest.mock("../utils/logger.util", () => ({
     log: {
         info: jest.fn(),

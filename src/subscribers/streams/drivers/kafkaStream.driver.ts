@@ -1,4 +1,4 @@
-import { kafka, connectKafkaProducer } from "../../../config/kafkaClient";
+import { kafka, connectKafkaProducer } from "../../../config/kafka";
 import { log } from "../../../utils/logger.util";
 import { IStreamConsumerDriver, StreamConsumerItem } from "./streamDriver.interface";
 

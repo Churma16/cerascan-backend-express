@@ -3,7 +3,7 @@ import { UserRepository } from "../repositories/user.repository";
 import { UserOtpRepository } from "../repositories/userOtp.repository";
 import { UserPlanLifecycleService } from "./userPlanLifecycle.service";
 import { EmailService } from "../clients/email.client";
-import sequelize from "../config/databaseClient";
+import sequelize from "../config/database";
 import * as authUtil from "../utils/auth.util";
 
 jest.mock("./userPlanLifecycle.service");

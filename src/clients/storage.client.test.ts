@@ -1,19 +1,19 @@
 import { StorageService } from "./storage.client";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { r2Client } from "../config/r2Client";
-import { getRedisClient } from "../config/redisClient";
+import { r2Client } from "../config/r2";
+import { getRedisClient } from "../config/redis";
 
 jest.mock("@aws-sdk/s3-request-presigner", () => ({
     getSignedUrl: jest.fn(),
 }));
 
-jest.mock("../config/r2Client", () => ({
+jest.mock("../config/r2", () => ({
     r2Client: {
         send: jest.fn(),
     },
 }));
 
-jest.mock("../config/redisClient", () => ({
+jest.mock("../config/redis", () => ({
     getRedisClient: jest.fn(),
 }));
 

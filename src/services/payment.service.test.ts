@@ -2,18 +2,18 @@ import { PaymentService } from "./payment.service";
 import { PaymentRepository } from "../repositories/payment.repository";
 import { UserRepository } from "../repositories/user.repository";
 import { PlanRepository } from "../repositories/plan.repository";
-import { snap } from "../config/midtransClient";
+import { snap } from "../config/midtrans";
 import { RabbitmqPublisher } from "../transport/rabbitmq/infrastructure/rabbitmq.publisher";
 import { UserPlanLifecycleService } from "./userPlanLifecycle.service";
 import { EmailService } from "../clients/email.client";
 import { Payment } from "../models";
-import sequelize from "../config/databaseClient";
+import sequelize from "../config/database";
 
-jest.mock("../config/databaseClient", () => ({
+jest.mock("../config/database", () => ({
     transaction: jest.fn()
 }));
 
-jest.mock("../config/midtransClient", () => ({
+jest.mock("../config/midtrans", () => ({
     snap: {
         createTransaction: jest.fn(),
         transaction: {

@@ -4,9 +4,9 @@ import { userRepository } from "../repositories/user.repository";
 import { subscriptionRepository } from "../repositories/subscription.repository";
 import { quotaLedgerRepository } from "../repositories/quotaLedger.repository";
 import { quotaService } from "./quota.service";
-import sequelize from "../config/databaseClient";
+import sequelize from "../config/database";
 
-jest.mock("../config/databaseClient", () => ({
+jest.mock("../config/database", () => ({
     transaction: jest.fn()
 }));
 

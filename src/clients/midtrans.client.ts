@@ -1,4 +1,4 @@
-import { snap } from "../config/midtransClient";
+import { snap } from "../config/midtrans";
 
 /** Outbound client for Midtrans Snap payment gateway API calls. */
 export class MidtransClient {

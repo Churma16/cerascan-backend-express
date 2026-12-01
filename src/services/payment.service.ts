@@ -1,5 +1,5 @@
 import { CreationAttributes } from "sequelize";
-import sequelize from "../config/databaseClient";
+import sequelize from "../config/database";
 import { MidtransClient } from "../clients/midtrans.client";
 import { EmailService } from "../clients/email.client";
 import { paymentRepository, PaymentRepository } from "../repositories/payment.repository";

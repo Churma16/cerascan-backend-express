@@ -1,5 +1,5 @@
 import cron from "node-cron";
-import { getRedisClient } from "../config/redisClient";
+import { getRedisClient } from "../config/redis";
 import { quotaService } from "../services/quota.service";
 import { userService } from "../services/user.service";
 import { leaderboardService } from "../services/leaderboard.service";

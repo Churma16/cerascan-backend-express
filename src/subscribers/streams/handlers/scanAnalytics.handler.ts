@@ -1,5 +1,5 @@
 import { scanService } from "../../../services/scan.service";
-import { getRedisClient } from "../../../config/redisClient";
+import { getRedisClient } from "../../../config/redis";
 
 /**
  * Antarmuka payload data analitik scan.
