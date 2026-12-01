@@ -11,6 +11,7 @@ export interface InitiateSingleScanInput {
     userId: number | undefined;
     file: Express.Multer.File;
     folderName?: string;
+    isPublic?: boolean;
 }
 
 export interface PaginatedResult<T> {
@@ -65,6 +66,10 @@ export class ScanService {
      * @throws Error if the user's scan quota is exhausted or the file buffer is unavailable.
      */
     async initiateSingleScan(input: InitiateSingleScanInput): Promise<Scan> {
+        if (!input.isPublic && !input.userId) {
+            throw new Error("User ID wajib diisi untuk scan terautentikasi");
+        }
+
         if (input.userId) {
             const hasQuota = await quotaService.checkAndDecrementQuota(input.userId, 1);
             if (!hasQuota) {
