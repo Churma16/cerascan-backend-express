@@ -21,9 +21,9 @@ const colors = {
 };
 
 /**
- * Memformat tag log dengan warna latar belakang pastel sesuai konteksnya.
- * @param tag Nama tag atau komponen sumber log.
- * @returns String tag yang sudah diberi kode warna ANSI.
+ * Formats a log tag with a pastel background ANSI color based on its component name.
+ * @param tag Log tag or component name.
+ * @returns ANSI-styled tag string.
  */
 const getStyledTag = (tag: string): string => {
     const key = tag.toLowerCase().trim();
@@ -67,47 +67,47 @@ const getStyledTag = (tag: string): string => {
 
 export const log = {
     /**
-     * Mencatat pesan informasi ke stdout dengan tag berwarna.
-     * @param tag Nama tag atau komponen sumber log.
-     * @param message Pesan utama yang dicatat.
-     * @param args Argumen tambahan untuk `console.log`.
+     * Logs an info message to stdout with a colored tag.
+     * @param tag Log tag or component name.
+     * @param message Main log message.
+     * @param args Additional arguments forwarded to `console.log`.
      */
     info: (tag: string, message: any, ...args: any[]) => {
         console.log(`${getStyledTag(tag)} ${message}`, ...args);
     },
     /**
-     * Mencatat pesan sukses ke stdout dengan teks hijau.
-     * @param tag Nama tag atau komponen sumber log.
-     * @param message Pesan utama yang dicatat.
-     * @param args Argumen tambahan untuk `console.log`.
+     * Logs a success message to stdout in green text.
+     * @param tag Log tag or component name.
+     * @param message Main log message.
+     * @param args Additional arguments forwarded to `console.log`.
      */
     success: (tag: string, message: any, ...args: any[]) => {
         console.log(`${getStyledTag(tag)} ${colors.textGreen}${message}${colors.reset}`, ...args);
     },
     /**
-     * Mencatat pesan peringatan ke stdout dengan tag dan teks kuning.
-     * @param tag Nama tag atau komponen sumber log.
-     * @param message Pesan utama yang dicatat.
-     * @param args Argumen tambahan untuk `console.log`.
+     * Logs a warning message to stdout with a yellow tag and text.
+     * @param tag Log tag or component name.
+     * @param message Main warning message.
+     * @param args Additional arguments forwarded to `console.log`.
      */
     warn: (tag: string, message: any, ...args: any[]) => {
         const styledTag = `${colors.bgPastelYellow}${colors.textBlack} ${tag} ${colors.reset}`;
         console.log(`${styledTag} ${colors.textYellow}${message}${colors.reset}`, ...args);
     },
     /**
-     * Mencatat pesan error ke stderr dengan tag merah.
-     * @param tag Nama tag atau komponen sumber log.
-     * @param message Pesan utama yang dicatat.
-     * @param args Argumen tambahan untuk `console.error`.
+     * Logs an error message to stderr with a red tag.
+     * @param tag Log tag or component name.
+     * @param message Main error message.
+     * @param args Additional arguments forwarded to `console.error`.
      */
     error: (tag: string, message: any, ...args: any[]) => {
         const styledTag = `${colors.bgPastelRed}${colors.textBlack} ${tag} ${colors.reset}`;
         console.error(`${styledTag} ${colors.textBlack}${message}${colors.reset}`, ...args);
     },
     /**
-     * Mencatat pesan sistem ke stdout dengan teks magenta tebal.
-     * @param message Pesan sistem yang dicatat.
-     * @param args Argumen tambahan untuk `console.log`.
+     * Logs a system message to stdout in bold magenta text.
+     * @param message System message to log.
+     * @param args Additional arguments forwarded to `console.log`.
      */
     system: (message: any, ...args: any[]) => {
         console.log(`${colors.bright}${colors.textMagenta}${message}${colors.reset}`, ...args);

@@ -9,12 +9,12 @@ export class DashboardService {
     private static scanTrendHandler = new GetScanTrendQueryHandler();
 
     /**
-     * Mengambil data KPI dashboard sesuai peran pengguna (admin atau user biasa).
-     * Jika `userId` tidak tersedia untuk non-admin, fallback ke KPI admin.
+     * Fetches dashboard KPI data based on the user's role (admin or regular user).
+     * Falls back to admin KPIs if `userId` is missing for a non-admin user.
      *
-     * @param userId - ID pengguna (opsional).
-     * @param userRole - Peran pengguna, misalnya `"admin"` (opsional).
-     * @returns Data ringkasan KPI dashboard.
+     * @param userId - User ID (optional).
+     * @param userRole - User role, e.g. `"admin"` (optional).
+     * @returns Dashboard KPI summary data.
      */
     static async getDashboardKPI(userId?: number, userRole?: string): Promise<DashboardKpiResponseDto> {
         if (userRole === "admin") {
@@ -25,17 +25,17 @@ export class DashboardService {
             return await this.userKpiHandler.execute(userId);
         }
 
-        // Fallback jika tidak ada userId
+        // Fallback when userId is not provided
         return await this.adminKpiHandler.execute();
     }
 
     /**
-     * Mengambil tren jumlah pemindaian harian dalam rentang hari tertentu.
+     * Fetches daily scan count trends over the given number of days.
      *
-     * @param limitDays - Jumlah hari ke belakang yang ditampilkan (default: 7).
-     * @param userId - ID pengguna untuk filter data milik user (opsional).
-     * @param userRole - Peran pengguna untuk menentukan cakupan data (opsional).
-     * @returns Daftar item tren pemindaian harian.
+     * @param limitDays - Number of past days to include (default: 7).
+     * @param userId - User ID to filter user-owned data (optional).
+     * @param userRole - User role to determine data scope (optional).
+     * @returns List of daily scan trend items.
      */
     static async getScanTrend(
         limitDays: number = 7,

@@ -7,22 +7,22 @@ export class PaymentNotificationSubscriber extends BaseRabbitSubscriber {
     protected readonly routingKeys = ['payment.success', 'payment.failed'];
 
     /**
-     * Mengambil ID unik pesan dari kombinasi `orderId` dan `routingKey`.
+     * Returns a unique message ID combining `orderId` and `routingKey`.
      *
-     * @param eventData - Data payload event pembayaran.
-     * @param routingKey - Routing key pesan.
-     * @returns String gabungan `orderId` dan `routingKey`.
+     * @param eventData - Payment event payload data.
+     * @param routingKey - Routing key of the message.
+     * @returns Combined `orderId` and `routingKey` string.
      */
     protected getMessageId(eventData: any, routingKey: string): string {
         return `${eventData?.orderId || 'unknown'}-${routingKey}`;
     }
 
     /**
-     * Mengirim notifikasi real-time sesuai status pembayaran (`payment.success` atau `payment.failed`).
+     * Sends a real-time notification based on the payment status (`payment.success` or `payment.failed`).
      *
-     * @param eventData - Data payload event pembayaran.
-     * @param routingKey - Routing key pesan.
-     * @returns Promise yang selesai setelah notifikasi dikirim.
+     * @param eventData - Payment event payload data.
+     * @param routingKey - Routing key of the message.
+     * @returns Promise that resolves after the notification is sent.
      */
     protected async processMessage(eventData: any, routingKey: string): Promise<void> {
         if (routingKey === 'payment.success') {

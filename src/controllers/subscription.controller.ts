@@ -12,10 +12,10 @@ import { UserIdParamDto } from "../schemas/quota.schema";
 
 export class SubscriptionController {
     /**
-     * Membuat data langganan baru untuk pengguna.
+     * Creates a new subscription for a user.
      *
-     * @param req - Request Express berisi user_id, plan_id, status, acquisition_method, dan note pada body.
-     * @param res - Response Express.
+     * @param req - Express request with user_id, plan_id, status, acquisition_method, and note in body.
+     * @param res - Express response.
      */
     static async create(req: Request, res: Response) {
         try {
@@ -34,10 +34,10 @@ export class SubscriptionController {
     }
 
     /**
-     * Mengambil seluruh daftar langganan yang aktif.
+     * Fetches all active subscriptions.
      *
-     * @param req - Request Express.
-     * @param res - Response Express.
+     * @param req - Express request.
+     * @param res - Express response.
      */
     static async getAll(req: Request, res: Response) {
         try {
@@ -49,10 +49,10 @@ export class SubscriptionController {
     }
 
     /**
-     * Mengambil detail langganan berdasarkan id.
+     * Fetches subscription details by ID.
      *
-     * @param req - Request Express berisi id langganan di params.
-     * @param res - Response Express.
+     * @param req - Express request with subscription ID in params.
+     * @param res - Express response.
      */
     static async getById(req: Request, res: Response) {
         try {
@@ -65,10 +65,10 @@ export class SubscriptionController {
     }
 
     /**
-     * Mengambil daftar langganan milik pengguna tertentu berdasarkan user_id.
+     * Fetches subscriptions for a specific user by user_id.
      *
-     * @param req - Request Express berisi user_id di params.
-     * @param res - Response Express.
+     * @param req - Express request with user_id in params.
+     * @param res - Express response.
      */
     static async getByUserId(req: Request, res: Response) {
         try {
@@ -81,10 +81,10 @@ export class SubscriptionController {
     }
 
     /**
-     * Memperbarui data langganan berdasarkan id.
+     * Updates a subscription by ID.
      *
-     * @param req - Request Express berisi id di params dan data pembaruan pada body.
-     * @param res - Response Express.
+     * @param req - Express request with ID in params and update payload in body.
+     * @param res - Express response.
      */
     static async update(req: Request, res: Response) {
         try {
@@ -98,10 +98,10 @@ export class SubscriptionController {
     }
 
     /**
-     * Menghapus data langganan berdasarkan id.
+     * Deletes a subscription by ID.
      *
-     * @param req - Request Express berisi id langganan di params.
-     * @param res - Response Express.
+     * @param req - Express request with subscription ID in params.
+     * @param res - Express response.
      */
     static async delete(req: Request, res: Response) {
         try {
@@ -114,10 +114,10 @@ export class SubscriptionController {
     }
 
     /**
-     * Mengambil paket langganan yang sedang aktif milik pengguna yang login.
+     * Fetches the logged-in user's currently active subscription plan.
      *
-     * @param req - Request terautentikasi berisi data user.
-     * @param res - Response Express.
+     * @param req - Authenticated request containing user data.
+     * @param res - Express response.
      */
     static async getCurrentUserActivePlan(req: AuthRequest, res: Response) {
         try {
@@ -134,10 +134,10 @@ export class SubscriptionController {
     }
 
     /**
-     * Mengambil riwayat langganan milik pengguna yang sedang login.
+     * Fetches the logged-in user's subscription history.
      *
-     * @param req - Request terautentikasi berisi data user.
-     * @param res - Response Express.
+     * @param req - Authenticated request containing user data.
+     * @param res - Express response.
      */
     static async getCurrentUserSubscriptionHistory(req: AuthRequest, res: Response) {
         try {
@@ -154,10 +154,10 @@ export class SubscriptionController {
     }
 
     /**
-     * Memberikan paket langganan secara langsung kepada pengguna (misalnya oleh admin).
+     * Grants a subscription directly to a user (e.g., by an admin).
      *
-     * @param req - Request Express berisi user_id, plan_id, acquisition_method, dan note pada body.
-     * @param res - Response Express.
+     * @param req - Express request with user_id, plan_id, acquisition_method, and note in body.
+     * @param res - Express response.
      */
     static async giveSubscription(req: Request, res: Response) {
         try {

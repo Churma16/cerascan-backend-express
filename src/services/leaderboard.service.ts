@@ -20,22 +20,21 @@ export class LeaderboardService {
     }
 
     /**
-     * Menghitung rasio cacat (defect) terhadap total pemindaian.
+     * Calculates the defect ratio against total scans.
      *
-     * @param totalScans - Jumlah total pemindaian.
-     * @param defectScans - Jumlah pemindaian yang terdeteksi cacat.
-     * @returns Nilai rasio antara 0 dan 1.
+     * @param totalScans - Total number of scans.
+     * @param defectScans - Number of scans with a detected defect.
+     * @returns Ratio between 0 and 1.
      */
     calculateDefectRatio(totalScans: number, defectScans: number): number {
         return totalScans > 0 ? defectScans / totalScans : 0;
     }
 
     /**
-     * Membangun ulang cache leaderboard di Redis untuk periode tertentu
-     * berdasarkan data riwayat pemindaian di database.
+     * Rebuilds the Redis leaderboard cache for a given period from scan history in the database.
      *
-     * @param redis - Instance klien Redis.
-     * @param period - Periode bulan dalam format `YYYY-MM`.
+     * @param redis - Redis client instance.
+     * @param period - Month period in `YYYY-MM` format.
      */
     async rebuildLeaderboardCache(redis: any, period: string): Promise<void> {
         console.log(`[Leaderboard] Rebuilding cache for period: ${period}`);
@@ -97,11 +96,11 @@ export class LeaderboardService {
     }
 
     /**
-     * Mengambil daftar peringkat pengguna teratas pada bulan berjalan dari Redis.
-     * Jika cache belum tersedia, cache dibangun ulang dari database terlebih dahulu.
+     * Fetches the top-ranked users for the current month from Redis.
+     * Rebuilds the cache from the database first if the key does not exist.
      *
-     * @param limit - Jumlah maksimum pengguna yang ditampilkan (default: 10).
-     * @returns Daftar entri leaderboard beserta peringkat, profil singkat, dan rasio cacat.
+     * @param limit - Maximum number of users to return (default: 10).
+     * @returns List of leaderboard entries with rank, user profile, and defect ratio.
      */
     async getMonthlyLeaderboard(limit: number = 10): Promise<any[]> {
         const redis = getRedisClient();
@@ -166,9 +165,9 @@ export class LeaderboardService {
     }
 
     /**
-     * Menyinkronkan data leaderboard bulan berjalan dari Redis ke tabel arsip MySQL.
+     * Syncs the current month's leaderboard data from Redis to the MySQL archive table.
      *
-     * @param customRedis - Instance klien Redis opsional.
+     * @param customRedis - Optional Redis client instance.
      */
     async syncLeaderboardToDb(customRedis?: any): Promise<void> {
         const redis = customRedis || getRedisClient();
@@ -222,11 +221,10 @@ export class LeaderboardService {
     }
 
     /**
-     * Mencatat penambahan statistik pemindaian yang selesai ke cache leaderboard Redis
-     * untuk periode bulan berjalan.
+     * Increments completed scan stats in the Redis leaderboard cache for the current month.
      *
-     * @param userId - ID pengguna yang melakukan pemindaian.
-     * @param prediction - Hasil prediksi pemindaian (selain `"normal"` dihitung sebagai cacat).
+     * @param userId - ID of the user who performed the scan.
+     * @param prediction - Scan prediction result (anything other than `"normal"` counts as a defect).
      */
     async recordCompletedScan(userId: number, prediction: string): Promise<void> {
         try {

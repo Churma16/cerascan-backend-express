@@ -18,11 +18,11 @@ export interface AuthRequest extends Request {
 }
 
 /**
- * Memverifikasi token JWT pada header Authorization dan menempelkan data pengguna ke `req.user`.
- * @param req Objek request Express.
- * @param res Objek response Express.
- * @param next Fungsi next middleware.
- * @returns Response 401 jika token tidak ada atau tidak valid, atau lanjut ke middleware berikutnya.
+ * Verifies the JWT in the Authorization header and attaches the decoded user to `req.user`.
+ * @param req Express request object.
+ * @param res Express response object.
+ * @param next Express next middleware function.
+ * @returns 401 response if the token is missing or invalid, otherwise calls `next()`.
  */
 export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction) => {
     const authHeader = req.headers.authorization;
@@ -43,9 +43,9 @@ export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction)
 };
 
 /**
- * Membuat middleware untuk membatasi akses berdasarkan daftar role yang diizinkan.
- * @param roles Daftar role yang diizinkan mengakses endpoint.
- * @returns Middleware Express yang memeriksa `req.user.role`.
+ * Creates middleware that restricts access to users with one of the allowed roles.
+ * @param roles List of roles allowed to access the endpoint.
+ * @returns Express middleware that checks `req.user.role`.
  */
 export const requireRole = (roles: string[]) => {
     return (req: AuthRequest, res: Response, next: NextFunction) => {

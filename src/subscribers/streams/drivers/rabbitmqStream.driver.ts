@@ -3,15 +3,15 @@ import { log } from "../../../utils/logger.util";
 import { IStreamConsumerDriver, StreamConsumerItem } from "./streamDriver.interface";
 
 /**
- * Driver stream consumer berbasis RabbitMQ Streams (digunakan untuk lingkungan production).
+ * RabbitMQ Streams consumer driver (used for production environments).
  */
 export class RabbitMQStreamDriver implements IStreamConsumerDriver {
     /**
-     * Menghubungkan ke RabbitMQ, menyiapkan fanout exchange, dan mendaftarkan seluruh stream consumer.
+     * Connects to RabbitMQ, sets up the fanout exchange, and registers all stream consumers.
      *
-     * @param streamTarget - Nama dasar stream RabbitMQ.
-     * @param consumers - Daftar consumer beserta handler masing-masing.
-     * @returns Promise yang selesai setelah semua consumer terdaftar.
+     * @param streamTarget - Base name of the RabbitMQ stream.
+     * @param consumers - List of consumers and their handlers.
+     * @returns Promise that resolves after all consumers are registered.
      */
     async start(streamTarget: string, consumers: StreamConsumerItem[]): Promise<void> {
         await connectRabbitMQ();
@@ -33,13 +33,13 @@ export class RabbitMQStreamDriver implements IStreamConsumerDriver {
     }
 
     /**
-     * Membuat stream queue, melakukan binding ke exchange, dan mulai mengonsumsi pesan.
+     * Creates a stream queue, binds it to the exchange, and starts consuming messages.
      *
-     * @param channel - Channel RabbitMQ aktif.
-     * @param streamTarget - Nama dasar stream RabbitMQ.
-     * @param exchangeName - Nama fanout exchange sumber pesan.
-     * @param consumerDef - Definisi consumer yang berisi `name`, `groupId`, dan `handler`.
-     * @returns Promise yang selesai setelah consumer aktif.
+     * @param channel - Active RabbitMQ channel.
+     * @param streamTarget - Base name of the RabbitMQ stream.
+     * @param exchangeName - Source fanout exchange name.
+     * @param consumerDef - Consumer definition containing `name`, `groupId`, and `handler`.
+     * @returns Promise that resolves when the consumer is active.
      */
     private async registerConsumer(
         channel: any,
@@ -75,12 +75,12 @@ export class RabbitMQStreamDriver implements IStreamConsumerDriver {
     }
 
     /**
-     * Mem-parsing pesan stream RabbitMQ, menjalankan handler, lalu melakukan ack atau nack sesuai hasil.
+     * Parses a RabbitMQ stream message, runs the handler, and acks or nacks based on the result.
      *
-     * @param channel - Channel RabbitMQ aktif.
-     * @param msg - Objek pesan mentah dari RabbitMQ.
-     * @param consumerDef - Definisi consumer yang menangani pesan.
-     * @returns Promise yang selesai setelah pesan diproses dan di-ack/nack.
+     * @param channel - Active RabbitMQ channel.
+     * @param msg - Raw message object from RabbitMQ.
+     * @param consumerDef - Consumer definition handling the message.
+     * @returns Promise that resolves after the message is processed and acked/nacked.
      */
     private async processMessage(channel: any, msg: any, consumerDef: StreamConsumerItem): Promise<void> {
         if (!msg) {

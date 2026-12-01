@@ -1,5 +1,5 @@
 /**
- * Definisi consumer stream individual yang akan diproses oleh driver broker.
+ * Definition of an individual stream consumer processed by a broker driver.
  */
 export interface StreamConsumerItem {
     name: string;
@@ -8,16 +8,16 @@ export interface StreamConsumerItem {
 }
 
 /**
- * Kontrak antarmuka (interface) untuk stream consumer driver.
- * Mengisolasi urusan teknis platform message broker (Kafka vs RabbitMQ Streams).
+ * Interface contract for a stream consumer driver.
+ * Isolates message broker implementation details (Kafka vs RabbitMQ Streams).
  */
 export interface IStreamConsumerDriver {
     /**
-     * Memulai mendengarkan stream target dan mendaftarkan seluruh consumer.
+     * Starts listening to the target stream and registers all consumers.
      *
-     * @param streamTarget - Nama topik Kafka atau nama queue RabbitMQ Stream.
-     * @param consumers - Daftar consumer dan handler yang akan didaftarkan.
-     * @returns Promise yang selesai setelah seluruh consumer terdaftar.
+     * @param streamTarget - Kafka topic name or RabbitMQ stream queue name.
+     * @param consumers - List of consumers and handlers to register.
+     * @returns Promise that resolves once all consumers are registered.
      */
     start(streamTarget: string, consumers: StreamConsumerItem[]): Promise<void>;
 }

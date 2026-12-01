@@ -3,10 +3,10 @@ import { sseClient } from '../../config/sse';
 import { v4 as uuidv4 } from 'uuid';
 
 /**
- * Menangani koneksi Server-Sent Events (SSE) masuk, mengatur header stream, dan mendaftarkan klien.
+ * Handles incoming Server-Sent Events (SSE) connections, sets stream headers, and registers the client.
  *
- * @param req - Objek request Express.
- * @param res - Objek response Express.
+ * @param req - Express request object.
+ * @param res - Express response object.
  */
 export const handleSSEConnection = (req: Request, res: Response) => {
     // Setup headers untuk Server-Sent Events

@@ -3,15 +3,15 @@ import { log } from "../../../utils/logger.util";
 import { IStreamConsumerDriver, StreamConsumerItem } from "./streamDriver.interface";
 
 /**
- * Driver stream consumer berbasis Apache Kafka (digunakan untuk lingkungan lokal/development).
+ * Apache Kafka stream consumer driver (used for local/development environments).
  */
 export class KafkaStreamDriver implements IStreamConsumerDriver {
     /**
-     * Menghubungkan producer Kafka dan mendaftarkan seluruh consumer pada topik target.
+     * Connects the Kafka producer and registers all consumers on the target topic.
      *
-     * @param streamTarget - Nama topik Kafka yang akan didengarkan.
-     * @param consumers - Daftar consumer beserta handler masing-masing.
-     * @returns Promise yang selesai setelah semua consumer terdaftar atau dilewati jika Kafka tidak terhubung.
+     * @param streamTarget - Kafka topic name to listen to.
+     * @param consumers - List of consumers and their handlers.
+     * @returns Promise that resolves after all consumers are registered or skipped if Kafka is disconnected.
      */
     async start(streamTarget: string, consumers: StreamConsumerItem[]): Promise<void> {
         const isKafkaConnected = await connectKafkaProducer();
@@ -29,11 +29,11 @@ export class KafkaStreamDriver implements IStreamConsumerDriver {
     }
 
     /**
-     * Mendaftarkan satu consumer Kafka, melakukan subscribe ke topik, dan mulai membaca pesan.
+     * Registers a single Kafka consumer, subscribes to the topic, and starts reading messages.
      *
-     * @param streamTarget - Nama topik Kafka.
-     * @param consumerDef - Definisi consumer yang berisi `name`, `groupId`, dan `handler`.
-     * @returns Promise yang selesai setelah consumer aktif.
+     * @param streamTarget - Kafka topic name.
+     * @param consumerDef - Consumer definition containing `name`, `groupId`, and `handler`.
+     * @returns Promise that resolves when the consumer is active.
      */
     private async registerConsumer(streamTarget: string, consumerDef: StreamConsumerItem): Promise<void> {
         try {
@@ -54,11 +54,11 @@ export class KafkaStreamDriver implements IStreamConsumerDriver {
     }
 
     /**
-     * Mem-parsing pesan Kafka menjadi JSON lalu meneruskannya ke handler consumer.
+     * Parses a Kafka message as JSON and passes it to the consumer handler.
      *
-     * @param message - Objek pesan mentah dari Kafka.
-     * @param consumerDef - Definisi consumer yang menangani pesan.
-     * @returns Promise yang selesai setelah pesan selesai diproses.
+     * @param message - Raw message object from Kafka.
+     * @param consumerDef - Consumer definition handling the message.
+     * @returns Promise that resolves after the message is processed.
      */
     private async processMessage(message: any, consumerDef: StreamConsumerItem): Promise<void> {
         const messageString = message.value?.toString();

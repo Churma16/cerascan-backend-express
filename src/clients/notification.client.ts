@@ -38,9 +38,8 @@ export interface PaymentFailedData {
 
 export class NotificationService {
     /**
-     * Mengirim notifikasi pemindaian selesai ke semua klien via WebSocket dan SSE.
-     * @param data Data hasil pemindaian yang selesai.
-     * @returns Promise yang selesai setelah event dipancarkan.
+     * Broadcasts a scan completion notification to all clients via WebSocket and SSE.
+     * @param data Completed scan result data.
      */
     static async emitScanCompleted(data: ScanCompletedData) {
         const io = getSocket();
@@ -49,9 +48,8 @@ export class NotificationService {
     }
 
     /**
-     * Mengirim notifikasi pemindaian gagal ke semua klien via WebSocket dan SSE.
-     * @param data Data kegagalan pemindaian.
-     * @returns Promise yang selesai setelah event dipancarkan.
+     * Broadcasts a scan failure notification to all clients via WebSocket and SSE.
+     * @param data Failed scan details.
      */
     static async emitScanFailed(data: ScanFailedData) {
         const io = getSocket();
@@ -60,9 +58,8 @@ export class NotificationService {
     }
 
     /**
-     * Mengirim notifikasi pembayaran berhasil ke pengguna terkait dan saluran order via SSE.
-     * @param data Data transaksi pembayaran yang berhasil.
-     * @returns Promise yang selesai setelah event dipancarkan.
+     * Sends a payment success notification to the user and order channel via SSE.
+     * @param data Successful payment transaction data.
      */
     static async emitPaymentSuccess(data: PaymentSuccessData) {
         try {
@@ -76,9 +73,8 @@ export class NotificationService {
     }
 
     /**
-     * Mengirim notifikasi pembayaran gagal ke pengguna terkait dan saluran order via SSE.
-     * @param data Data transaksi pembayaran yang gagal.
-     * @returns Promise yang selesai setelah event dipancarkan.
+     * Sends a payment failure notification to the user and order channel via SSE.
+     * @param data Failed payment transaction data.
      */
     static async emitPaymentFailed(data: PaymentFailedData) {
         try {
@@ -92,9 +88,8 @@ export class NotificationService {
     }
 
     /**
-     * Memancarkan event pembaruan Dead Letter Queue (DLQ) ke semua klien SSE.
-     * @param payload Data opsional terkait pembaruan DLQ.
-     * @returns Promise yang selesai setelah event dipancarkan.
+     * Broadcasts a Dead Letter Queue (DLQ) update event to all SSE clients.
+     * @param payload Optional DLQ update payload.
      */
     static async emitDlqUpdated(payload?: any) {
         try {

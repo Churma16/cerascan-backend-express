@@ -2,9 +2,9 @@ import { Request, Response, NextFunction } from "express";
 import { httpRequestDurationSeconds, httpRequestsTotal } from "../config/metrics";
 
 /**
- * Menormalkan path rute Express untuk label metrik Prometheus agar kardinalitas tetap terkendali.
- * @param req Objek request Express.
- * @returns Path rute yang sudah dinormalkan (misal `/uploads/:file` atau `unmatched`).
+ * Normalizes an Express route path for Prometheus labels to keep cardinality bounded.
+ * @param req Express request object.
+ * @returns Normalized route path (such as `/uploads/:file` or `unmatched`).
  */
 export function normalizeRoute(req: Request): string {
     if (req.route && req.route.path) {
@@ -20,10 +20,10 @@ export function normalizeRoute(req: Request): string {
 }
 
 /**
- * Middleware untuk mencatat durasi dan total request HTTP ke metrik Prometheus.
- * @param req Objek request Express.
- * @param res Objek response Express.
- * @param next Fungsi next middleware.
+ * Express middleware that records HTTP request duration and count to Prometheus metrics.
+ * @param req Express request object.
+ * @param res Express response object.
+ * @param next Express next middleware function.
  */
 export function metricsMiddleware(req: Request, res: Response, next: NextFunction) {
     const url = req.originalUrl || req.url || "";

@@ -11,10 +11,10 @@ import { UserIdParamDto } from "../schemas/quota.schema";
 
 export class PaymentController {
     /**
-     * Membuat transaksi checkout Midtrans untuk plan yang dipilih pengguna.
+     * Creates a Midtrans checkout transaction for the selected plan.
      *
-     * @param req - Request terautentikasi berisi plan_id pada body.
-     * @param res - Response Express.
+     * @param req - Authenticated request with plan_id in body.
+     * @param res - Express response.
      */
     static async createTransaction(req: AuthRequest, res: Response) {
         try {
@@ -33,10 +33,10 @@ export class PaymentController {
     }
 
     /**
-     * Memproses notifikasi webhook dari Midtrans.
+     * Processes incoming webhook notifications from Midtrans.
      *
-     * @param req - Request Express berisi payload webhook Midtrans.
-     * @param res - Response Express.
+     * @param req - Express request containing the Midtrans webhook payload.
+     * @param res - Express response.
      */
     static async handleWebhook(req: Request, res: Response) {
         try {
@@ -48,10 +48,10 @@ export class PaymentController {
     }
 
     /**
-     * Mengambil seluruh data pembayaran.
+     * Fetches all payment records.
      *
-     * @param req - Request Express.
-     * @param res - Response Express.
+     * @param req - Express request.
+     * @param res - Express response.
      */
     static async getAll(req: Request, res: Response) {
         try {
@@ -63,10 +63,10 @@ export class PaymentController {
     }
 
     /**
-     * Mengambil detail pembayaran berdasarkan id dengan validasi kepemilikan atau admin.
+     * Fetches payment details by ID, verifying ownership or admin role.
      *
-     * @param req - Request terautentikasi berisi id pembayaran di params.
-     * @param res - Response Express.
+     * @param req - Authenticated request with payment ID in params.
+     * @param res - Express response.
      */
     static async getById(req: AuthRequest, res: Response) {
         try {
@@ -88,10 +88,10 @@ export class PaymentController {
     }
 
     /**
-     * Mengambil detail pembayaran berdasarkan order_id dengan validasi kepemilikan atau admin.
+     * Fetches payment details by order_id, verifying ownership or admin role.
      *
-     * @param req - Request terautentikasi berisi order_id di params.
-     * @param res - Response Express.
+     * @param req - Authenticated request with order_id in params.
+     * @param res - Express response.
      */
     static async getByOrderId(req: AuthRequest, res: Response) {
         try {
@@ -113,10 +113,10 @@ export class PaymentController {
     }
 
     /**
-     * Mengambil daftar pembayaran milik pengguna tertentu berdasarkan user_id.
+     * Fetches payments for a specific user by user_id.
      *
-     * @param req - Request Express berisi user_id di params.
-     * @param res - Response Express.
+     * @param req - Express request with user_id in params.
+     * @param res - Express response.
      */
     static async getByUserId(req: Request, res: Response) {
         try {
@@ -129,10 +129,10 @@ export class PaymentController {
     }
 
     /**
-     * Mengambil riwayat pembayaran milik pengguna yang sedang login.
+     * Fetches the logged-in user's payment history.
      *
-     * @param req - Request terautentikasi berisi data user.
-     * @param res - Response Express.
+     * @param req - Authenticated request containing user data.
+     * @param res - Express response.
      */
     static async getCurrentUserPaymentHistories(req: AuthRequest, res: Response) {
         try {
@@ -149,10 +149,10 @@ export class PaymentController {
     }
 
     /**
-     * Mencatat data pembayaran baru secara langsung.
+     * Records a new payment directly.
      *
-     * @param req - Request Express berisi data pembayaran pada body.
-     * @param res - Response Express.
+     * @param req - Express request with payment data in body.
+     * @param res - Express response.
      */
     static async create(req: Request, res: Response) {
         try {
@@ -164,10 +164,10 @@ export class PaymentController {
     }
 
     /**
-     * Memperbarui status pembayaran berdasarkan id.
+     * Updates a payment's status by ID.
      *
-     * @param req - Request Express berisi id di params dan status baru pada body.
-     * @param res - Response Express.
+     * @param req - Express request with ID in params and new status in body.
+     * @param res - Express response.
      */
     static async updateStatus(req: Request, res: Response) {
         try {
@@ -190,10 +190,10 @@ export class PaymentController {
     }
 
     /**
-     * Menghapus data pembayaran berdasarkan id.
+     * Deletes a payment record by ID.
      *
-     * @param req - Request Express berisi id pembayaran di params.
-     * @param res - Response Express.
+     * @param req - Express request with payment ID in params.
+     * @param res - Express response.
      */
     static async delete(req: Request, res: Response) {
         try {
@@ -210,10 +210,10 @@ export class PaymentController {
     }
 
     /**
-     * Mengambil ringkasan KPI pembayaran.
+     * Fetches the payment KPI summary.
      *
-     * @param req - Request Express.
-     * @param res - Response Express.
+     * @param req - Express request.
+     * @param res - Express response.
      */
     static async getPaymentKpi(req: Request, res: Response) {
         try {

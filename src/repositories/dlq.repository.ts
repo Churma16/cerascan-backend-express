@@ -9,10 +9,10 @@ export interface FindDeadMessagesOptions {
 
 export class DlqRepository {
     /**
-     * Mengambil daftar pesan dead-letter yang berstatus "dead".
+     * Fetches dead-letter messages with status "dead".
      *
-     * @param options - Opsi filter userId, batas jumlah, dan urutan waktu
-     * @returns Daftar record DeadLetterMessage yang sesuai
+     * @param options - Optional userId filter, limit, and sort order
+     * @returns Matching DeadLetterMessage records
      */
     async findDeadMessages(options: FindDeadMessagesOptions = {}): Promise<DeadLetterMessage[]> {
         const { userId, limit, order = "DESC" } = options;
@@ -32,10 +32,10 @@ export class DlqRepository {
     }
 
     /**
-     * Mencari satu pesan dead-letter berstatus "dead" berdasarkan message_id atau id numerik.
+     * Finds a single dead-letter message with status "dead" by message_id or numeric id.
      *
-     * @param targetId - Nilai message_id atau id record yang dicari
-     * @returns Record DeadLetterMessage terbaru yang cocok, atau null jika tidak ditemukan
+     * @param targetId - The message_id or record id to look up
+     * @returns Latest matching DeadLetterMessage record, or null if not found
      */
     async findDeadMessageByIdOrMessageId(targetId: string): Promise<DeadLetterMessage | null> {
         const numericId = Number(targetId);
@@ -52,10 +52,10 @@ export class DlqRepository {
     }
 
     /**
-     * Mengubah status semua pesan dead-letter dari "dead" menjadi "purged".
+     * Updates all dead-letter messages from "dead" to "purged".
      *
-     * @param transaction - Transaksi database opsional
-     * @returns Jumlah record yang diperbarui
+     * @param transaction - Optional database transaction
+     * @returns Number of updated records
      */
     async purgeAllDead(transaction?: Transaction): Promise<number> {
         const [affectedCount] = await DeadLetterMessage.update(
@@ -69,11 +69,11 @@ export class DlqRepository {
     }
 
     /**
-     * Menyimpan perubahan pada instance record DeadLetterMessage.
+     * Saves changes to a DeadLetterMessage record.
      *
-     * @param record - Instance DeadLetterMessage yang akan disimpan
-     * @param transaction - Transaksi database opsional
-     * @returns Instance DeadLetterMessage yang sudah tersimpan
+     * @param record - DeadLetterMessage instance to save
+     * @param transaction - Optional database transaction
+     * @returns Saved DeadLetterMessage instance
      */
     async save(record: DeadLetterMessage, transaction?: Transaction): Promise<DeadLetterMessage> {
         return await record.save({ transaction });

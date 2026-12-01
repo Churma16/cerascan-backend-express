@@ -15,9 +15,9 @@ export class GetAdminDashboardKpiQueryHandler {
     ) {}
 
     /**
-     * Mengambil statistik KPI dashboard untuk admin dan menyimpannya ke cache Redis.
+     * Fetches admin dashboard KPI statistics and caches them in Redis.
      *
-     * @returns Data KPI dashboard admin lengkap
+     * @returns Complete admin dashboard KPI data
      */
     async execute(): Promise<DashboardKpiResponseDto> {
         const startOfCurrentMonth = dayjs(getNowIndonesiaTime()).startOf("month").toDate();

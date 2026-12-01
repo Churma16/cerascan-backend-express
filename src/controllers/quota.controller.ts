@@ -10,10 +10,10 @@ import {
 
 export class QuotaController {
     /**
-     * Membuat data kuota baru untuk pengguna.
+     * Creates a new quota record for a user.
      *
-     * @param req - Request Express berisi user_id, total_quota, dan next_reset_date pada body.
-     * @param res - Response Express.
+     * @param req - Express request with user_id, total_quota, and next_reset_date in body.
+     * @param res - Express response.
      */
     static async create(req: Request, res: Response) {
         try {
@@ -27,10 +27,10 @@ export class QuotaController {
     }
 
     /**
-     * Mengambil data kuota milik pengguna berdasarkan user_id.
+     * Fetches a user's quota by user_id.
      *
-     * @param req - Request Express berisi user_id di params.
-     * @param res - Response Express.
+     * @param req - Express request with user_id in params.
+     * @param res - Express response.
      */
     static async getByUserId(req: Request, res: Response) {
         try {
@@ -43,10 +43,10 @@ export class QuotaController {
     }
 
     /**
-     * Memperbarui data kuota pengguna berdasarkan user_id.
+     * Updates a user's quota by user_id.
      *
-     * @param req - Request Express berisi user_id di params dan data pembaruan pada body.
-     * @param res - Response Express.
+     * @param req - Express request with user_id in params and update payload in body.
+     * @param res - Express response.
      */
     static async updateQuota(req: Request, res: Response) {
         try {
@@ -61,10 +61,10 @@ export class QuotaController {
     }
 
     /**
-     * Menambah jumlah kuota yang telah digunakan oleh pengguna.
+     * Increments the user's used quota count.
      *
-     * @param req - Request Express berisi user_id di params dan amount pada body.
-     * @param res - Response Express.
+     * @param req - Express request with user_id in params and amount in body.
+     * @param res - Express response.
      */
     static async incrementUsedQuota(req: Request, res: Response) {
         try {
@@ -79,10 +79,10 @@ export class QuotaController {
     }
 
     /**
-     * Mereset kuota terpakai pengguna ke kondisi awal.
+     * Resets a user's used quota back to zero.
      *
-     * @param req - Request Express berisi user_id di params.
-     * @param res - Response Express.
+     * @param req - Express request with user_id in params.
+     * @param res - Express response.
      */
     static async resetQuota(req: Request, res: Response) {
         try {

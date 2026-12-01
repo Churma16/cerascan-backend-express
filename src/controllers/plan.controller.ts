@@ -11,10 +11,10 @@ import {
 
 export class PlanController {
     /**
-     * Membuat paket langganan (plan) baru.
+     * Creates a new subscription plan.
      *
-     * @param req - Request Express berisi data plan pada body.
-     * @param res - Response Express.
+     * @param req - Express request with plan payload in body.
+     * @param res - Express response.
      */
     static async create(req: Request, res: Response) {
         try {
@@ -27,10 +27,10 @@ export class PlanController {
     }
 
     /**
-     * Mengambil seluruh daftar paket langganan.
+     * Fetches all subscription plans.
      *
-     * @param req - Request Express.
-     * @param res - Response Express.
+     * @param req - Express request.
+     * @param res - Express response.
      */
     static async getAll(req: Request, res: Response) {
         try {
@@ -42,10 +42,10 @@ export class PlanController {
     }
 
     /**
-     * Mengambil detail paket langganan berdasarkan id.
+     * Fetches subscription plan details by ID.
      *
-     * @param req - Request Express berisi id plan di params.
-     * @param res - Response Express.
+     * @param req - Express request with plan ID in params.
+     * @param res - Express response.
      */
     static async getById(req: Request, res: Response) {
         try {
@@ -58,10 +58,10 @@ export class PlanController {
     }
 
     /**
-     * Memperbarui data paket langganan berdasarkan id.
+     * Updates a subscription plan by ID.
      *
-     * @param req - Request Express berisi id di params dan data pembaruan pada body.
-     * @param res - Response Express.
+     * @param req - Express request with ID in params and update payload in body.
+     * @param res - Express response.
      */
     static async update(req: Request, res: Response) {
         try {
@@ -75,10 +75,10 @@ export class PlanController {
     }
 
     /**
-     * Menghapus paket langganan berdasarkan id.
+     * Deletes a subscription plan by ID.
      *
-     * @param req - Request Express berisi id plan di params.
-     * @param res - Response Express.
+     * @param req - Express request with plan ID in params.
+     * @param res - Express response.
      */
     static async delete(req: Request, res: Response) {
         try {
@@ -91,10 +91,10 @@ export class PlanController {
     }
 
     /**
-     * Menghitung harga upgrade plan yang disesuaikan untuk pengguna yang sedang login.
+     * Calculates the prorated upgrade price for the logged-in user.
      *
-     * @param req - Request terautentikasi berisi planId di params.
-     * @param res - Response Express.
+     * @param req - Authenticated request with planId in params.
+     * @param res - Express response.
      */
     static async getSelectedAdjustedPlanPrice(req: AuthRequest, res: Response) {
         try {

@@ -38,12 +38,12 @@ export class AuthService {
     }
 
     /**
-     * Mendaftarkan pengguna baru, menetapkan Free Plan secara atomik,
-     * dan mengirim email verifikasi ke alamat email pengguna.
+     * Registers a new user, assigns the Free Plan atomically,
+     * and sends a verification email to the user's address.
      *
-     * @param data - Data registrasi pengguna (`full_name`, `email`, `password`).
-     * @returns Data pengguna baru tanpa field `password`.
-     * @throws Error jika email sudah terdaftar.
+     * @param data - User registration data (`full_name`, `email`, `password`).
+     * @returns New user object without the `password` field.
+     * @throws Error if the email is already registered.
      */
     async register(data: Partial<UserAttributes>): Promise<any> {
         const existingUser = await this.userRepo.findByEmail(data.email!);
@@ -94,12 +94,12 @@ export class AuthService {
     }
 
     /**
-     * Memvalidasi kredensial email dan password pengguna lalu membuat token JWT.
+     * Validates a user's email and password credentials and returns a JWT token.
      *
-     * @param email - Alamat email pengguna.
-     * @param passwordInput - Password plaintext yang dimasukkan pengguna.
-     * @returns Payload berisi ringkasan data pengguna dan token autentikasi JWT.
-     * @throws Error jika email tidak ditemukan atau password salah.
+     * @param email - User's email address.
+     * @param passwordInput - Plaintext password entered by the user.
+     * @returns Payload containing user summary data and the JWT auth token.
+     * @throws Error if the email is not found or the password is incorrect.
      */
     async login(email: string, passwordInput: string): Promise<AuthSuccessPayload> {
         const user = await this.userRepo.findByEmail(email);
@@ -125,12 +125,12 @@ export class AuthService {
     }
 
     /**
-     * Menangani login atau registrasi otomatis melalui profil Google OAuth.
-     * Jika pengguna baru, akun dibuat dan langsung diberikan Free Plan.
+     * Handles login or automatic registration via a Google OAuth profile.
+     * Creates an account and assigns the Free Plan if the user does not exist yet.
      *
-     * @param profile - Profil pengguna dari Google OAuth.
-     * @returns Entitas pengguna yang terautentikasi.
-     * @throws Error jika email tidak tersedia pada profil Google.
+     * @param profile - User profile from Google OAuth.
+     * @returns Authenticated user entity.
+     * @throws Error if no email is available on the Google profile.
      */
     async handleGoogleAuth(profile: Profile): Promise<User> {
         const userEmail = profile.emails && profile.emails.length > 0 ? profile.emails[0].value : "";
@@ -184,10 +184,10 @@ export class AuthService {
     }
 
     /**
-     * Membuat token JWT autentikasi dari data ringkas pengguna.
+     * Builds an authentication JWT from summary user fields.
      *
-     * @param user - Objek berisi `id`, `role`, dan `plan_id` pengguna.
-     * @returns String token JWT.
+     * @param user - Object containing `id`, `role`, and `plan_id`.
+     * @returns JWT token string.
      */
     buildAuthToken(user: { id?: number; role?: string; plan_id?: number }): string {
         return generateToken({
@@ -198,13 +198,13 @@ export class AuthService {
     }
 
     /**
-     * Memverifikasi kode OTP milik pengguna, menandai OTP sebagai terpakai,
-     * memverifikasi akun jika belum terverifikasi, dan menerbitkan token reset password.
+     * Verifies a user's OTP code, marks it as used, verifies the account if not yet verified,
+     * and issues a password reset token.
      *
-     * @param email - Alamat email pengguna.
-     * @param otp - Kode OTP yang dimasukkan pengguna.
-     * @returns Objek berisi `user_id` dan `reset_token` yang berlaku 15 menit.
-     * @throws Error jika email tidak terdaftar, OTP tidak valid, atau OTP kedaluwarsa.
+     * @param email - User's email address.
+     * @param otp - OTP code entered by the user.
+     * @returns Object containing `user_id` and a `reset_token` valid for 15 minutes.
+     * @throws Error if the email is not registered, or the OTP is invalid or expired.
      */
     async verifyOtp(email: string, otp: string): Promise<{ user_id: number; reset_token: string }> {
         const user = await this.userRepo.findByEmail(email);
@@ -242,12 +242,12 @@ export class AuthService {
     }
 
     /**
-     * Mengubah password pengguna setelah memverifikasi password lama.
+     * Changes a user's password after verifying their current password.
      *
-     * @param userId - ID pengguna.
-     * @param oldPasswordInput - Password lama yang dimasukkan pengguna.
-     * @param newPasswordInput - Password baru yang akan disimpan.
-     * @throws Error jika pengguna tidak ditemukan atau password lama salah.
+     * @param userId - User ID.
+     * @param oldPasswordInput - Current password entered by the user.
+     * @param newPasswordInput - New password to save.
+     * @throws Error if the user is not found or the current password is incorrect.
      */
     async changePassword(userId: number, oldPasswordInput: string, newPasswordInput: string): Promise<void> {
         const user = await this.userRepo.findByPk(userId);
@@ -265,11 +265,10 @@ export class AuthService {
     }
 
     /**
-     * Membuat kode OTP baru untuk permintaan lupa password dan mengirimkannya
-     * melalui email secara asynchronous.
+     * Generates a new OTP code for a forgot-password request and sends it via email asynchronously.
      *
-     * @param email - Alamat email pengguna.
-     * @throws Error jika email tidak terdaftar.
+     * @param email - User's email address.
+     * @throws Error if the email is not registered.
      */
     async forgotPassword(email: string): Promise<void> {
         const user = await this.userRepo.findByEmail(email);
@@ -291,11 +290,11 @@ export class AuthService {
     }
 
     /**
-     * Mengatur ulang password pengguna menggunakan token reset password yang valid.
+     * Resets a user's password using a valid password reset token.
      *
-     * @param resetToken - Token JWT reset password.
-     * @param newPasswordInput - Password baru yang akan disimpan.
-     * @throws Error jika token tidak valid, kedaluwarsa, atau pengguna tidak ditemukan.
+     * @param resetToken - Password reset JWT token.
+     * @param newPasswordInput - New password to save.
+     * @throws Error if the token is invalid or expired, or the user is not found.
      */
     async resetPassword(resetToken: string, newPasswordInput: string): Promise<void> {
         let decoded: { id: number; email: string; purpose?: string };
@@ -319,10 +318,10 @@ export class AuthService {
     }
 
     /**
-     * Memverifikasi alamat email pengguna menggunakan token verifikasi JWT.
+     * Verifies a user's email address using a verification JWT token.
      *
-     * @param token - Token JWT verifikasi email.
-     * @throws Error jika token tidak valid, kedaluwarsa, atau pengguna tidak ditemukan.
+     * @param token - Email verification JWT token.
+     * @throws Error if the token is invalid or expired, or the user is not found.
      */
     async verifyEmail(token: string): Promise<void> {
         try {

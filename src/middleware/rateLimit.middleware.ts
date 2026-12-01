@@ -1,7 +1,7 @@
 import rateLimit from 'express-rate-limit';
 
 /**
- * Rate limiter untuk endpoint lupa kata sandi (maksimal 3 permintaan per 15 menit).
+ * Rate limiter for the forgot-password endpoint (max 3 requests per 15 minutes).
  */
 export const forgotPasswordLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,

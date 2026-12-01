@@ -35,11 +35,11 @@ export class SubscriptionService {
     }
 
     /**
-     * Membuat data langganan baru untuk pengguna berdasarkan durasi paket yang dipilih.
+     * Creates a new subscription for a user based on the selected plan's duration.
      *
-     * @param options - Opsi pembuatan langganan (userId, planId, status, metode akuisisi, catatan, transaksi).
-     * @returns Entitas langganan yang baru dibuat.
-     * @throws Error jika paket dengan `planId` tidak ditemukan.
+     * @param options - Subscription creation options (userId, planId, status, acquisitionMethod, note, transaction).
+     * @returns Newly created subscription entity.
+     * @throws Error if the plan with `planId` is not found.
      */
     async createSubscription(options: CreateSubscriptionOptions): Promise<Subscription> {
         const {
@@ -72,9 +72,9 @@ export class SubscriptionService {
     }
 
     /**
-     * Mengambil seluruh data langganan beserta relasi paket dan pengguna.
+     * Fetches all subscriptions along with their plan and user relations.
      *
-     * @returns Daftar seluruh entitas langganan.
+     * @returns List of all subscription entities.
      */
     async getAllSubscriptions(): Promise<Subscription[]> {
         return await this.subRepo.findAll({
@@ -83,11 +83,11 @@ export class SubscriptionService {
     }
 
     /**
-     * Mengambil detail satu langganan berdasarkan ID.
+     * Fetches a single subscription by ID.
      *
-     * @param id - ID langganan.
-     * @returns Entitas langganan yang ditemukan.
-     * @throws Error jika langganan tidak ditemukan.
+     * @param id - Subscription ID.
+     * @returns The matching subscription entity.
+     * @throws Error if the subscription is not found.
      */
     async getSubscriptionById(id: number): Promise<Subscription> {
         const subscription = await this.subRepo.findById(id);
@@ -98,32 +98,32 @@ export class SubscriptionService {
     }
 
     /**
-     * Mengambil seluruh riwayat langganan milik seorang pengguna.
+     * Fetches all subscription records for a user.
      *
-     * @param userId - ID pengguna.
-     * @returns Daftar langganan milik pengguna tersebut.
+     * @param userId - User ID.
+     * @returns List of subscriptions belonging to the user.
      */
     async getSubscriptionsByUserId(userId: number): Promise<Subscription[]> {
         return await this.subRepo.findByUserId(userId);
     }
 
     /**
-     * Mengambil langganan yang sedang aktif milik seorang pengguna.
+     * Fetches the currently active subscription for a user.
      *
-     * @param userId - ID pengguna.
-     * @returns Entitas langganan aktif, atau `null` jika tidak ada.
+     * @param userId - User ID.
+     * @returns Active subscription entity, or `null` if none exists.
      */
     async getActiveSubscriptionByUserId(userId: number): Promise<Subscription | null> {
         return await this.subRepo.findActiveByUserId(userId);
     }
 
     /**
-     * Memperbarui data langganan berdasarkan ID.
+     * Updates a subscription by ID.
      *
-     * @param id - ID langganan.
-     * @param payload - Data atribut langganan yang ingin diubah.
-     * @returns Entitas langganan setelah diperbarui.
-     * @throws Error jika langganan tidak ditemukan.
+     * @param id - Subscription ID.
+     * @param payload - Subscription attributes to update.
+     * @returns Updated subscription entity.
+     * @throws Error if the subscription is not found.
      */
     async updateSubscription(id: number, payload: Partial<SubscriptionAttributes>): Promise<Subscription> {
         const subscription = await this.subRepo.findById(id);
@@ -137,11 +137,11 @@ export class SubscriptionService {
     }
 
     /**
-     * Menghapus data langganan berdasarkan ID.
+     * Deletes a subscription by ID.
      *
-     * @param id - ID langganan.
-     * @returns Pesan konfirmasi penghapusan.
-     * @throws Error jika langganan tidak ditemukan.
+     * @param id - Subscription ID.
+     * @returns Deletion confirmation message.
+     * @throws Error if the subscription is not found.
      */
     async deleteSubscription(id: number): Promise<{ message: string }> {
         const isDeleted = await this.subRepo.destroy(id);
@@ -152,10 +152,10 @@ export class SubscriptionService {
     }
 
     /**
-     * Memberikan paket langganan secara langsung kepada pengguna (misalnya oleh admin).
+     * Grants a subscription plan directly to a user (e.g., by an admin).
      *
-     * @param options - Opsi pemberian langganan (userId, planId, metode akuisisi, catatan, transaksi).
-     * @returns Hasil penetapan paket langganan.
+     * @param options - Grant options (userId, planId, acquisitionMethod, note, transaction).
+     * @returns Result of the plan assignment.
      */
     async giveSubscription(options: GiveSubscriptionOptions) {
         const {

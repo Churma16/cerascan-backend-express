@@ -14,38 +14,38 @@ export abstract class BaseRabbitSubscriber {
     private retryMap = new Map<string, number>();
 
     /**
-     * Memproses pesan yang diterima dari queue RabbitMQ.
+     * Processes a message received from the RabbitMQ queue.
      *
-     * @param eventData - Data payload hasil parsing JSON dari pesan.
-     * @param routingKey - Routing key pesan yang diterima.
-     * @returns Promise yang selesai ketika pemrosesan pesan berakhir.
+     * @param eventData - Parsed JSON payload from the message.
+     * @param routingKey - Routing key of the received message.
+     * @returns Promise that resolves when message processing finishes.
      */
     protected abstract processMessage(eventData: any, routingKey: string): Promise<void>;
 
     /**
-     * Menghasilkan ID unik pesan untuk pelacakan retry.
+     * Generates a unique message ID for retry tracking.
      *
-     * @param eventData - Data payload pesan.
-     * @param routingKey - Routing key pesan.
-     * @returns ID unik pesan sebagai string.
+     * @param eventData - Message payload data.
+     * @param routingKey - Routing key of the message.
+     * @returns Unique message ID string.
      */
     protected abstract getMessageId(eventData: any, routingKey: string): string;
 
     /**
-     * Hook opsional yang dijalankan ketika batas maksimum retry terlampaui sebelum pesan masuk ke DLX.
+     * Optional hook executed when max retries are exhausted before the message goes to the DLX.
      *
-     * @param eventData - Data payload pesan yang gagal diproses.
-     * @param routingKey - Routing key pesan.
-     * @param error - Error terakhir yang menyebabkan kegagalan.
-     * @returns Promise yang selesai setelah penanganan DLQ selesai.
+     * @param eventData - Payload of the failed message.
+     * @param routingKey - Routing key of the message.
+     * @param error - Last error that caused the failure.
+     * @returns Promise that resolves after DLQ handling finishes.
      */
     protected async onMaxRetriesExhausted(eventData: any, routingKey: string, error: unknown): Promise<void> {
     }
 
     /**
-     * Menginisialisasi queue, melakukan binding routing key, dan mulai mengonsumsi pesan dari RabbitMQ.
+     * Initializes the queue, binds routing keys, and starts consuming messages from RabbitMQ.
      *
-     * @returns Promise yang selesai saat consumer aktif.
+     * @returns Promise that resolves when the consumer is active.
      */
     async start(): Promise<void> {
         try {

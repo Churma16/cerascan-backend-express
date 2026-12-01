@@ -6,10 +6,10 @@ import { DashboardService } from "../services/dashboard.service";
 
 export class DashboardController {
     /**
-     * Mengambil data KPI dashboard sesuai id dan role pengguna.
+     * Fetches dashboard KPI data for the user's ID and role.
      *
-     * @param req - Request terautentikasi berisi data user.
-     * @param res - Response Express.
+     * @param req - Authenticated request containing user data.
+     * @param res - Express response.
      */
     static async getDashboardKpi(req: AuthRequest, res: Response) {
         try {
@@ -23,10 +23,10 @@ export class DashboardController {
     }
 
     /**
-     * Mengambil 5 data riwayat scan terbaru.
+     * Fetches the 5 most recent scan history records.
      *
-     * @param req - Request Express.
-     * @param res - Response Express.
+     * @param req - Express request.
+     * @param res - Express response.
      */
     static async getLatestScanData(req: Request, res: Response) {
         try {
@@ -38,10 +38,10 @@ export class DashboardController {
     }
 
     /**
-     * Mengambil tren data scan dalam 7 hari terakhir.
+     * Fetches scan trend data for the last 7 days.
      *
-     * @param req - Request terautentikasi berisi data user.
-     * @param res - Response Express.
+     * @param req - Authenticated request containing user data.
+     * @param res - Express response.
      */
     static async getLatestScanDataTrend(req: AuthRequest, res: Response) {
         try {

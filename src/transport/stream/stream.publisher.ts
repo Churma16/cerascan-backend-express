@@ -19,11 +19,11 @@ export class StreamPublisher {
     private static readonly RABBIT_STREAM_NAME = "ceramic-scan-completed-stream";
 
     /**
-     * Menerbitkan event penyelesaian scan AI ke stream broker.
-     * Menggunakan RabbitMQ Streams pada mode production, dan Kafka pada mode development/lokal.
+     * Publishes an AI scan completion event to the stream broker.
+     * Uses RabbitMQ Streams in production and Kafka in local/development mode.
      *
-     * @param payload - Data hasil inferensi scan AI.
-     * @returns Promise yang selesai setelah event diterbitkan atau fallback dijalankan.
+     * @param payload - AI scan inference result data.
+     * @returns Promise that resolves after the event is published or fallback runs.
      */
     static async publishScanCompleted(payload: ScanCompletedPayload): Promise<void> {
         const isProduction = process.env.NODE_ENV === "production";
@@ -36,10 +36,10 @@ export class StreamPublisher {
     }
 
     /**
-     * Mengirim event penyelesaian scan ke RabbitMQ Stream exchange, atau menjalankan fallback lokal jika gagal.
+     * Sends a scan completion event to the RabbitMQ Stream exchange, or runs local fallback on failure.
      *
-     * @param payload - Data hasil inferensi scan AI.
-     * @returns Promise yang selesai setelah pengiriman atau fallback selesai.
+     * @param payload - AI scan inference result data.
+     * @returns Promise that resolves after publishing or fallback completes.
      */
     private static async publishToRabbitStream(payload: ScanCompletedPayload): Promise<void> {
         try {
@@ -77,10 +77,10 @@ export class StreamPublisher {
     }
 
     /**
-     * Mengirim event penyelesaian scan ke topik Kafka, atau menjalankan fallback lokal jika producer tidak aktif.
+     * Sends a scan completion event to the Kafka topic, or runs local fallback if the producer is inactive.
      *
-     * @param payload - Data hasil inferensi scan AI.
-     * @returns Promise yang selesai setelah pengiriman atau fallback selesai.
+     * @param payload - AI scan inference result data.
+     * @returns Promise that resolves after publishing or fallback completes.
      */
     private static async publishToKafka(payload: ScanCompletedPayload): Promise<void> {
         try {
@@ -116,10 +116,10 @@ export class StreamPublisher {
     }
 
     /**
-     * Menjalankan handler persistence, analytics, dan broadcast secara langsung jika broker stream tidak terjangkau.
+     * Runs persistence, analytics, and broadcast handlers directly when the stream broker is unreachable.
      *
-     * @param payload - Data hasil inferensi scan AI.
-     * @returns Promise yang selesai setelah semua handler fallback selesai dijalankan.
+     * @param payload - AI scan inference result data.
+     * @returns Promise that resolves after all fallback handlers finish.
      */
     private static async executeFallback(payload: ScanCompletedPayload): Promise<void> {
         try {

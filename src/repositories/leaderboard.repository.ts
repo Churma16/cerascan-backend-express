@@ -3,11 +3,11 @@ import LeaderboardArchive, { LeaderboardArchiveAttributes } from "../models/lead
 
 export class LeaderboardRepository {
     /**
-     * Menyimpan atau memperbarui banyak data arsip leaderboard sekaligus.
+     * Inserts or updates multiple leaderboard archive records in bulk.
      *
-     * @param records - Daftar data arsip leaderboard yang akan di-upsert
-     * @param transaction - Transaksi database opsional
-     * @returns Daftar instance LeaderboardArchive hasil operasi
+     * @param records - Leaderboard archive records to upsert
+     * @param transaction - Optional database transaction
+     * @returns Upserted LeaderboardArchive instances
      */
     async bulkUpsert(
         records: Partial<LeaderboardArchiveAttributes>[],

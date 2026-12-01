@@ -3,19 +3,19 @@ import jwt from "jsonwebtoken";
 const SECRET_KEY = process.env.JWT_SECRET || "fallback_secret_key";
 
 /**
- * Membuat token JWT berdasarkan payload dan masa berlaku yang diberikan.
- * @param payload Data payload yang disematkan ke dalam token.
- * @param expiresIn Masa berlaku token (default `"1d"`).
- * @returns String token JWT yang telah ditandatangani.
+ * Signs a JWT with the given payload and expiration time.
+ * @param payload Data payload embedded in the token.
+ * @param expiresIn Token lifetime (defaults to `"1d"`).
+ * @returns Signed JWT string.
  */
 export const generateToken = (payload: object, expiresIn: string = "1d") => {
     return jwt.sign(payload, SECRET_KEY, { expiresIn: expiresIn as any });
 };
 
 /**
- * Memverifikasi keabsahan token JWT dan mengembalikan payload-nya jika valid.
- * @param token String token JWT yang akan diperiksa.
- * @returns Payload hasil dekode jika valid, atau `null` jika tidak valid/kedaluwarsa.
+ * Verifies a JWT and returns its decoded payload if valid.
+ * @param token JWT string to verify.
+ * @returns Decoded payload if valid, or `null` if invalid or expired.
  */
 export const verifyToken = (token: string) => {
     try {

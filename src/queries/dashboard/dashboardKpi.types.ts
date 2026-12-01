@@ -23,11 +23,11 @@ export interface DashboardKpiResponseDto {
 }
 
 /**
- * Menghitung teks persentase perubahan jumlah scan antara bulan lalu dan bulan ini.
+ * Formats the percentage change in scan count between last month and this month.
  *
- * @param totalScansLastMonth - Total scan pada bulan sebelumnya
- * @param totalScansThisMonth - Total scan pada bulan berjalan
- * @returns Teks ringkas tren perubahan (naik, turun, atau stabil)
+ * @param totalScansLastMonth - Total scans in the previous month
+ * @param totalScansThisMonth - Total scans in the current month
+ * @returns Short summary text describing the trend (up, down, or stable)
  */
 export function calculateTrendPercentageText(totalScansLastMonth: number, totalScansThisMonth: number): string {
     if (totalScansLastMonth <= 0) {

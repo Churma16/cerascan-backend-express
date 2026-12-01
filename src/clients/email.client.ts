@@ -10,9 +10,9 @@ export interface PaymentEmailParams {
 }
 
 /**
- * Memformat angka harga menjadi string mata uang Rupiah (IDR).
- * @param price Nominal harga dalam bentuk angka.
- * @returns String harga terformat dalam mata uang IDR.
+ * Formats a numeric price as an Indonesian Rupiah (IDR) currency string.
+ * @param price Numeric price amount.
+ * @returns Formatted IDR currency string.
  */
 export const formatIDRCurrency = (price: number): string => {
     return new Intl.NumberFormat("id-ID", {
@@ -24,9 +24,8 @@ export const formatIDRCurrency = (price: number): string => {
 
 export class EmailService {
     /**
-     * Mengirim email konfirmasi pembayaran ke pengguna melalui Resend.
-     * @param params Detail penerima, pesanan, dan paket yang dibayar.
-     * @returns Promise yang selesai setelah proses pengiriman.
+     * Sends a payment confirmation email to the user via Resend.
+     * @param params Recipient, order, and plan details.
      */
     static async sendPaymentEmail(params: PaymentEmailParams): Promise<void> {
         const { toEmail, fullName, orderId, planName, planPrice } = params;
@@ -82,11 +81,11 @@ export class EmailService {
     }
 
     /**
-     * Mengirim email verifikasi akun berisi tautan aktivasi ke pengguna.
-     * @param toEmail Alamat email tujuan.
-     * @param fullName Nama lengkap pengguna.
-     * @param verificationLink Tautan verifikasi akun.
-     * @returns Hasil pengiriman email beserta data atau error jika gagal.
+     * Sends an account verification email containing an activation link.
+     * @param toEmail Recipient email address.
+     * @param fullName User's full name.
+     * @param verificationLink Account verification URL.
+     * @returns Send result with response data or error on failure.
      */
     static async sendVerificationEmail(toEmail: string, fullName: string, verificationLink: string) {
         try {
@@ -123,11 +122,11 @@ export class EmailService {
     }
 
     /**
-     * Mengirim email berisi kode OTP untuk reset kata sandi.
-     * @param toEmail Alamat email tujuan.
-     * @param userName Nama pengguna.
-     * @param otpCode Kode OTP yang dikirimkan.
-     * @returns Hasil pengiriman email beserta data atau error jika gagal.
+     * Sends an email containing an OTP code for password reset.
+     * @param toEmail Recipient email address.
+     * @param userName User's name.
+     * @param otpCode OTP code to send.
+     * @returns Send result with response data or error on failure.
      */
     static async sendOtpEmail(toEmail: string, userName: string, otpCode: string) {
         try {

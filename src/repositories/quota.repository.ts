@@ -3,11 +3,11 @@ import { UserQuotaModel } from "../models";
 
 export class QuotaRepository {
     /**
-     * Mencari data kuota milik satu pengguna berdasarkan user ID.
+     * Finds quota data for a user by user ID.
      *
-     * @param userId - ID pengguna yang dicari kuotanya
-     * @param transaction - Transaksi database opsional
-     * @returns Instance UserQuotaModel jika ditemukan, atau null
+     * @param userId - User ID to look up
+     * @param transaction - Optional database transaction
+     * @returns UserQuotaModel instance if found, or null
      */
     async findByUserId(userId: number, transaction?: Transaction): Promise<UserQuotaModel | null> {
         return await UserQuotaModel.findOne({
@@ -17,11 +17,11 @@ export class QuotaRepository {
     }
 
     /**
-     * Mengambil data kuota untuk beberapa pengguna sekaligus.
+     * Fetches quota data for multiple users at once.
      *
-     * @param userIds - Daftar ID pengguna yang dicari
-     * @param transaction - Transaksi database opsional
-     * @returns Daftar instance UserQuotaModel yang cocok
+     * @param userIds - List of user IDs to look up
+     * @param transaction - Optional database transaction
+     * @returns Matching UserQuotaModel instances
      */
     async findByUserIds(userIds: number[], transaction?: Transaction): Promise<UserQuotaModel[]> {
         return await UserQuotaModel.findAll({
@@ -35,54 +35,54 @@ export class QuotaRepository {
     }
 
     /**
-     * Mencari satu data kuota sesuai opsi query Sequelize.
+     * Finds a single quota record matching Sequelize query options.
      *
-     * @param options - Opsi pencarian Sequelize
-     * @returns Instance UserQuotaModel jika ditemukan, atau null
+     * @param options - Sequelize find options
+     * @returns UserQuotaModel instance if found, or null
      */
     async findOne(options: FindOptions): Promise<UserQuotaModel | null> {
         return await UserQuotaModel.findOne(options);
     }
 
     /**
-     * Mengambil daftar data kuota sesuai opsi query Sequelize.
+     * Fetches all quota records matching Sequelize query options.
      *
-     * @param options - Opsi pencarian Sequelize opsional
-     * @returns Daftar instance UserQuotaModel
+     * @param options - Optional Sequelize find options
+     * @returns List of UserQuotaModel instances
      */
     async findAll(options?: FindOptions): Promise<UserQuotaModel[]> {
         return await UserQuotaModel.findAll(options);
     }
 
     /**
-     * Membuat data kuota baru untuk pengguna.
+     * Creates a new quota record for a user.
      *
-     * @param payload - Data atribut kuota yang akan dibuat
-     * @param transaction - Transaksi database opsional
-     * @returns Instance UserQuotaModel yang baru dibuat
+     * @param payload - Quota attributes to create
+     * @param transaction - Optional database transaction
+     * @returns Newly created UserQuotaModel instance
      */
     async create(payload: CreationAttributes<UserQuotaModel>, transaction?: Transaction): Promise<UserQuotaModel> {
         return await UserQuotaModel.create(payload as any, { transaction });
     }
 
     /**
-     * Menyimpan atau memperbarui data kuota pengguna.
+     * Inserts or updates a user quota record.
      *
-     * @param payload - Data atribut kuota yang akan di-upsert
-     * @param options - Opsi transaksi dan returning opsional
-     * @returns Tuple berisi instance UserQuotaModel dan penanda apakah record baru dibuat
+     * @param payload - Quota attributes to upsert
+     * @param options - Optional transaction and returning flags
+     * @returns Tuple of the UserQuotaModel instance and a boolean indicating whether a new record was created
      */
     async upsert(payload: CreationAttributes<UserQuotaModel>, options?: { transaction?: Transaction; returning?: boolean }): Promise<[UserQuotaModel, boolean | null]> {
         return await UserQuotaModel.upsert(payload as any, options);
     }
 
     /**
-     * Memperbarui data kuota pengguna berdasarkan user ID.
+     * Updates a user's quota record by user ID.
      *
-     * @param userId - ID pengguna pemilik kuota
-     * @param payload - Atribut kuota yang diubah
-     * @param transaction - Transaksi database opsional
-     * @returns Jumlah baris yang terpengaruh
+     * @param userId - User ID who owns the quota
+     * @param payload - Quota attributes to update
+     * @param transaction - Optional database transaction
+     * @returns Number of affected rows
      */
     async update(userId: number, payload: Partial<CreationAttributes<UserQuotaModel>>, transaction?: Transaction): Promise<number> {
         const [affectedCount] = await UserQuotaModel.update(payload, {
@@ -93,11 +93,11 @@ export class QuotaRepository {
     }
 
     /**
-     * Membuat atau memperbarui banyak data kuota sekaligus.
+     * Inserts or updates multiple quota records in bulk.
      *
-     * @param records - Daftar data kuota yang akan diproses
-     * @param options - Opsi updateOnDuplicate dan transaksi opsional
-     * @returns Daftar instance UserQuotaModel hasil operasi
+     * @param records - Quota records to process
+     * @param options - Optional updateOnDuplicate fields and transaction
+     * @returns Resulting UserQuotaModel instances
      */
     async bulkCreate(records: Array<CreationAttributes<UserQuotaModel>>, options?: { updateOnDuplicate?: string[]; transaction?: Transaction }): Promise<UserQuotaModel[]> {
         return await UserQuotaModel.bulkCreate(records as any[], options as any);

@@ -4,9 +4,9 @@ export interface ParsedOrder {
 }
 
 /**
- * Memecah Order ID berformat `ORDER-userId-planId-timestamp` menjadi `userId` dan `planId`.
- * @param orderId String Order ID dari transaksi.
- * @returns Objek berisi `userId` dan `planId` dalam bentuk angka.
+ * Splits an order ID formatted as `ORDER-userId-planId-timestamp` into numeric `userId` and `planId`.
+ * @param orderId Transaction order ID string.
+ * @returns Object containing numeric `userId` and `planId`.
  */
 export const parseOrderId = (orderId: string): ParsedOrder => {
     const segments = orderId.split("-");

@@ -16,10 +16,10 @@ const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 
 export class AuthController {
     /**
-     * Mendaftarkan akun pengguna baru.
+     * Registers a new user account.
      *
-     * @param req - Request Express berisi data registrasi pada body.
-     * @param res - Response Express.
+     * @param req - Express request with registration data in body.
+     * @param res - Express response.
      */
     static async register(req: Request, res: Response) {
         try {
@@ -33,10 +33,10 @@ export class AuthController {
     }
 
     /**
-     * Memverifikasi email pengguna menggunakan token dari query string.
+     * Verifies a user's email using the token from the query string.
      *
-     * @param req - Request Express berisi token verifikasi di query.
-     * @param res - Response Express.
+     * @param req - Express request with verification token in query.
+     * @param res - Express response.
      */
     static async verifyEmail(req: Request, res: Response) {
         try {
@@ -49,10 +49,10 @@ export class AuthController {
     }
 
     /**
-     * Mengautentikasi pengguna dengan email dan password.
+     * Authenticates a user with email and password.
      *
-     * @param req - Request Express berisi email dan password pada body.
-     * @param res - Response Express.
+     * @param req - Express request with email and password in body.
+     * @param res - Express response.
      */
     static async login(req: Request, res: Response) {
         try {
@@ -65,10 +65,10 @@ export class AuthController {
     }
 
     /**
-     * Menangani callback OAuth Google lalu mengarahkan ke frontend dengan token auth.
+     * Handles the Google OAuth callback and redirects to the frontend with an auth token.
      *
-     * @param req - Request Express berisi data user hasil autentikasi Google.
-     * @param res - Response Express untuk redirect ke frontend.
+     * @param req - Express request containing the authenticated Google user.
+     * @param res - Express response used to redirect to the frontend.
      */
     static async googleCallback(req: Request, res: Response) {
         const authenticatedUser = req.user as { id?: number; role?: string; plan_id?: number } | undefined;
@@ -81,10 +81,10 @@ export class AuthController {
     }
 
     /**
-     * Mengganti password pengguna yang sedang login.
+     * Changes the logged-in user's password.
      *
-     * @param req - Request terautentikasi berisi password lama dan baru pada body.
-     * @param res - Response Express.
+     * @param req - Authenticated request with old and new passwords in body.
+     * @param res - Express response.
      */
     static async changePassword(req: AuthRequest, res: Response) {
         try {
@@ -103,10 +103,10 @@ export class AuthController {
     }
 
     /**
-     * Mengirimkan kode OTP reset password ke email pengguna.
+     * Sends a password reset OTP code to the user's email.
      *
-     * @param req - Request Express berisi email pengguna pada body.
-     * @param res - Response Express.
+     * @param req - Express request with the user's email in body.
+     * @param res - Express response.
      */
     static async forgotPassword(req: Request, res: Response) {
         try {
@@ -119,10 +119,10 @@ export class AuthController {
     }
 
     /**
-     * Memverifikasi kode OTP untuk proses reset password.
+     * Verifies an OTP code for the password reset flow.
      *
-     * @param req - Request Express berisi email dan kode OTP pada body.
-     * @param res - Response Express.
+     * @param req - Express request with email and OTP code in body.
+     * @param res - Express response.
      */
     static async verifyOtp(req: Request, res: Response) {
         try {
@@ -135,10 +135,10 @@ export class AuthController {
     }
 
     /**
-     * Memperbarui password pengguna menggunakan reset token yang valid.
+     * Updates the user's password using a valid reset token.
      *
-     * @param req - Request Express berisi reset_token dan new_password pada body.
-     * @param res - Response Express.
+     * @param req - Express request with reset_token and new_password in body.
+     * @param res - Express response.
      */
     static async resetPassword(req: Request, res: Response) {
         try {

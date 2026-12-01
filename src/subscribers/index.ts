@@ -6,10 +6,10 @@ import { startScanStreamWorkers } from "./streams/scanStreamManager";
 import { log } from "../utils/logger.util";
 
 /**
- * Memulai seluruh AMQP Task Queue Subscribers dan Stream Workers
- * sesuai konfigurasi environment (Kafka di dev, RabbitMQ Streams di prod).
+ * Starts all AMQP task queue subscribers and stream workers
+ * based on the environment configuration (Kafka in dev, RabbitMQ Streams in prod).
  *
- * @returns Promise yang selesai setelah semua subscriber dan worker aktif.
+ * @returns Promise that resolves when all subscribers and workers are active.
  */
 export const startAllSubscribers = async (): Promise<void> => {
     try {

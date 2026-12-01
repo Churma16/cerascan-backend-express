@@ -4,52 +4,52 @@ import { SubscriptionAttributes } from "../models/subscription.model";
 
 export class SubscriptionRepository {
     /**
-     * Mencari satu langganan berdasarkan ID.
+     * Finds a subscription by ID.
      *
-     * @param id - ID langganan yang dicari
-     * @param transaction - Transaksi database opsional
-     * @returns Instance Subscription jika ditemukan, atau null
+     * @param id - Subscription ID to look up
+     * @param transaction - Optional database transaction
+     * @returns Subscription instance if found, or null
      */
     async findById(id: number, transaction?: Transaction): Promise<Subscription | null> {
         return await Subscription.findByPk(id, { transaction });
     }
 
     /**
-     * Mencari satu langganan berdasarkan primary key.
+     * Finds a subscription by primary key.
      *
-     * @param id - Primary key langganan
-     * @param transaction - Transaksi database opsional
-     * @returns Instance Subscription jika ditemukan, atau null
+     * @param id - Subscription primary key
+     * @param transaction - Optional database transaction
+     * @returns Subscription instance if found, or null
      */
     async findByPk(id: number, transaction?: Transaction): Promise<Subscription | null> {
         return await Subscription.findByPk(id, { transaction });
     }
 
     /**
-     * Mencari satu langganan sesuai opsi query Sequelize.
+     * Finds a single subscription matching Sequelize query options.
      *
-     * @param options - Opsi pencarian Sequelize
-     * @returns Instance Subscription jika ditemukan, atau null
+     * @param options - Sequelize find options
+     * @returns Subscription instance if found, or null
      */
     async findOne(options: FindOptions<SubscriptionAttributes>): Promise<Subscription | null> {
         return await Subscription.findOne(options);
     }
 
     /**
-     * Mengambil daftar langganan sesuai opsi query Sequelize.
+     * Fetches all subscriptions matching Sequelize query options.
      *
-     * @param options - Opsi pencarian Sequelize opsional
-     * @returns Daftar instance Subscription
+     * @param options - Optional Sequelize find options
+     * @returns List of Subscription instances
      */
     async findAll(options?: FindOptions<SubscriptionAttributes>): Promise<Subscription[]> {
         return await Subscription.findAll(options);
     }
 
     /**
-     * Mengambil semua langganan yang berstatus "active".
+     * Fetches all subscriptions with status "active".
      *
-     * @param transaction - Transaksi database opsional
-     * @returns Daftar instance Subscription yang aktif
+     * @param transaction - Optional database transaction
+     * @returns List of active Subscription instances
      */
     async findAllActive(transaction?: Transaction): Promise<Subscription[]> {
         return await Subscription.findAll({
@@ -61,11 +61,11 @@ export class SubscriptionRepository {
     }
 
     /**
-     * Mengambil langganan aktif yang sudah melewati tanggal berakhirnya.
+     * Fetches active subscriptions that have passed their end date.
      *
-     * @param referenceDate - Tanggal acuan pengecekan kedaluwarsa (default waktu sekarang)
-     * @param transaction - Transaksi database opsional
-     * @returns Daftar instance Subscription aktif yang sudah kedaluwarsa
+     * @param referenceDate - Reference date for expiration check (defaults to now)
+     * @param transaction - Optional database transaction
+     * @returns List of expired active Subscription instances
      */
     async findExpiredActive(referenceDate: Date = new Date(), transaction?: Transaction): Promise<Subscription[]> {
         return await Subscription.findAll({
@@ -80,11 +80,11 @@ export class SubscriptionRepository {
     }
 
     /**
-     * Mencari langganan aktif milik pengguna tertentu beserta relasi plan-nya.
+     * Finds a user's active subscription along with its associated plan.
      *
-     * @param userId - ID pengguna pemilik langganan
-     * @param transaction - Transaksi database opsional
-     * @returns Instance Subscription aktif jika ada, atau null
+     * @param userId - User ID who owns the subscription
+     * @param transaction - Optional database transaction
+     * @returns Active Subscription instance if found, or null
      */
     async findActiveByUserId(userId: number, transaction?: Transaction): Promise<Subscription | null> {
         return await Subscription.findOne({
@@ -98,11 +98,11 @@ export class SubscriptionRepository {
     }
 
     /**
-     * Mengambil seluruh riwayat langganan pengguna beserta relasi plan-nya, diurutkan dari yang terbaru.
+     * Fetches a user's subscription history with associated plans, sorted newest first.
      *
-     * @param userId - ID pengguna pemilik langganan
-     * @param transaction - Transaksi database opsional
-     * @returns Daftar instance Subscription milik pengguna
+     * @param userId - User ID who owns the subscriptions
+     * @param transaction - Optional database transaction
+     * @returns List of Subscription instances for the user
      */
     async findByUserId(userId: number, transaction?: Transaction): Promise<Subscription[]> {
         return await Subscription.findAll({
@@ -114,11 +114,11 @@ export class SubscriptionRepository {
     }
 
     /**
-     * Membatalkan semua langganan aktif milik pengguna tertentu.
+     * Cancels all active subscriptions for a user.
      *
-     * @param userId - ID pengguna yang langganannya akan dibatalkan
-     * @param transaction - Transaksi database opsional
-     * @returns Jumlah langganan yang berubah status menjadi "canceled"
+     * @param userId - ID of the user whose subscriptions will be canceled
+     * @param transaction - Optional database transaction
+     * @returns Number of subscriptions updated to "canceled"
      */
     async cancelActiveSubscriptionsByUserId(userId: number, transaction?: Transaction): Promise<number> {
         const [affectedCount] = await Subscription.update(
@@ -135,22 +135,22 @@ export class SubscriptionRepository {
     }
 
     /**
-     * Membuat data langganan baru.
+     * Creates a new subscription record.
      *
-     * @param payload - Data atribut langganan yang akan dibuat
-     * @param transaction - Transaksi database opsional
-     * @returns Instance Subscription yang baru dibuat
+     * @param payload - Subscription attributes to create
+     * @param transaction - Optional database transaction
+     * @returns Newly created Subscription instance
      */
     async create(payload: CreationAttributes<Subscription>, transaction?: Transaction): Promise<Subscription> {
         return await Subscription.create(payload as any, { transaction });
     }
 
     /**
-     * Memperbarui data langganan berdasarkan kondisi where yang diberikan.
+     * Updates subscription records matching the given where condition.
      *
-     * @param payload - Atribut langganan yang diubah
-     * @param options - Kondisi where dan transaksi opsional
-     * @returns Jumlah baris yang terpengaruh
+     * @param payload - Subscription attributes to update
+     * @param options - Where condition and optional transaction
+     * @returns Number of affected rows
      */
     async update(payload: Partial<CreationAttributes<Subscription>>, options: { where: any; transaction?: Transaction }): Promise<number> {
         const [affectedCount] = await Subscription.update(payload, options);
@@ -158,22 +158,22 @@ export class SubscriptionRepository {
     }
 
     /**
-     * Menyimpan perubahan pada instance Subscription.
+     * Saves changes to a Subscription instance.
      *
-     * @param subscription - Instance Subscription yang akan disimpan
-     * @param transaction - Transaksi database opsional
-     * @returns Instance Subscription yang sudah tersimpan
+     * @param subscription - Subscription instance to save
+     * @param transaction - Optional database transaction
+     * @returns Saved Subscription instance
      */
     async save(subscription: Subscription, transaction?: Transaction): Promise<Subscription> {
         return await subscription.save({ transaction });
     }
 
     /**
-     * Menghapus data langganan berdasarkan ID jika ditemukan.
+     * Deletes a subscription record by ID if found.
      *
-     * @param id - ID langganan yang akan dihapus
-     * @param transaction - Transaksi database opsional
-     * @returns True jika langganan ditemukan dan dihapus, false jika tidak ditemukan
+     * @param id - ID of the subscription to delete
+     * @param transaction - Optional database transaction
+     * @returns True if the subscription was found and deleted, false otherwise
      */
     async destroy(id: number, transaction?: Transaction): Promise<boolean> {
         const subscription = await Subscription.findByPk(id, { transaction });

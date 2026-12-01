@@ -17,10 +17,10 @@ export class GetUserDashboardKpiQueryHandler {
     ) {}
 
     /**
-     * Mengambil statistik KPI dashboard untuk satu pengguna beserta kuota dan langganan aktifnya.
+     * Fetches dashboard KPI statistics for a user along with their quota and active subscription.
      *
-     * @param userId - ID pengguna yang diambil statistiknya
-     * @returns Data KPI dashboard pengguna lengkap
+     * @param userId - ID of the user to fetch statistics for
+     * @returns Complete user dashboard KPI data
      */
     async execute(userId: number): Promise<DashboardKpiResponseDto> {
         const startOfCurrentMonth = dayjs(getNowIndonesiaTime()).startOf("month").toDate();

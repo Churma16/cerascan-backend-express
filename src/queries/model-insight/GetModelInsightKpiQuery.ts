@@ -18,10 +18,10 @@ export class GetModelInsightKpiQueryHandler {
     ) {}
 
     /**
-     * Mengambil metrik performa model dalam beberapa hari terakhir.
+     * Fetches model performance metrics over the past few days.
      *
-     * @param days - Rentang hari ke belakang (default 30)
-     * @returns Rata-rata inferensi, akurasi, total scan, dan jumlah scan kurang yakin
+     * @param days - Number of days to look back (defaults to 30)
+     * @returns Average inference time, accuracy, total scans, and low-confidence scan count
      */
     async getModelInsightMetrics(days: number = 30): Promise<ModelInsightMetrics> {
         const sinceDate = dayjs(getNowIndonesiaTime()).subtract(days, "day").toDate();
@@ -29,10 +29,10 @@ export class GetModelInsightKpiQueryHandler {
     }
 
     /**
-     * Mengambil distribusi jumlah scan per kategori prediksi dalam beberapa hari terakhir.
+     * Fetches scan count distribution per prediction category over the past few days.
      *
-     * @param days - Rentang hari ke belakang (default 30)
-     * @returns Daftar distribusi prediksi dengan Normal di urutan pertama diikuti cacat terbanyak
+     * @param days - Number of days to look back (defaults to 30)
+     * @returns Prediction distribution list with Normal first followed by top defects
      */
     async getPredictionDistribution(days: number = 30): Promise<PredictionDistributionItemDto[]> {
         const sinceDate = dayjs(getNowIndonesiaTime()).subtract(days, "day").toDate();
@@ -53,10 +53,10 @@ export class GetModelInsightKpiQueryHandler {
     }
 
     /**
-     * Mengambil distribusi jumlah scan berdasarkan rentang nilai confidence.
+     * Fetches scan count distribution by confidence range.
      *
-     * @param days - Rentang hari ke belakang (default 30)
-     * @returns Daftar jumlah scan untuk setiap rentang confidence standar
+     * @param days - Number of days to look back (defaults to 30)
+     * @returns Scan counts for each standard confidence range
      */
     async getConfidenceDistribution(days: number = 30): Promise<ConfidenceDistributionItemDto[]> {
         const sinceDate = dayjs(getNowIndonesiaTime()).subtract(days, "day").toDate();

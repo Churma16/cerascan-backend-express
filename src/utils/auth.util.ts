@@ -2,9 +2,9 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 
 /**
- * Meng-hash kata sandi menggunakan bcrypt dengan 10 putaran salt.
- * @param password Kata sandi teks biasa.
- * @returns String hash kata sandi.
+ * Hashes a plain-text password using bcrypt with 10 salt rounds.
+ * @param password Plain-text password.
+ * @returns Hashed password string.
  */
 export const hashPassword = async (password: string): Promise<string> => {
     const salt = await bcrypt.genSalt(10);
@@ -12,18 +12,18 @@ export const hashPassword = async (password: string): Promise<string> => {
 };
 
 /**
- * Membandingkan kata sandi input dengan hash yang tersimpan.
- * @param passwordInput Kata sandi teks biasa dari pengguna.
- * @param passwordHash Hash kata sandi yang tersimpan.
- * @returns True jika cocok, false jika tidak.
+ * Compares a plain-text password against a stored bcrypt hash.
+ * @param passwordInput Plain-text password from the user.
+ * @param passwordHash Stored password hash.
+ * @returns True if they match, false otherwise.
  */
 export const comparePassword = async (passwordInput: string, passwordHash: string): Promise<boolean> => {
     return await bcrypt.compare(passwordInput, passwordHash);
 };
 
 /**
- * Membuat kode OTP numerik 6 digit dengan masa berlaku 10 menit.
- * @returns Objek berisi kode `otp` dan waktu kedaluwarsa `expiredAt`.
+ * Generates a 6-digit numeric OTP code that expires in 10 minutes.
+ * @returns Object containing the `otp` code and `expiredAt` timestamp.
  */
 export const generateOtp = (): { otp: string; expiredAt: Date } => {
     const otp = crypto.randomInt(100000, 999999).toString();

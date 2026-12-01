@@ -9,12 +9,12 @@ const BUCKET_NAME = process.env.R2_BUCKET_NAME || "vgg-storage";
 
 export class StorageService {
     /**
-     * Mengunggah file ke R2 storage dengan nama unik.
-     * @param fileBuffer Buffer isi file.
-     * @param mimeType Tipe MIME file.
-     * @param folder Prefix folder tujuan di bucket (opsional).
-     * @returns Key objek file yang tersimpan di storage.
-     * @throws Error jika proses unggah ke storage gagal.
+     * Uploads a file to R2 storage with a generated unique key.
+     * @param fileBuffer File contents as a buffer.
+     * @param mimeType File MIME type.
+     * @param folder Optional folder prefix in the bucket.
+     * @returns Object key of the uploaded file.
+     * @throws When uploading to storage fails.
      */
     async uploadFile(
         fileBuffer: Buffer,
@@ -44,10 +44,10 @@ export class StorageService {
     }
 
     /**
-     * Mengunduh file dari R2 storage berdasarkan object key.
-     * @param objectKey Key objek file di bucket.
-     * @returns Buffer isi file.
-     * @throws Error jika file tidak ditemukan atau proses unduh gagal.
+     * Downloads a file from R2 storage by its object key.
+     * @param objectKey Object key in the bucket.
+     * @returns File contents as a buffer.
+     * @throws When the file is missing or downloading fails.
      */
     async downloadFile(objectKey: string): Promise<Buffer> {
         try {
@@ -71,11 +71,11 @@ export class StorageService {
     }
 
     /**
-     * Membuat presigned URL untuk mengakses file di R2 storage, dengan caching di Redis.
-     * @param objectKey Key objek file di bucket.
-     * @param expiresIn Masa berlaku URL dalam detik (default 3600).
-     * @returns Presigned URL untuk mengakses file.
-     * @throws Error jika pembuatan presigned URL gagal.
+     * Generates a presigned URL for an R2 object, cached in Redis.
+     * @param objectKey Object key in the bucket.
+     * @param expiresIn URL lifetime in seconds (defaults to 3600).
+     * @returns Presigned URL for accessing the file.
+     * @throws When generating the presigned URL fails.
      */
     async getPresignedUrl(objectKey: string, expiresIn: number = 3600): Promise<string> {
         try {
@@ -105,10 +105,9 @@ export class StorageService {
     }
 
     /**
-     * Menghapus file dari R2 storage dan membersihkan cache presigned URL-nya di Redis.
-     * @param objectKey Key objek file di bucket.
-     * @returns Promise yang selesai setelah file dihapus.
-     * @throws Error jika penghapusan file dari storage gagal.
+     * Deletes a file from R2 storage and clears its cached presigned URL from Redis.
+     * @param objectKey Object key in the bucket.
+     * @throws When deleting the file from storage fails.
      */
     async deleteFile(objectKey: string): Promise<void> {
         try {
@@ -135,36 +134,35 @@ export class StorageService {
 export const storageService = new StorageService();
 
 /**
- * Mengunggah file ke R2 storage menggunakan instance default `storageService`.
- * @param fileBuffer Buffer isi file.
- * @param mimeType Tipe MIME file.
- * @param folder Prefix folder tujuan di bucket (opsional).
- * @returns Key objek file yang tersimpan di storage.
+ * Uploads a file to R2 storage using the default `storageService` instance.
+ * @param fileBuffer File contents as a buffer.
+ * @param mimeType File MIME type.
+ * @param folder Optional folder prefix in the bucket.
+ * @returns Object key of the uploaded file.
  */
 export const uploadFileToR2 = (fileBuffer: Buffer, mimeType: string, folder: string = "") =>
     storageService.uploadFile(fileBuffer, mimeType, folder);
 
 /**
- * Mengunduh file dari R2 storage menggunakan instance default `storageService`.
- * @param objectKey Key objek file di bucket.
- * @returns Buffer isi file.
+ * Downloads a file from R2 storage using the default `storageService` instance.
+ * @param objectKey Object key in the bucket.
+ * @returns File contents as a buffer.
  */
 export const downloadFileFromR2 = (objectKey: string) =>
     storageService.downloadFile(objectKey);
 
 /**
- * Menghapus file dari R2 storage menggunakan instance default `storageService`.
- * @param objectKey Key objek file di bucket.
- * @returns Promise yang selesai setelah file dihapus.
+ * Deletes a file from R2 storage using the default `storageService` instance.
+ * @param objectKey Object key in the bucket.
  */
 export const deleteFileFromR2 = (objectKey: string) =>
     storageService.deleteFile(objectKey);
 
 /**
- * Membuat presigned URL dari R2 storage menggunakan instance default `storageService`.
- * @param objectKey Key objek file di bucket.
- * @param expiresIn Masa berlaku URL dalam detik (default 3600).
- * @returns Presigned URL untuk mengakses file.
+ * Generates a presigned URL from R2 storage using the default `storageService` instance.
+ * @param objectKey Object key in the bucket.
+ * @param expiresIn URL lifetime in seconds (defaults to 3600).
+ * @returns Presigned URL for accessing the file.
  */
 export const getPresignedUrl = (objectKey: string, expiresIn: number = 3600) =>
     storageService.getPresignedUrl(objectKey, expiresIn);

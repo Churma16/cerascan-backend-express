@@ -3,11 +3,11 @@ import { subscriptionRepository, SubscriptionRepository } from "../repositories/
 import type { PlanAttributes } from "../models/plan.model";
 
 /**
- * Menghitung sisa hari langganan dari tanggal acuan hingga tanggal berakhir.
+ * Calculates remaining subscription days from the reference date until the end date.
  *
- * @param endDate - Tanggal berakhirnya langganan.
- * @param today - Tanggal acuan perhitungan (default: waktu saat ini).
- * @returns Jumlah sisa hari (dibulatkan ke atas).
+ * @param endDate - Subscription end date.
+ * @param today - Reference date (default: current time).
+ * @returns Remaining days rounded up.
  */
 export const calculateRemainingDays = (endDate: Date, today: Date = new Date()): number => {
     const diffTime = endDate.getTime() - today.getTime();
@@ -15,12 +15,12 @@ export const calculateRemainingDays = (endDate: Date, today: Date = new Date()):
 };
 
 /**
- * Menghitung nilai sisa (prorata) dari paket lama berdasarkan sisa hari.
+ * Calculates the prorated residual value of an old plan based on remaining days.
  *
- * @param oldPrice - Harga paket lama.
- * @param durationDays - Durasi total paket lama dalam hari.
- * @param remainingDays - Sisa hari aktif paket lama.
- * @returns Nilai sisa paket lama (dibulatkan ke bawah), atau 0 jika tidak valid.
+ * @param oldPrice - Price of the old plan.
+ * @param durationDays - Total duration of the old plan in days.
+ * @param remainingDays - Remaining active days on the old plan.
+ * @returns Residual value rounded down, or 0 if invalid.
  */
 export const calculateResidualValue = (oldPrice: number, durationDays: number, remainingDays: number): number => {
     if (remainingDays <= 0 || durationDays <= 0) return 0;
@@ -29,12 +29,12 @@ export const calculateResidualValue = (oldPrice: number, durationDays: number, r
 };
 
 /**
- * Menghitung harga akhir paket baru setelah dikurangi nilai sisa paket lama,
- * dengan batas minimum Rp1.000.
+ * Calculates the final price of a new plan after subtracting the old plan's residual value,
+ * with a minimum floor of Rp1,000.
  *
- * @param newPrice - Harga asli paket baru.
- * @param residualValue - Nilai sisa dari paket lama.
- * @returns Harga akhir yang harus dibayar.
+ * @param newPrice - Original price of the new plan.
+ * @param residualValue - Residual value from the old plan.
+ * @returns Final price to pay.
  */
 export const calculateAdjustedPrice = (newPrice: number, residualValue: number): number => {
     let finalPrice = newPrice - residualValue;
@@ -57,10 +57,10 @@ export class PlanService {
     }
 
     /**
-     * Membuat paket langganan baru di database.
+     * Creates a new subscription plan in the database.
      *
-     * @param payload - Data paket yang akan dibuat.
-     * @returns Data paket yang baru dibuat.
+     * @param payload - Plan details to create.
+     * @returns Newly created plan data.
      */
     async createPlan(payload: { name: string; price: number; scan_quota: number; duration_days: number }): Promise<PlanAttributes> {
         const newPlan = await this.planRepo.create(payload);
@@ -68,9 +68,9 @@ export class PlanService {
     }
 
     /**
-     * Mengambil daftar seluruh paket langganan.
+     * Fetches all subscription plans.
      *
-     * @returns Daftar semua paket langganan.
+     * @returns List of all subscription plans.
      */
     async getAllPlans(): Promise<PlanAttributes[]> {
         const plans = await this.planRepo.findAll();
@@ -78,11 +78,11 @@ export class PlanService {
     }
 
     /**
-     * Mengambil detail satu paket langganan berdasarkan ID.
+     * Fetches a single subscription plan by ID.
      *
-     * @param id - ID paket langganan.
-     * @returns Data paket langganan.
-     * @throws Error jika paket tidak ditemukan.
+     * @param id - Plan ID.
+     * @returns Plan data.
+     * @throws Error if the plan is not found.
      */
     async getPlanById(id: number): Promise<PlanAttributes> {
         const plan = await this.planRepo.findByPk(id);
@@ -93,12 +93,12 @@ export class PlanService {
     }
 
     /**
-     * Memperbarui data paket langganan berdasarkan ID.
+     * Updates a subscription plan by ID.
      *
-     * @param id - ID paket langganan.
-     * @param payload - Data atribut paket yang ingin diubah.
-     * @returns Data paket setelah diperbarui, atau `null` jika tidak ditemukan setelah update.
-     * @throws Error jika paket tidak ditemukan.
+     * @param id - Plan ID.
+     * @param payload - Plan attributes to update.
+     * @returns Updated plan data, or `null` if not found after the update.
+     * @throws Error if the plan is not found.
      */
     async updatePlan(id: number, payload: Partial<PlanAttributes>): Promise<PlanAttributes | null> {
         const plan = await this.planRepo.findByPk(id);
@@ -111,11 +111,11 @@ export class PlanService {
     }
 
     /**
-     * Menghapus paket langganan berdasarkan ID.
+     * Deletes a subscription plan by ID.
      *
-     * @param id - ID paket langganan.
-     * @returns Pesan konfirmasi penghapusan.
-     * @throws Error jika paket tidak ditemukan.
+     * @param id - Plan ID.
+     * @returns Deletion confirmation message.
+     * @throws Error if the plan is not found.
      */
     async deletePlan(id: number): Promise<{ message: string }> {
         const isDeleted = await this.planRepo.destroy(id);
@@ -126,13 +126,13 @@ export class PlanService {
     }
 
     /**
-     * Menghitung harga upgrade paket langganan dengan memperhitungkan diskon prorata
-     * dari sisa masa aktif paket pengguna saat ini.
+     * Calculates the upgrade price for a target plan, applying a prorated discount
+     * from the remaining active days of the user's current plan.
      *
-     * @param userId - ID pengguna.
-     * @param newPlanId - ID paket tujuan.
-     * @returns Rincian harga asli, diskon prorata, dan harga akhir.
-     * @throws Error jika paket tujuan tidak ditemukan.
+     * @param userId - User ID.
+     * @param newPlanId - Target plan ID.
+     * @returns Breakdown of original price, prorated discount, and final price.
+     * @throws Error if the target plan is not found.
      */
     async calculateUpgradePrice(userId: number, newPlanId: number) {
         const activeSubscription = await this.subRepo.findActiveByUserId(userId);

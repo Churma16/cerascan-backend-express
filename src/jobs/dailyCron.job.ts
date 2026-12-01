@@ -6,14 +6,11 @@ import { leaderboardService } from "../services/leaderboard.service";
 import { log } from "../utils/logger.util";
 
 /**
- * Job penjadwalan harian (Daily Cron Job) yang bertugas menyinkronkan data pemakaian kuota,
- * kedaluwarsa pengguna, kuota yang kedaluwarsa, dan peringkat leaderboard dari Redis ke database.
+ * Daily scheduled job that syncs quota usage, expired users, and leaderboard rankings from Redis to the database.
  */
 export class DailyCronJob {
     /**
-     * Memulai jadwal cron job yang mengeksekusi sinkronisasi otomatis setiap malam pukul 23:59.
-     *
-     * @static
+     * Starts the cron job to run the nightly sync every day at 23:59.
      */
     static start(): void {
         cron.schedule("59 23 * * *", async () => {

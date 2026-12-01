@@ -4,30 +4,30 @@ export class ModelInsightService {
     private static modelInsightHandler = new GetModelInsightKpiQueryHandler();
 
     /**
-     * Mengambil ringkasan metrik KPI performa model AI dalam rentang hari tertentu.
+     * Fetches AI model performance KPI metrics for the given number of days.
      *
-     * @param days - Jumlah hari terakhir yang dihitung (default: 30).
-     * @returns Data metrik KPI model insight.
+     * @param days - Number of recent days to include (default: 30).
+     * @returns Model insight KPI metrics.
      */
     static async getModelInsightKPI(days: number = 30) {
         return await this.modelInsightHandler.getModelInsightMetrics(days);
     }
 
     /**
-     * Mengambil distribusi hasil prediksi model dalam rentang hari tertentu.
+     * Fetches the distribution of model prediction outcomes for the given number of days.
      *
-     * @param days - Jumlah hari terakhir yang dihitung (default: 30).
-     * @returns Daftar distribusi kategori prediksi beserta totalnya.
+     * @param days - Number of recent days to include (default: 30).
+     * @returns List of prediction categories with their totals.
      */
     static async getPredictionDistribution(days: number = 30) {
         return await this.modelInsightHandler.getPredictionDistribution(days);
     }
 
     /**
-     * Mengambil distribusi tingkat kepercayaan (confidence) prediksi model.
+     * Fetches the distribution of model prediction confidence scores.
      *
-     * @param days - Jumlah hari terakhir yang dihitung (default: 30).
-     * @returns Daftar rentang confidence beserta jumlah masing-masing.
+     * @param days - Number of recent days to include (default: 30).
+     * @returns List of confidence ranges with their counts.
      */
     static async getConfidenceDistribution(days: number = 30) {
         return await this.modelInsightHandler.getConfidenceDistribution(days);

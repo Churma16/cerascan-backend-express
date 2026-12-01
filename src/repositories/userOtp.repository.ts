@@ -3,12 +3,12 @@ import { UserOtpModel } from "../models";
 
 export class UserOtpRepository {
     /**
-     * Mencari kode OTP aktif (belum terpakai) terbaru milik pengguna tertentu.
+     * Finds the latest active (unused) OTP code for a user.
      *
-     * @param userId - ID pengguna pemilik OTP
-     * @param otp - Kode OTP yang dicocokkan
-     * @param transaction - Transaksi database opsional
-     * @returns Instance UserOtpModel jika ditemukan, atau null
+     * @param userId - User ID who owns the OTP
+     * @param otp - OTP code to match
+     * @param transaction - Optional database transaction
+     * @returns UserOtpModel instance if found, or null
      */
     async findActiveOtp(userId: number, otp: string, transaction?: Transaction): Promise<UserOtpModel | null> {
         return await UserOtpModel.findOne({
@@ -23,22 +23,22 @@ export class UserOtpRepository {
     }
 
     /**
-     * Membuat record OTP baru untuk pengguna.
+     * Creates a new OTP record for a user.
      *
-     * @param payload - Data atribut OTP yang akan dibuat
-     * @param transaction - Transaksi database opsional
-     * @returns Instance UserOtpModel yang baru dibuat
+     * @param payload - OTP attributes to create
+     * @param transaction - Optional database transaction
+     * @returns Newly created UserOtpModel instance
      */
     async create(payload: CreationAttributes<UserOtpModel>, transaction?: Transaction): Promise<UserOtpModel> {
         return await UserOtpModel.create(payload as any, { transaction });
     }
 
     /**
-     * Menyimpan perubahan pada instance UserOtpModel.
+     * Saves changes to a UserOtpModel instance.
      *
-     * @param otp - Instance UserOtpModel yang akan disimpan
-     * @param transaction - Transaksi database opsional
-     * @returns Instance UserOtpModel yang sudah tersimpan
+     * @param otp - UserOtpModel instance to save
+     * @param transaction - Optional database transaction
+     * @returns Saved UserOtpModel instance
      */
     async save(otp: UserOtpModel, transaction?: Transaction): Promise<UserOtpModel> {
         return await otp.save({ transaction });

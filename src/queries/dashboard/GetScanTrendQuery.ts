@@ -14,12 +14,12 @@ export class GetScanTrendQueryHandler {
     ) {}
 
     /**
-     * Mengambil tren scan harian selama beberapa hari terakhir dan menyimpannya ke cache Redis.
+     * Fetches daily scan trends for the past few days and caches them in Redis.
      *
-     * @param limitDays - Jumlah hari ke belakang yang diambil (default 7)
-     * @param userId - ID pengguna opsional untuk filter non-admin
-     * @param userRole - Peran pengguna untuk menentukan cakupan data
-     * @returns Daftar tren scan harian berurutan dari hari terlama ke hari ini
+     * @param limitDays - Number of days to look back (defaults to 7)
+     * @param userId - Optional user ID for non-admin filtering
+     * @param userRole - User role to determine data scope
+     * @returns Daily scan trend list ordered from oldest day to today
      */
     async execute(
         limitDays: number = 7,

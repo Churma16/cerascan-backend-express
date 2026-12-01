@@ -37,10 +37,10 @@ interface InProcessCacheEntry<T> {
 const localMemoryCache = new Map<string, InProcessCacheEntry<any>>();
 
 /**
- * Mengambil data dari cache memori lokal jika masih berlaku.
+ * Retrieves an entry from the local memory cache if it has not expired.
  *
- * @param key - Kunci cache.
- * @returns Data cache atau null jika tidak ada/kedaluwarsa.
+ * @param key - Cache key.
+ * @returns Cached data, or null if missing or expired.
  */
 function getFromLocalCache<T>(key: string): T | null {
     const entry = localMemoryCache.get(key);
@@ -53,11 +53,11 @@ function getFromLocalCache<T>(key: string): T | null {
 }
 
 /**
- * Menyimpan data ke cache memori lokal dengan masa berlaku tertentu.
+ * Stores data in the local memory cache with a TTL.
  *
- * @param key - Kunci cache.
- * @param data - Data yang akan disimpan.
- * @param ttlSeconds - Masa berlaku cache dalam detik.
+ * @param key - Cache key.
+ * @param data - Data to store.
+ * @param ttlSeconds - Cache time-to-live in seconds.
  */
 function setToLocalCache<T>(key: string, data: T, ttlSeconds: number = 60): void {
     localMemoryCache.set(key, {
@@ -67,7 +67,7 @@ function setToLocalCache<T>(key: string, data: T, ttlSeconds: number = 60): void
 }
 
 /**
- * Memproses antrean job scan di memori secara berurutan.
+ * Processes scan jobs in the in-memory queue sequentially.
  */
 async function processInProcessQueue() {
     if (isProcessingInProcessQueue || inProcessJobQueue.length === 0) return;

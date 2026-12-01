@@ -19,42 +19,42 @@ export class AnalyticsService {
     }
 
     /**
-     * Mengambil ringkasan metrik KPI performa model AI dalam rentang hari tertentu.
+     * Fetches AI model performance KPI metrics for the given number of days.
      *
-     * @param days - Jumlah hari terakhir yang dihitung (default: 30).
-     * @returns Data metrik KPI model insight.
+     * @param days - Number of recent days to include (default: 30).
+     * @returns Model insight KPI metrics.
      */
     async getModelInsightKPI(days: number = 30): Promise<ModelInsightMetrics> {
         return await this.modelInsightHandler.getModelInsightMetrics(days);
     }
 
     /**
-     * Mengambil distribusi hasil prediksi model dalam rentang hari tertentu.
+     * Fetches the distribution of model prediction outcomes for the given number of days.
      *
-     * @param days - Jumlah hari terakhir yang dihitung (default: 30).
-     * @returns Daftar kategori prediksi beserta jumlahnya.
+     * @param days - Number of recent days to include (default: 30).
+     * @returns List of prediction categories with their counts.
      */
     async getPredictionDistribution(days: number = 30): Promise<Array<{ prediction: string; total: number }>> {
         return await this.modelInsightHandler.getPredictionDistribution(days);
     }
 
     /**
-     * Mengambil distribusi tingkat kepercayaan (confidence) prediksi model.
+     * Fetches the distribution of model prediction confidence scores.
      *
-     * @param days - Jumlah hari terakhir yang dihitung (default: 30).
-     * @returns Daftar rentang confidence beserta jumlahnya.
+     * @param days - Number of recent days to include (default: 30).
+     * @returns List of confidence ranges with their counts.
      */
     async getConfidenceDistribution(days: number = 30): Promise<Array<{ confidenceRanges: string; total: number }>> {
         return await this.modelInsightHandler.getConfidenceDistribution(days);
     }
 
     /**
-     * Mengambil tren jumlah pemindaian harian dalam rentang hari tertentu.
+     * Fetches daily scan count trends over the given number of days.
      *
-     * @param limitDays - Jumlah hari ke belakang yang ditampilkan (default: 7).
-     * @param userId - ID pengguna untuk filter data milik user (opsional).
-     * @param userRole - Peran pengguna untuk menentukan cakupan data (opsional).
-     * @returns Daftar item tren pemindaian harian.
+     * @param limitDays - Number of past days to include (default: 7).
+     * @param userId - User ID to filter user-owned data (optional).
+     * @param userRole - User role to determine data scope (optional).
+     * @returns List of daily scan trend items.
      */
     async getScanTrend(
         limitDays: number = 7,
@@ -65,12 +65,12 @@ export class AnalyticsService {
     }
 
     /**
-     * Mengambil data KPI dashboard sesuai peran pengguna (admin atau user biasa).
-     * Jika `userId` tidak tersedia untuk non-admin, fallback ke KPI admin.
+     * Fetches dashboard KPI data based on the user's role (admin or regular user).
+     * Falls back to admin KPIs if `userId` is missing for a non-admin user.
      *
-     * @param userId - ID pengguna (opsional).
-     * @param userRole - Peran pengguna, misalnya `"admin"` (opsional).
-     * @returns Data ringkasan KPI dashboard.
+     * @param userId - User ID (optional).
+     * @param userRole - User role, e.g. `"admin"` (optional).
+     * @returns Dashboard KPI summary data.
      */
     async getDashboardKPI(userId?: number, userRole?: string): Promise<DashboardKpiResponseDto> {
         if (userRole === "admin") {

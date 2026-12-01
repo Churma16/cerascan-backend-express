@@ -3,9 +3,9 @@ import { quotaService } from "../../services/quota.service";
 import { log } from "../../utils/logger.util";
 
 /**
- * Mendaftarkan event listener Socket.IO untuk koneksi klien baru dan pemutusan koneksi.
+ * Registers Socket.IO event listeners for new client connections and disconnections.
  *
- * @param io - Instance server Socket.IO.
+ * @param io - Socket.IO server instance.
  */
 export const setupSocketHandlers = (io: Server) => {
     io.on("connection", (socket: Socket) => {
@@ -20,9 +20,9 @@ export const setupSocketHandlers = (io: Server) => {
 };
 
 /**
- * Memasukkan klien ke room kuota berdasarkan `userId` dan mengirim status kuota awal.
+ * Joins the client to their quota room by `userId` and sends the initial quota status.
  *
- * @param socket - Instance socket klien yang terhubung.
+ * @param socket - Connected client socket instance.
  */
 const handleUserAuthentication = (socket: Socket) => {
     const userId = socket.handshake.auth?.userId || socket.handshake.query?.userId;

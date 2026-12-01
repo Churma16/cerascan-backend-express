@@ -9,33 +9,33 @@ export interface MonthlyRevenueAggregate {
 
 export class PaymentRepository {
     /**
-     * Mencari satu data pembayaran berdasarkan ID.
+     * Finds a payment by ID.
      *
-     * @param id - ID pembayaran yang dicari
-     * @param transaction - Transaksi database opsional
-     * @returns Instance Payment jika ditemukan, atau null
+     * @param id - Payment ID to look up
+     * @param transaction - Optional database transaction
+     * @returns Payment instance if found, or null
      */
     async findById(id: number, transaction?: Transaction): Promise<Payment | null> {
         return await this.findByPk(id, transaction);
     }
 
     /**
-     * Mencari satu data pembayaran berdasarkan primary key.
+     * Finds a payment by primary key.
      *
-     * @param id - Primary key pembayaran
-     * @param transaction - Transaksi database opsional
-     * @returns Instance Payment jika ditemukan, atau null
+     * @param id - Payment primary key
+     * @param transaction - Optional database transaction
+     * @returns Payment instance if found, or null
      */
     async findByPk(id: number, transaction?: Transaction): Promise<Payment | null> {
         return await Payment.findByPk(id, { transaction });
     }
 
     /**
-     * Mencari satu data pembayaran berdasarkan order ID.
+     * Finds a payment by order ID.
      *
-     * @param orderId - Order ID transaksi pembayaran
-     * @param options - Opsi transaksi dan row lock opsional
-     * @returns Instance Payment jika ditemukan, atau null
+     * @param orderId - Payment transaction order ID
+     * @param options - Optional transaction and row lock options
+     * @returns Payment instance if found, or null
      */
     async findByOrderId(
         orderId: string,
@@ -49,11 +49,11 @@ export class PaymentRepository {
     }
 
     /**
-     * Mengambil riwayat pembayaran milik pengguna tertentu, diurutkan dari yang terbaru.
+     * Fetches payment history for a user, sorted newest first.
      *
-     * @param userId - ID pengguna pemilik pembayaran
-     * @param transaction - Transaksi database opsional
-     * @returns Daftar instance Payment milik pengguna
+     * @param userId - User ID who owns the payments
+     * @param transaction - Optional database transaction
+     * @returns List of Payment instances for the user
      */
     async findByUserId(userId: number, transaction?: Transaction): Promise<Payment[]> {
         return await Payment.findAll({
@@ -64,43 +64,43 @@ export class PaymentRepository {
     }
 
     /**
-     * Mencari satu data pembayaran sesuai opsi query Sequelize.
+     * Finds a single payment matching Sequelize query options.
      *
-     * @param options - Opsi pencarian Sequelize
-     * @returns Instance Payment jika ditemukan, atau null
+     * @param options - Sequelize find options
+     * @returns Payment instance if found, or null
      */
     async findOne(options: FindOptions): Promise<Payment | null> {
         return await Payment.findOne(options);
     }
 
     /**
-     * Mengambil daftar data pembayaran sesuai opsi query Sequelize.
+     * Fetches all payments matching Sequelize query options.
      *
-     * @param options - Opsi pencarian Sequelize opsional
-     * @returns Daftar instance Payment
+     * @param options - Optional Sequelize find options
+     * @returns List of Payment instances
      */
     async findAll(options?: FindOptions): Promise<Payment[]> {
         return await Payment.findAll(options);
     }
 
     /**
-     * Membuat data pembayaran baru.
+     * Creates a new payment record.
      *
-     * @param payload - Data atribut pembayaran yang akan dibuat
-     * @param transaction - Transaksi database opsional
-     * @returns Instance Payment yang baru dibuat
+     * @param payload - Payment attributes to create
+     * @param transaction - Optional database transaction
+     * @returns Newly created Payment instance
      */
     async create(payload: CreationAttributes<Payment>, transaction?: Transaction): Promise<Payment> {
         return await Payment.create(payload as any, { transaction });
     }
 
     /**
-     * Mencari pembayaran berdasarkan order ID, atau membuatnya jika belum ada.
+     * Finds a payment by order ID, or creates it if it does not exist.
      *
-     * @param orderId - Order ID yang dicari
-     * @param defaults - Data bawaan jika record baru perlu dibuat
-     * @param transaction - Transaksi database opsional
-     * @returns Tuple berisi instance Payment dan boolean penanda apakah record baru dibuat
+     * @param orderId - Order ID to look up
+     * @param defaults - Default attributes if a new record needs to be created
+     * @param transaction - Optional database transaction
+     * @returns Tuple of the Payment instance and a boolean indicating whether it was created
      */
     async findOrCreate(
         orderId: string,
@@ -115,23 +115,23 @@ export class PaymentRepository {
     }
 
     /**
-     * Menyimpan perubahan pada instance Payment.
+     * Saves changes to a Payment instance.
      *
-     * @param payment - Instance Payment yang akan disimpan
-     * @param transaction - Transaksi database opsional
-     * @returns Instance Payment yang sudah tersimpan
+     * @param payment - Payment instance to save
+     * @param transaction - Optional database transaction
+     * @returns Saved Payment instance
      */
     async save(payment: Payment, transaction?: Transaction): Promise<Payment> {
         return await payment.save({ transaction });
     }
 
     /**
-     * Memperbarui data pembayaran berdasarkan ID.
+     * Updates a payment record by ID.
      *
-     * @param id - ID pembayaran yang akan diperbarui
-     * @param payload - Atribut pembayaran yang diubah
-     * @param transaction - Transaksi database opsional
-     * @returns Jumlah baris yang terpengaruh
+     * @param id - ID of the payment to update
+     * @param payload - Payment attributes to update
+     * @param transaction - Optional database transaction
+     * @returns Number of affected rows
      */
     async update(id: number, payload: Partial<CreationAttributes<Payment>>, transaction?: Transaction): Promise<number> {
         const [affectedCount] = await Payment.update(payload, {
@@ -142,11 +142,11 @@ export class PaymentRepository {
     }
 
     /**
-     * Menghapus data pembayaran berdasarkan ID jika ditemukan.
+     * Deletes a payment record by ID if found.
      *
-     * @param id - ID pembayaran yang akan dihapus
-     * @param transaction - Transaksi database opsional
-     * @returns True jika pembayaran ditemukan dan dihapus, false jika tidak ditemukan
+     * @param id - ID of the payment to delete
+     * @param transaction - Optional database transaction
+     * @returns True if the payment was found and deleted, false otherwise
      */
     async destroy(id: number, transaction?: Transaction): Promise<boolean> {
         const targetPayment = await Payment.findByPk(id, { transaction });
@@ -158,11 +158,11 @@ export class PaymentRepository {
     }
 
     /**
-     * Menghitung agregasi pendapatan dan jumlah transaksi dalam rentang waktu tertentu.
+     * Aggregates revenue and transaction counts within a time range.
      *
-     * @param startDate - Batas waktu awal perhitungan
-     * @param endDate - Batas waktu akhir opsional (eksklusif)
-     * @returns Total pendapatan, jumlah transaksi sukses, dan jumlah transaksi pending
+     * @param startDate - Start date (inclusive)
+     * @param endDate - Optional end date (exclusive)
+     * @returns Total revenue, successful transaction count, and pending transaction count
      */
     async getMonthlyRevenueStats(startDate: Date, endDate?: Date): Promise<MonthlyRevenueAggregate> {
         const where: any = {

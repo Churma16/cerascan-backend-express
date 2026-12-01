@@ -16,10 +16,10 @@ export interface DailyTrendRow {
 
 export class AnalyticsRepository {
     /**
-     * Menghitung metrik performa model sejak tanggal tertentu.
+     * Calculates model performance metrics since a given date.
      *
-     * @param sinceDate - Batas waktu awal perhitungan metrik
-     * @returns Rata-rata inferensi, akurasi, total scan, dan jumlah scan dengan confidence di bawah 80%
+     * @param sinceDate - Start date for the metric calculation
+     * @returns Average inference time, accuracy, total scans, and count of scans with confidence below 80%
      */
     async getModelInsightMetrics(sinceDate: Date): Promise<ModelInsightMetrics> {
         const [averageAccuracy, averageInference, totalScan, unConfidentScanCount] = await Promise.all([
@@ -49,10 +49,10 @@ export class AnalyticsRepository {
     }
 
     /**
-     * Menghitung jumlah scan per kategori prediksi sejak tanggal tertentu.
+     * Counts scans per prediction category since a given date.
      *
-     * @param sinceDate - Batas waktu awal pengambilan data
-     * @returns Peta jumlah scan dengan key nama prediksi (huruf kecil)
+     * @param sinceDate - Start date for querying scans
+     * @returns Map of scan counts keyed by lowercase prediction name
      */
     async getPredictionCounts(sinceDate: Date): Promise<Record<string, number>> {
         const rows = await Scan.findAll({
@@ -77,10 +77,10 @@ export class AnalyticsRepository {
     }
 
     /**
-     * Mengelompokkan jumlah scan ke dalam rentang nilai confidence sejak tanggal tertentu.
+     * Groups scan counts into confidence buckets since a given date.
      *
-     * @param sinceDate - Batas waktu awal pengambilan data
-     * @returns Peta jumlah scan per rentang confidence (<60%, 60-80%, 80-90%, 90-95%, >95%)
+     * @param sinceDate - Start date for querying scans
+     * @returns Map of scan counts per confidence range (<60%, 60-80%, 80-90%, 90-95%, >95%)
      */
     async getConfidenceBuckets(sinceDate: Date): Promise<Record<string, number>> {
         const caseExpression = literal(`
@@ -116,11 +116,11 @@ export class AnalyticsRepository {
     }
 
     /**
-     * Mengambil tren jumlah scan dan jumlah cacat per hari sejak tanggal tertentu.
+     * Gets daily scan and defect counts since a given date.
      *
-     * @param sinceDate - Batas waktu awal pengambilan data
-     * @param userId - ID user opsional untuk memfilter hasil per pengguna
-     * @returns Daftar baris tren harian yang diurutkan menaik berdasarkan tanggal
+     * @param sinceDate - Start date for querying scans
+     * @param userId - Optional user ID to filter results by user
+     * @returns List of daily trend rows sorted ascending by date
      */
     async getDailyScanTrend(sinceDate: Date, userId?: number): Promise<DailyTrendRow[]> {
         const whereClause: any = {

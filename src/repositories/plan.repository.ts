@@ -3,55 +3,55 @@ import { Plan } from "../models";
 
 export class PlanRepository {
     /**
-     * Mencari satu plan berdasarkan ID.
+     * Finds a plan by ID.
      *
-     * @param id - ID plan yang dicari
-     * @param transaction - Transaksi database opsional
-     * @returns Instance Plan jika ditemukan, atau null
+     * @param id - Plan ID to look up
+     * @param transaction - Optional database transaction
+     * @returns Plan instance if found, or null
      */
     async findById(id: number, transaction?: Transaction): Promise<Plan | null> {
         return await Plan.findByPk(id, { transaction });
     }
 
     /**
-     * Mencari satu plan berdasarkan primary key.
+     * Finds a plan by primary key.
      *
-     * @param id - Primary key plan
-     * @param transaction - Transaksi database opsional
-     * @returns Instance Plan jika ditemukan, atau null
+     * @param id - Plan primary key
+     * @param transaction - Optional database transaction
+     * @returns Plan instance if found, or null
      */
     async findByPk(id: number, transaction?: Transaction): Promise<Plan | null> {
         return await Plan.findByPk(id, { transaction });
     }
 
     /**
-     * Mengambil seluruh data plan.
+     * Fetches all plans.
      *
-     * @param transaction - Transaksi database opsional
-     * @returns Daftar seluruh instance Plan
+     * @param transaction - Optional database transaction
+     * @returns List of all Plan instances
      */
     async findAll(transaction?: Transaction): Promise<Plan[]> {
         return await Plan.findAll({ transaction });
     }
 
     /**
-     * Membuat data plan baru.
+     * Creates a new plan record.
      *
-     * @param payload - Data atribut plan yang akan dibuat
-     * @param transaction - Transaksi database opsional
-     * @returns Instance Plan yang baru dibuat
+     * @param payload - Plan attributes to create
+     * @param transaction - Optional database transaction
+     * @returns Newly created Plan instance
      */
     async create(payload: CreationAttributes<Plan>, transaction?: Transaction): Promise<Plan> {
         return await Plan.create(payload as any, { transaction });
     }
 
     /**
-     * Memperbarui data plan berdasarkan ID.
+     * Updates a plan record by ID.
      *
-     * @param id - ID plan yang akan diperbarui
-     * @param payload - Atribut plan yang diubah
-     * @param transaction - Transaksi database opsional
-     * @returns Jumlah baris yang terpengaruh
+     * @param id - ID of the plan to update
+     * @param payload - Plan attributes to update
+     * @param transaction - Optional database transaction
+     * @returns Number of affected rows
      */
     async update(id: number, payload: Partial<CreationAttributes<Plan>>, transaction?: Transaction): Promise<number> {
         const [affectedCount] = await Plan.update(payload, {
@@ -62,11 +62,11 @@ export class PlanRepository {
     }
 
     /**
-     * Menghapus plan berdasarkan ID jika ditemukan.
+     * Deletes a plan by ID if found.
      *
-     * @param id - ID plan yang akan dihapus
-     * @param transaction - Transaksi database opsional
-     * @returns True jika plan ditemukan dan dihapus, false jika tidak ditemukan
+     * @param id - ID of the plan to delete
+     * @param transaction - Optional database transaction
+     * @returns True if the plan was found and deleted, false otherwise
      */
     async destroy(id: number, transaction?: Transaction): Promise<boolean> {
         const targetPlan = await Plan.findByPk(id, { transaction });

@@ -1,13 +1,13 @@
 import { Response } from "express";
 
 /**
- * Mengirim respons JSON standar dengan kode status, pesan, data opsional, dan sumber data.
- * @param res Objek response Express.
- * @param code Kode status HTTP.
- * @param message Pesan respons.
- * @param data Payload data opsional (default `null`).
- * @param source Sumber data seperti `"db"` atau `"cache"` (default `"db"`).
- * @returns Objek response Express yang telah dikirim.
+ * Sends a standard JSON response with status code, message, optional data, and data source.
+ * @param res Express response object.
+ * @param code HTTP status code.
+ * @param message Response message.
+ * @param data Optional response payload (defaults to `null`).
+ * @param source Data source such as `"db"` or `"cache"` (defaults to `"db"`).
+ * @returns Sent Express response object.
  */
 export const sendResponse = (
     res: Response,
@@ -28,13 +28,13 @@ export const sendResponse = (
 };
 
 /**
- * Mengirim respons JSON untuk banyak data sekaligus dengan jumlah item di `meta.count`.
- * @param res Objek response Express.
- * @param code Kode status HTTP.
- * @param message Pesan respons.
- * @param data Array atau payload data opsional (default `null`).
- * @param source Sumber data seperti `"db"` atau `"cache"` (default `"db"`).
- * @returns Objek response Express yang telah dikirim.
+ * Sends a JSON response for multiple items with the item count in `meta.count`.
+ * @param res Express response object.
+ * @param code HTTP status code.
+ * @param message Response message.
+ * @param data Optional array or payload (defaults to `null`).
+ * @param source Data source such as `"db"` or `"cache"` (defaults to `"db"`).
+ * @returns Sent Express response object.
  */
 export const sendResponseMulti = (
     res: Response,
@@ -56,15 +56,15 @@ export const sendResponseMulti = (
 };
 
 /**
- * Mengirim respons JSON terpaginasi beserta metadata halaman dan total item.
- * @param res Objek response Express.
- * @param message Pesan respons.
- * @param rows Daftar item pada halaman saat ini.
- * @param count Total seluruh item.
- * @param page Nomor halaman saat ini.
- * @param limit Jumlah item per halaman.
- * @param source Sumber data seperti `"db"` atau `"cache"` (default `"db"`).
- * @returns Objek response Express dengan status 200.
+ * Sends a paginated JSON response with page metadata and total item count.
+ * @param res Express response object.
+ * @param message Response message.
+ * @param rows Items on the current page.
+ * @param count Total number of items.
+ * @param page Current page number.
+ * @param limit Number of items per page.
+ * @param source Data source such as `"db"` or `"cache"` (defaults to `"db"`).
+ * @returns Express response object with status 200.
  */
 export const sendResponsePaginated = (
     res: Response,

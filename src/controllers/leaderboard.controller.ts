@@ -4,10 +4,10 @@ import { leaderboardService } from "../services/leaderboard.service";
 
 export class LeaderboardController {
     /**
-     * Mengambil daftar peringkat pengguna bulanan berdasarkan jumlah scan.
+     * Fetches the monthly user leaderboard ranked by scan count.
      *
-     * @param req - Request Express berisi query limit opsional.
-     * @param res - Response Express.
+     * @param req - Express request with an optional limit query param.
+     * @param res - Express response.
      */
     static async getMonthlyLeaderboard(req: Request, res: Response) {
         try {

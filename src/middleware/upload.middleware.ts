@@ -3,7 +3,7 @@ import multer from "multer";
 const storage = multer.memoryStorage();
 
 /**
- * Middleware Multer untuk mengunggah gambar (JPG, PNG, WEBP) ke memori dengan batas ukuran 10 MB.
+ * Multer middleware for uploading images (JPG, PNG, WEBP) to memory with a 10 MB size limit.
  */
 export const uploadMiddleware = multer({
     storage,

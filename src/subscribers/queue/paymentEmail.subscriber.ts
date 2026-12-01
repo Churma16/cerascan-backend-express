@@ -7,22 +7,22 @@ export class PaymentEmailSubscriber extends BaseRabbitSubscriber {
     protected readonly routingKeys = ['payment.success'];
 
     /**
-     * Mengambil ID unik pesan berdasarkan `orderId`.
+     * Returns a unique message ID based on `orderId`.
      *
-     * @param eventData - Data payload event pembayaran.
-     * @param routingKey - Routing key pesan.
-     * @returns String `orderId` atau `'unknown'` jika tidak tersedia.
+     * @param eventData - Payment event payload data.
+     * @param routingKey - Routing key of the message.
+     * @returns String `orderId`, or `'unknown'` if unavailable.
      */
     protected getMessageId(eventData: any, routingKey: string): string {
         return `${eventData?.orderId || 'unknown'}`;
     }
 
     /**
-     * Mengirim email konfirmasi pembayaran untuk pesanan terkait.
+     * Sends a payment confirmation email for the order.
      *
-     * @param eventData - Data payload event pembayaran yang berisi `orderId`.
-     * @param routingKey - Routing key pesan.
-     * @returns Promise yang selesai setelah email dikirim.
+     * @param eventData - Payment event payload containing `orderId`.
+     * @param routingKey - Routing key of the message.
+     * @returns Promise that resolves after the email is sent.
      */
     protected async processMessage(eventData: any, routingKey: string): Promise<void> {
         await paymentService.sendPaymentConfirmationEmail(eventData.orderId);

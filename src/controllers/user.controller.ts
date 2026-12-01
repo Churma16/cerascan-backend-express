@@ -5,10 +5,10 @@ import { userService } from "../services/user.service";
 
 export class UserController {
     /**
-     * Mengambil seluruh daftar pengguna.
+     * Fetches all users.
      *
-     * @param req - Request Express.
-     * @param res - Response Express.
+     * @param req - Express request.
+     * @param res - Express response.
      */
     static async getAll(req: Request, res: Response) {
         try {
@@ -20,10 +20,10 @@ export class UserController {
     }
 
     /**
-     * Mengambil detail pengguna berdasarkan id.
+     * Fetches user details by ID.
      *
-     * @param req - Request Express berisi id pengguna di params.
-     * @param res - Response Express.
+     * @param req - Express request with user ID in params.
+     * @param res - Express response.
      */
     static async getById(req: Request, res: Response) {
         try {
@@ -41,10 +41,10 @@ export class UserController {
     }
 
     /**
-     * Mengambil profil pengguna yang sedang login.
+     * Fetches the currently logged-in user's profile.
      *
-     * @param req - Request terautentikasi berisi data user.
-     * @param res - Response Express.
+     * @param req - Authenticated request containing user data.
+     * @param res - Express response.
      */
     static async getMe(req: AuthRequest, res: Response) {
         try {
@@ -61,10 +61,10 @@ export class UserController {
     }
 
     /**
-     * Memperbarui data pengguna berdasarkan id.
+     * Updates user data by ID.
      *
-     * @param req - Request Express berisi id di params dan data pembaruan pada body.
-     * @param res - Response Express.
+     * @param req - Express request with ID in params and update payload in body.
+     * @param res - Express response.
      */
     static async update(req: Request, res: Response) {
         try {
@@ -82,10 +82,10 @@ export class UserController {
     }
 
     /**
-     * Menghapus data pengguna berdasarkan id.
+     * Deletes a user by ID.
      *
-     * @param req - Request Express berisi id pengguna di params.
-     * @param res - Response Express.
+     * @param req - Express request with user ID in params.
+     * @param res - Express response.
      */
     static async delete(req: Request, res: Response) {
         try {

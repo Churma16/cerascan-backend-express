@@ -2,7 +2,7 @@ import { scanService } from "../../../services/scan.service";
 import { leaderboardService } from "../../../services/leaderboard.service";
 
 /**
- * Antarmuka payload data untuk pembaruan database SQL dan leaderboard.
+ * Payload interface for SQL database and leaderboard updates.
  */
 export interface ScanPersistencePayload {
     db_id?: number | string;
@@ -13,10 +13,10 @@ export interface ScanPersistencePayload {
 }
 
 /**
- * Memperbarui status scan menjadi sukses di database SQL berdasarkan `db_id`.
+ * Updates the scan status to success in the SQL database by `db_id`.
  *
- * @param payload - Data hasil scan yang akan disimpan.
- * @returns Promise yang selesai setelah pembaruan database selesai atau dilewati jika `db_id` tidak valid.
+ * @param payload - Scan result data to save.
+ * @returns Promise that resolves after the database update finishes or is skipped if `db_id` is invalid.
  */
 const persistScanSuccess = async (payload: ScanPersistencePayload): Promise<void> => {
     if (!payload.db_id) {
@@ -40,10 +40,10 @@ const persistScanSuccess = async (payload: ScanPersistencePayload): Promise<void
 };
 
 /**
- * Menyimpan hasil scan ke database SQL dan memperbarui leaderboard pengguna jika `user_id` dan `prediction` tersedia.
+ * Saves scan results to the SQL database and updates the user leaderboard if `user_id` and `prediction` are present.
  *
- * @param payload - Data hasil scan yang akan diproses.
- * @returns Promise yang selesai setelah penyimpanan dan pembaruan leaderboard selesai.
+ * @param payload - Scan result data to process.
+ * @returns Promise that resolves after saving and leaderboard updates finish.
  */
 export const handleScanPersistenceMessage = async (payload: ScanPersistencePayload): Promise<void> => {
     await persistScanSuccess(payload);

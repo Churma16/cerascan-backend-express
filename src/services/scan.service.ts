@@ -34,20 +34,20 @@ export class ScanService {
     }
 
     /**
-     * Membuat pengenal unik untuk setiap pemindaian baru.
+     * Generates a unique identifier for a new scan.
      *
-     * @returns String ID scan dengan format `#SCN-<id>`.
+     * @returns Scan ID string formatted as `#SCN-<id>`.
      */
     private generateScanIdentifier(): string {
         return `#SCN-${generateId()}`;
     }
 
     /**
-     * Mengambil buffer file dari objek upload Multer.
+     * Extracts the file buffer from a Multer upload object.
      *
-     * @param file - File hasil upload Multer.
-     * @returns Buffer isi file.
-     * @throws Error jika buffer file tidak tersedia.
+     * @param file - Uploaded Multer file.
+     * @returns File contents buffer.
+     * @throws Error if the file buffer is not available.
      */
     private extractFileBuffer(file: Express.Multer.File): Buffer {
         if (file.buffer) {
@@ -57,13 +57,12 @@ export class ScanService {
     }
 
     /**
-     * Memulai proses pemindaian tunggal: memeriksa dan mengurangi kuota,
-     * mengunggah gambar ke storage R2, menyimpan record scan berstatus `processing`,
-     * dan mengirim event ke RabbitMQ.
+     * Starts a single scan: checks and deducts quota, uploads the image to R2 storage,
+     * saves a scan record with `processing` status, and publishes a `scan.process` event to RabbitMQ.
      *
-     * @param input - Data input pemindaian tunggal (`userId`, `file`, `folderName`).
-     * @returns Entitas scan yang baru dibuat.
-     * @throws Error jika kuota scan pengguna telah habis atau buffer file tidak tersedia.
+     * @param input - Single scan input (`userId`, `file`, `folderName`).
+     * @returns Newly created scan entity.
+     * @throws Error if the user's scan quota is exhausted or the file buffer is unavailable.
      */
     async initiateSingleScan(input: InitiateSingleScanInput): Promise<Scan> {
         if (input.userId) {
@@ -105,12 +104,12 @@ export class ScanService {
     }
 
     /**
-     * Memulai proses pemindaian massal (batch) untuk beberapa file sekaligus.
-     * Jika kuota tidak mencukupi untuk seluruh file, file sementara dibersihkan dan mengembalikan `quotaExceeded: true`.
+     * Starts a batch scan for multiple files at once.
+     * If quota is insufficient for all files, cleans up temporary files and returns `quotaExceeded: true`.
      *
-     * @param userId - ID pengguna (opsional).
-     * @param files - Daftar file gambar yang akan dipindai.
-     * @returns Daftar scan yang dibuat beserta status apakah kuota terlampaui.
+     * @param userId - User ID (optional).
+     * @param files - List of image files to scan.
+     * @returns Created scan records and whether quota was exceeded.
      */
     async initiateBatchScans(
         userId: number | undefined,
@@ -164,11 +163,11 @@ export class ScanService {
     }
 
     /**
-     * Mengambil riwayat pemindaian dengan dukungan filter pengguna dan paginasi opsional,
-     * serta melampirkan URL file yang dapat diakses.
+     * Fetches scan history with optional user filtering and pagination,
+     * attaching accessible file URLs to each record.
      *
-     * @param options - Opsi filter dan paginasi (`limit`, `userId`, `page`).
-     * @returns Daftar riwayat scan atau objek hasil paginasi.
+     * @param options - Filter and pagination options (`limit`, `userId`, `page`).
+     * @returns List of scan history items or a paginated result object.
      */
     async getScanHistory(options: GetScanHistoryOptions = {}): Promise<any[] | PaginatedResult<any>> {
         const { limit = 50, userId, page } = options;
@@ -208,10 +207,10 @@ export class ScanService {
     }
 
     /**
-     * Melampirkan URL akses file (presigned URL R2 atau URL lokal) ke objek JSON scan.
+     * Attaches an accessible file URL (R2 presigned URL or local URL) to a scan JSON object.
      *
-     * @param scan - Entitas scan dari database.
-     * @returns Objek JSON scan yang sudah dilengkapi properti `file_url`.
+     * @param scan - Scan entity from the database.
+     * @returns Scan JSON object with `file_url` populated.
      */
     private async attachFileUrl(scan: Scan): Promise<any> {
         const scanJson: any = typeof scan.toJSON === "function" ? scan.toJSON() : { ...scan };
@@ -224,12 +223,12 @@ export class ScanService {
     }
 
     /**
-     * Mengambil tren jumlah pemindaian harian melalui AnalyticsService.
+     * Fetches daily scan count trends via AnalyticsService.
      *
-     * @param limitDays - Jumlah hari ke belakang yang ditampilkan (default: 7).
-     * @param userId - ID pengguna untuk filter data (opsional).
-     * @param userRole - Peran pengguna (opsional).
-     * @returns Daftar tren pemindaian harian.
+     * @param limitDays - Number of past days to include (default: 7).
+     * @param userId - User ID to filter data (optional).
+     * @param userRole - User role (optional).
+     * @returns List of daily scan trend items.
      */
     async getScanTrend(
         limitDays: number = 7,
@@ -240,10 +239,10 @@ export class ScanService {
     }
 
     /**
-     * Menghapus data scan berdasarkan ID beserta file gambarnya di storage jika ada.
+     * Deletes a scan record by ID along with its image file in storage if present.
      *
-     * @param scanId - ID scan di database.
-     * @returns `true` jika berhasil dihapus, atau `false` jika scan tidak ditemukan.
+     * @param scanId - Scan ID in the database.
+     * @returns `true` if deleted, or `false` if the scan is not found.
      */
     async deleteScanById(scanId: number): Promise<boolean> {
         const scan = await this.repository.findById(scanId);
@@ -263,13 +262,13 @@ export class ScanService {
     }
 
     /**
-     * Memperbarui status scan menjadi berhasil beserta hasil prediksi dan metrik inferensi.
+     * Updates a scan record with its prediction result and inference metrics.
      *
-     * @param dbId - ID record scan di database.
-     * @param prediction - Label hasil prediksi model.
-     * @param confidenceScore - Skor kepercayaan prediksi.
-     * @param inferenceTime - Durasi waktu inferensi (misalnya `"120ms"`).
-     * @returns Jumlah baris yang diperbarui di database.
+     * @param dbId - Scan record ID in the database.
+     * @param prediction - Model prediction label.
+     * @param confidenceScore - Prediction confidence score.
+     * @param inferenceTime - Inference duration string (e.g. `"120ms"`).
+     * @returns Number of updated database rows.
      */
     async markScanAsSuccess(
         dbId: number,
@@ -285,10 +284,10 @@ export class ScanService {
     }
 
     /**
-     * Menandai status scan sebagai `failed` di database.
+     * Marks a scan record as `failed` in the database.
      *
-     * @param dbId - ID record scan di database.
-     * @returns Jumlah baris yang diperbarui di database.
+     * @param dbId - Scan record ID in the database.
+     * @returns Number of updated database rows.
      */
     async markScanAsFailed(dbId: number): Promise<number> {
         return await this.repository.update(dbId, {
@@ -297,9 +296,9 @@ export class ScanService {
     }
 
     /**
-     * Mencatat data analitik hasil scan dan memperbarui agregasi KPI pengguna.
+     * Records scan analytics data and increments the user's KPI aggregates.
      *
-     * @param payload - Data metrik hasil pemindaian.
+     * @param payload - Scan result metrics.
      */
     async recordScanAnalytics(payload: {
         scan_id: string;
