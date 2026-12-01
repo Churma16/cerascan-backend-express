@@ -22,6 +22,7 @@ const makeToken = (payload: { id: number; role: string; plan_id: number }) =>
     jwt.sign(payload, SECRET_KEY, { expiresIn: "1h" });
 
 const testApp = express();
+testApp.set("trust proxy", 1);
 testApp.use(express.json());
 testApp.use("/api/scans", scanRoutes);
 
@@ -74,14 +75,14 @@ describe("Scan Routes Auth & Public Scan", () => {
         );
     });
 
-    it("enforces publicScanLimiter on POST /api/scans/public after 10 requests", async () => {
+    it("enforces publicScanLimiter on POST /api/scans/public after 10 requests per IP", async () => {
         (scanService.initiateSingleScan as jest.Mock).mockResolvedValue({ id: 12, scan_id: "#SCN-12" });
 
-        // Already 1 request in previous test from same testApp IP; send until 429
         let limitedStatus = 0;
-        for (let i = 0; i < 12; i++) {
+        for (let i = 0; i < 11; i++) {
             const res = await request(testApp)
                 .post("/api/scans/public")
+                .set("X-Forwarded-For", "203.0.113.10")
                 .attach("image", Buffer.from("img"), { filename: "tile.jpg", contentType: "image/jpeg" });
             if (res.status === 429) {
                 limitedStatus = res.status;
@@ -90,5 +91,12 @@ describe("Scan Routes Auth & Public Scan", () => {
         }
 
         expect(limitedStatus).toBe(429);
+
+        // Different client IP should still be allowed
+        const otherIpRes = await request(testApp)
+            .post("/api/scans/public")
+            .set("X-Forwarded-For", "203.0.113.11")
+            .attach("image", Buffer.from("img"), { filename: "tile.jpg", contentType: "image/jpeg" });
+        expect(otherIpRes.status).toBe(202);
     });
 });

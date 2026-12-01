@@ -20,6 +20,7 @@ import { metricsMiddleware } from "./middleware/metrics.middleware";
 import passport from "passport";
 
 const app: Application = express();
+app.set("trust proxy", 1);
 
 app.use(metricsMiddleware);
 
