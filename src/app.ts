@@ -15,6 +15,7 @@ import quotaRoutes from "./routes/quota.routes";
 import modelInsightRoutes from "./routes/modelInsight.routes";
 import sseRoutes from "./transport/sse/sse.routes";
 import metricsRoutes from "./routes/metrics.routes";
+import healthRoutes from "./routes/health.routes";
 import baselineRoutes from "./routes/baseline.routes";
 import { metricsMiddleware } from "./middleware/metrics.middleware";
 import passport from "passport";
@@ -55,6 +56,7 @@ if (process.env.ENABLE_BASELINE_ROUTES === "true") {
     app.use("/api/baseline", baselineRoutes);
 }
 app.use("/metrics", metricsRoutes);
+app.use("/api/health", healthRoutes);
 
 app.get("/", (req: Request, res: Response) => {
     res.json({ message: "Welcome to Ceramic AI API Gateway (TypeScript Version)" });
