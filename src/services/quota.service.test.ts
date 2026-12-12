@@ -174,7 +174,7 @@ describe("QuotaService", () => {
             );
 
             const expectedRedisKey = `user:${targetUserId}:remaining_quota`;
-            expect(mockRedisClient.set).toHaveBeenCalledWith(expectedRedisKey, "100", "EX", 86400 * 30);
+            expect(mockRedisClient.set).toHaveBeenCalledWith(expectedRedisKey, "100", { EX: 86400 * 30 });
             expect(initializedQuota).toEqual(mockUpsertRecord);
         });
 
@@ -221,7 +221,7 @@ describe("QuotaService", () => {
                 await cb();
             }
 
-            expect(mockRedisClient.set).toHaveBeenCalledWith(`user:${targetUserId}:remaining_quota`, "50", "EX", 86400 * 30);
+            expect(mockRedisClient.set).toHaveBeenCalledWith(`user:${targetUserId}:remaining_quota`, "50", { EX: 86400 * 30 });
         });
     });
 
@@ -245,8 +245,7 @@ describe("QuotaService", () => {
             expect(mockRedisClient.set).toHaveBeenCalledWith(
                 `user:${targetUserId}:remaining_quota`,
                 "50",
-                "EX",
-                86400
+                { EX: 86400 }
             );
             expect(resetResult.used_quota).toBe(0);
         });
@@ -272,8 +271,7 @@ describe("QuotaService", () => {
             expect(mockRedisClient.set).toHaveBeenCalledWith(
                 `user:${targetUserId}:remaining_quota`,
                 "90",
-                "EX",
-                86400
+                { EX: 86400 }
             );
             expect(updatedResult.total_quota).toBe(100);
         });

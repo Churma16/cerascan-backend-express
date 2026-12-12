@@ -65,8 +65,7 @@ describe("StorageService - Presigned URL Caching (Issue #29)", () => {
         expect(mockRedisClient.set).toHaveBeenCalledWith(
             `presigned_url:${objectKey}`,
             generatedUrl,
-            "EX",
-            3300
+            { EX: 3300 }
         );
     });
 

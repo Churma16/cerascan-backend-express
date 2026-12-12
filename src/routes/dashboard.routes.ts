@@ -10,7 +10,7 @@ router.use(requireAuth);
 router.get("/kpi", CacheMiddleware.checkCache('dashboard:kpi', false), DashboardController.getDashboardKpi);
 router.get(
     "/scan-trends",
-    CacheMiddleware.checkCache('dashboard:trend', false),
+    CacheMiddleware.checkCache('dashboard:trend', true),
     DashboardController.getLatestScanDataTrend
 );
 router.get("/scan-history", DashboardController.getLatestScanData);

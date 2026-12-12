@@ -94,7 +94,7 @@ export class StorageService {
             const presignedUrl = await getSignedUrl(r2Client, getCommand, { expiresIn });
 
             const ttlSeconds = Math.max(expiresIn - 300, 60);
-            await redis.set(cacheKey, presignedUrl, "EX", ttlSeconds);
+            await redis.set(cacheKey, presignedUrl, { EX: ttlSeconds });
 
             return presignedUrl;
         } catch (presignError) {
