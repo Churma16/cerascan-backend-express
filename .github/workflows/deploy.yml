@@ -52,7 +52,7 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
             set -euo pipefail
-            DEPLOY_PATH="/root/cerascan-deployment"
+            DEPLOY_PATH="/home/ubuntu/apps/cerascan-deployment"
             if [ -d "$DEPLOY_PATH/scripts" ]; then
               cd "$DEPLOY_PATH"
               ./scripts/deploy.sh backend "$IMAGE_TAG"
