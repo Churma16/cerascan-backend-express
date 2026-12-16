@@ -13,6 +13,10 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Churma16/cerascan-backend-express.git"
+  },
   "type": "commonjs",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1079.0",
